@@ -1,6 +1,7 @@
 package edu.jmi.openatom.server.openatomsystem.service;
 
 import edu.jmi.openatom.server.openatomsystem.common.Result;
+import edu.jmi.openatom.server.openatomsystem.dto.RequestAssignLotteryDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestCreateLotteryDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestDrawLotteryDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestUpdateLotteryDTO;
@@ -25,6 +26,8 @@ public interface LotteryService {
   Result<String> close(Integer lotteryId);
 
   Result<ResponseLotteryWinnerVO> draw(Integer lotteryId, RequestDrawLotteryDTO request);
+
+  Result<ResponseLotteryWinnerVO> assign(Integer lotteryId, RequestAssignLotteryDTO request);
 
   Result<String> reset(Integer lotteryId);
 

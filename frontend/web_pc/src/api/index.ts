@@ -584,6 +584,9 @@ export const lotteryApi = {
   draw(id: string | number, data: Record<string, unknown>): Promise<any> {
     return request.post(`/lotteries/${id}/draw`, data)
   },
+  assign(id: string | number, data: { prizeId: number; submissionId: number }): Promise<any> {
+    return request.post(`/lotteries/${id}/assign`, data)
+  },
   reset(id: string | number): Promise<any> {
     return request.post(`/lotteries/${id}/reset`)
   },

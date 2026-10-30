@@ -178,9 +178,19 @@
             <el-button :icon="Refresh" @click="refreshDetail">刷新</el-button>
             <el-button type="warning" @click="copyFormLink(detail.lottery)">复制表单</el-button>
             <el-button type="success" @click="openScreen(detail.lottery)">打开大屏</el-button>
-            <el-button type="danger" plain @click="resetWinners">清空中奖</el-button>
+            <el-button type="danger" plain :disabled="drawingPrizeId !== null" @click="resetWinners"
+              >清空中奖</el-button
+            >
           </div>
         </div>
+
+        <el-alert
+          title="每人每场活动最多中奖一次，随机抽取和指定发放共用此规则。"
+          description="重复提交不会增加中奖机会，已中奖者不能再领取本场其他奖品。清空中奖记录后可重新参与。"
+          type="info"
+          :closable="false"
+          show-icon
+        />
 
         <div class="console-stats">
           <div>
@@ -220,14 +230,24 @@
                 {{ prize.remainingCount || 0 }}
               </p>
             </div>
-            <el-button
-              type="primary"
-              :loading="drawingPrizeId === prize.id"
-              :disabled="detail.lottery.status !== 'open' || !prize.remainingCount"
-              @click="draw(prize.id)"
-            >
-              抽取
-            </el-button>
+            <div class="prize-actions">
+              <el-button
+                type="primary"
+                :loading="drawingPrizeId === prize.id"
+                :disabled="!canAward(prize)"
+                @click="draw(prize.id)"
+              >
+                随机抽取
+              </el-button>
+              <el-button
+                type="success"
+                plain
+                :disabled="!canAward(prize)"
+                @click="openAssignment(prize)"
+              >
+                指定发放
+              </el-button>
+            </div>
           </div>
         </div>
 
@@ -248,6 +268,55 @@
         <el-empty v-if="!detail.winners.length" description="还没有中奖记录" />
       </div>
     </el-drawer>
+
+    <el-dialog
+      v-model="assignmentVisible"
+      title="管理员指定发放奖品"
+      width="min(560px, 94vw)"
+      :close-on-click-modal="false"
+      :before-close="closeAssignment"
+      @closed="resetAssignment"
+    >
+      <el-form label-width="80px">
+        <el-form-item label="奖品">
+          {{ assignmentPrize?.level || '奖品' }} · {{ assignmentPrize?.name }}
+        </el-form-item>
+        <el-form-item label="领取人" required>
+          <el-select
+            v-model="assignmentSubmissionId"
+            filterable
+            clearable
+            placeholder="搜索姓名、账号或联系方式"
+            no-data-text="暂无未中奖的有效参与者"
+            style="width: 100%"
+            :disabled="drawingPrizeId !== null"
+          >
+            <el-option
+              v-for="participant in detail?.eligibleParticipants || []"
+              :key="participant.submissionId"
+              :value="participant.submissionId"
+              :label="participantLabel(participant)"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <p>
+        确认后立即生成中奖记录、扣减奖品余量并同步至大屏。领取人将不能再获得本场活动的其他奖品。
+      </p>
+      <template #footer>
+        <el-button :disabled="drawingPrizeId !== null" @click="assignmentVisible = false"
+          >取消</el-button
+        >
+        <el-button
+          type="primary"
+          :loading="drawingPrizeId !== null"
+          :disabled="!assignmentSubmissionId || !assignmentPrize || !canAward(assignmentPrize)"
+          @click="assignPrize"
+        >
+          确认发放
+        </el-button>
+      </template>
+    </el-dialog>
   </ViewPage>
 </template>
 
@@ -286,6 +355,15 @@ type LotteryDetail = {
   lottery: Record<string, any>
   prizes: any[]
   winners: any[]
+  eligibleParticipants: LotteryParticipant[]
+}
+
+type LotteryParticipant = {
+  submissionId: number
+  userId?: number
+  name: string
+  account?: string
+  contact?: string
 }
 
 const prizeColors = ['#1d1d1f', '#424245', '#6e6e73', '#86868b', '#a1a1a6']
@@ -295,6 +373,9 @@ const saving = ref(false)
 const dialogVisible = ref(false)
 const consoleVisible = ref(false)
 const drawingPrizeId = ref<number | null>(null)
+const assignmentVisible = ref(false)
+const assignmentPrize = ref<Record<string, any> | null>(null)
+const assignmentSubmissionId = ref<number | null>(null)
 
 const clubs = ref<any[]>([])
 const forms = ref<any[]>([])
@@ -308,6 +389,7 @@ const router = useRouter()
 
 let rowSeed = 0
 let detailTimer: number | null = null
+let detailLoadVersion = 0
 
 const draft = ref<LotteryDraft>(createEmptyDraft())
 
@@ -487,6 +569,8 @@ async function close(row: Record<string, any>) {
 }
 
 async function openConsole(row: Record<string, any>) {
+  stopDetailTimer()
+  detail.value = null
   latestDraw.value = null
   consoleVisible.value = true
   await loadDetail(row.id)
@@ -494,7 +578,19 @@ async function openConsole(row: Record<string, any>) {
 }
 
 async function loadDetail(id: number | string) {
-  detail.value = await lotteryApi.detail(id)
+  const version = ++detailLoadVersion
+  const result = await lotteryApi.detail(id)
+  if (version !== detailLoadVersion) return
+  detail.value = result
+  if (
+    assignmentSubmissionId.value &&
+    !result.eligibleParticipants?.some(
+      (participant: LotteryParticipant) =>
+        participant.submissionId === assignmentSubmissionId.value,
+    )
+  ) {
+    assignmentSubmissionId.value = null
+  }
 }
 
 async function refreshDetail() {
@@ -503,12 +599,69 @@ async function refreshDetail() {
 }
 
 async function draw(prizeId: number) {
-  if (!detail.value?.lottery?.id) return
+  if (!detail.value?.lottery?.id || drawingPrizeId.value !== null) return
   drawingPrizeId.value = prizeId
   try {
     latestDraw.value = await lotteryApi.draw(detail.value.lottery.id, { prizeId })
     await refreshDetail()
+    await fetchList()
     ElMessage.success(`已抽中：${latestDraw.value?.winnerName || '-'}`)
+  } finally {
+    drawingPrizeId.value = null
+  }
+}
+
+function canAward(prize: Record<string, any>) {
+  const currentPrize = detail.value?.prizes.find((item) => item.id === prize.id)
+  return (
+    detail.value?.lottery.status === 'open' &&
+    !!currentPrize?.remainingCount &&
+    !!detail.value?.eligibleParticipants?.length &&
+    drawingPrizeId.value === null
+  )
+}
+
+function participantLabel(participant: LotteryParticipant) {
+  return [participant.name, participant.account, participant.contact].filter(Boolean).join(' · ')
+}
+
+async function openAssignment(prize: Record<string, any>) {
+  await refreshDetail()
+  if (!canAward(prize)) {
+    ElMessage.warning('当前奖品或参与名单已变化，请检查后重试')
+    return
+  }
+  assignmentPrize.value = prize
+  assignmentSubmissionId.value = null
+  assignmentVisible.value = true
+}
+
+function closeAssignment(done: () => void) {
+  if (drawingPrizeId.value === null) done()
+}
+
+function resetAssignment() {
+  assignmentPrize.value = null
+  assignmentSubmissionId.value = null
+}
+
+async function assignPrize() {
+  if (
+    !detail.value?.lottery.id ||
+    !assignmentPrize.value ||
+    !assignmentSubmissionId.value ||
+    !canAward(assignmentPrize.value)
+  )
+    return
+  const prizeId = assignmentPrize.value.id
+  const submissionId = assignmentSubmissionId.value
+  drawingPrizeId.value = prizeId
+  try {
+    latestDraw.value = await lotteryApi.assign(detail.value.lottery.id, { prizeId, submissionId })
+    assignmentVisible.value = false
+    await refreshDetail()
+    await fetchList()
+    ElMessage.success(`奖品已发放给：${latestDraw.value?.winnerName || '-'}`)
   } finally {
     drawingPrizeId.value = null
   }
@@ -721,6 +874,16 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 
+.prize-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prize-actions .el-button {
+  margin-left: 0;
+}
+
 @media (max-width: 900px) {
   .form-grid,
   .console-stats {
@@ -737,7 +900,7 @@ onBeforeUnmount(() => {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .prize-row .el-button {
+  .prize-actions {
     grid-column: 1 / -1;
   }
 }

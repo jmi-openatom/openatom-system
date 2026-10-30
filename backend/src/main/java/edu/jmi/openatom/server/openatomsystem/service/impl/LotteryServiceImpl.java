@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import edu.jmi.openatom.server.openatomsystem.common.Jsons;
 import edu.jmi.openatom.server.openatomsystem.common.Result;
+import edu.jmi.openatom.server.openatomsystem.dto.RequestAssignLotteryDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestCreateLotteryDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestDrawLotteryDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestLotteryPrizeDTO;
@@ -24,6 +25,7 @@ import edu.jmi.openatom.server.openatomsystem.mapper.SiteFormMapper;
 import edu.jmi.openatom.server.openatomsystem.mapper.UserMapper;
 import edu.jmi.openatom.server.openatomsystem.service.LotteryService;
 import edu.jmi.openatom.server.openatomsystem.vo.ResponseLotteryDetailVO;
+import edu.jmi.openatom.server.openatomsystem.vo.ResponseLotteryParticipantVO;
 import edu.jmi.openatom.server.openatomsystem.vo.ResponseLotteryPrizeVO;
 import edu.jmi.openatom.server.openatomsystem.vo.ResponseLotteryScreenVO;
 import edu.jmi.openatom.server.openatomsystem.vo.ResponseLotteryVO;
@@ -34,6 +36,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -106,7 +109,7 @@ public class LotteryServiceImpl implements LotteryService {
   @Override
   @Transactional(rollbackFor = Exception.class)
   public Result<String> update(Integer lotteryId, RequestUpdateLotteryDTO request) {
-    LotteryCampaign campaign = findCampaign(lotteryId);
+    LotteryCampaign campaign = lotteryCampaignMapper.selectByIdForUpdate(lotteryId);
     if (campaign == null) return Result.error(404, "抽奖活动不存在");
     if (request.getFormId() != null) {
       Result<String> relationCheck = validateRelation(campaign.getClubId(), request.getFormId());
@@ -132,33 +135,62 @@ public class LotteryServiceImpl implements LotteryService {
   }
 
   @Override
+  @Transactional(rollbackFor = Exception.class)
   public Result<String> publish(Integer lotteryId) {
     return updateStatus(lotteryId, "open", "抽奖活动已开始");
   }
 
   @Override
+  @Transactional(rollbackFor = Exception.class)
   public Result<String> close(Integer lotteryId) {
     return updateStatus(lotteryId, "closed", "抽奖活动已结束");
   }
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  public synchronized Result<ResponseLotteryWinnerVO> draw(
+  public Result<ResponseLotteryWinnerVO> draw(
       Integer lotteryId, RequestDrawLotteryDTO request) {
-    LotteryCampaign campaign = findCampaign(lotteryId);
+    return award(lotteryId, request == null ? null : request.getPrizeId(), null);
+  }
+
+  @Override
+  @Transactional(rollbackFor = Exception.class)
+  public Result<ResponseLotteryWinnerVO> assign(Integer lotteryId, RequestAssignLotteryDTO request) {
+    if (request == null || request.getPrizeId() == null || request.getSubmissionId() == null) {
+      return Result.error(400, "请选择奖品和领取人");
+    }
+    return award(lotteryId, request.getPrizeId(), request.getSubmissionId());
+  }
+
+  private Result<ResponseLotteryWinnerVO> award(
+      Integer lotteryId, Integer prizeId, Integer submissionId) {
+    // 在事务提交前持有活动行锁，让多个管理员及多个服务实例共用同一份库存与中奖名单。
+    LotteryCampaign campaign = lotteryCampaignMapper.selectByIdForUpdate(lotteryId);
     if (campaign == null) return Result.error(404, "抽奖活动不存在");
     if (!"open".equals(campaign.getStatus())) return Result.error(400, "请先开始抽奖活动");
     List<LotteryPrize> prizes = lotteryPrizeMapper.selectByLotteryId(lotteryId);
     List<LotteryWinner> winners = lotteryWinnerMapper.selectByLotteryId(lotteryId);
     Map<Integer, Long> wonCounts = countWinnersByPrize(winners);
-    LotteryPrize prize = selectPrize(prizes, wonCounts, request == null ? null : request.getPrizeId());
+    LotteryPrize prize = selectPrize(prizes, wonCounts, prizeId);
     if (prize == null) return Result.error(400, "没有可抽取的奖品");
     if (remainingCount(prize, wonCounts) <= 0) return Result.error(400, "该奖品已抽完");
 
-    List<FormSubmission> eligible = eligibleSubmissions(campaign, winners);
-    if (eligible.isEmpty()) return Result.error(400, "当前没有可抽取的表单提交记录");
-    Collections.shuffle(eligible, ThreadLocalRandom.current());
-    FormSubmission submission = eligible.get(0);
+    FormSubmission submission;
+    if (submissionId == null) {
+      List<FormSubmission> eligible = eligibleSubmissions(campaign, winners);
+      if (eligible.isEmpty()) return Result.error(400, "当前没有未中奖的有效参与者");
+      Collections.shuffle(eligible, ThreadLocalRandom.current());
+      submission = eligible.get(0);
+    } else {
+      submission = formSubmissionMapper.selectById(submissionId);
+      if (submission == null || !Objects.equals(submission.getFormId(), campaign.getFormId())
+          || !isSubmitted(submission) || participantKey(submission) == null) {
+        return Result.error(400, "领取人不在当前活动的有效参与名单中");
+      }
+      if (hasWon(submission, winners)) {
+        return Result.error(400, "该参与者已中奖，每人每场活动只能中奖一次");
+      }
+    }
     User user = submission.getUserId() == null ? null : userMapper.selectById(submission.getUserId());
     Map<String, Object> formData = Jsons.parseObject(submission.getFormData());
     Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -175,13 +207,13 @@ public class LotteryServiceImpl implements LotteryService {
             .build();
     int row = lotteryWinnerMapper.insert(winner);
     if (row <= 0) return Result.error("抽奖失败");
-    return Result.success(toWinnerVO(winner, prize, formData), "抽奖成功");
+    return Result.success(toWinnerVO(winner, prize, formData), submissionId == null ? "抽奖成功" : "奖品已指定发放");
   }
 
   @Override
   @Transactional(rollbackFor = Exception.class)
   public Result<String> reset(Integer lotteryId) {
-    LotteryCampaign campaign = findCampaign(lotteryId);
+    LotteryCampaign campaign = lotteryCampaignMapper.selectByIdForUpdate(lotteryId);
     if (campaign == null) return Result.error(404, "抽奖活动不存在");
     lotteryWinnerMapper.deleteByLotteryId(lotteryId);
     return Result.success("中奖记录已清空");
@@ -196,7 +228,8 @@ public class LotteryServiceImpl implements LotteryService {
     return Result.success(
         ResponseLotteryScreenVO.builder()
             .lottery(detail.getLottery())
-            .participantNames(participantNames(campaign.getFormId()))
+            .participantNames(detail.getEligibleParticipants().stream()
+                .map(ResponseLotteryParticipantVO::getName).toList())
             .prizes(detail.getPrizes())
             .winners(winners)
             .latestWinner(winners.isEmpty() ? null : winners.get(0))
@@ -204,7 +237,7 @@ public class LotteryServiceImpl implements LotteryService {
   }
 
   private Result<String> updateStatus(Integer lotteryId, String status, String message) {
-    LotteryCampaign campaign = findCampaign(lotteryId);
+    LotteryCampaign campaign = lotteryCampaignMapper.selectByIdForUpdate(lotteryId);
     if (campaign == null) return Result.error(404, "抽奖活动不存在");
     campaign.setStatus(status);
     int row = lotteryCampaignMapper.updateById(campaign);
@@ -218,6 +251,7 @@ public class LotteryServiceImpl implements LotteryService {
         .lottery(toSummary(campaign, prizes, winners))
         .prizes(toPrizeVOs(prizes, countWinnersByPrize(winners)))
         .winners(toWinnerVOs(winners, prizes))
+        .eligibleParticipants(toParticipants(eligibleSubmissions(campaign, winners)))
         .build();
   }
 
@@ -243,7 +277,7 @@ public class LotteryServiceImpl implements LotteryService {
         .title(campaign.getTitle())
         .description(campaign.getDescription())
         .status(campaign.getStatus())
-        .participantCount(countParticipants(campaign.getFormId()))
+        .participantCount(eligibleSubmissions(campaign, List.of()).size())
         .winnerCount(winners.size())
         .totalPrizeCount(totalPrizeCount)
         .remainingPrizeCount(remainingPrizeCount)
@@ -394,27 +428,55 @@ public class LotteryServiceImpl implements LotteryService {
 
   private List<FormSubmission> eligibleSubmissions(
       LotteryCampaign campaign, List<LotteryWinner> winners) {
-    Set<Integer> wonSubmissionIds =
-        winners.stream()
-            .map(LotteryWinner::getSubmissionId)
-            .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
     List<FormSubmission> submissions = formSubmissionMapper.selectByFormIdOrdered(campaign.getFormId());
     List<FormSubmission> eligible = new ArrayList<>();
+    Set<String> seen = new HashSet<>();
     for (FormSubmission submission : submissions) {
-      if (wonSubmissionIds.contains(submission.getId())) continue;
-      if (!"submitted".equals(defaultString(submission.getStatus(), "submitted"))) continue;
+      if (!isSubmitted(submission) || hasWon(submission, winners)) continue;
+      String key = participantKey(submission);
+      if (key == null || !seen.add(key)) continue;
       eligible.add(submission);
     }
     return eligible;
   }
 
-  private List<String> participantNames(Integer formId) {
-    if (formId == null) return List.of();
-    List<FormSubmission> submissions =
-        formSubmissionMapper.selectByFormIdOrdered(formId).stream()
-            .filter(submission -> "submitted".equals(defaultString(submission.getStatus(), "submitted")))
-            .toList();
+  private boolean isSubmitted(FormSubmission submission) {
+    return "submitted".equals(defaultString(submission.getStatus(), "submitted"));
+  }
+
+  private String participantKey(FormSubmission submission) {
+    if (submission.getUserId() != null) return "user:" + submission.getUserId();
+    Map<String, Object> data = Jsons.parseObject(submission.getFormData());
+    // 匿名表单必填联系方式；兼容旧数据中只有学号或账号的情况。
+    String contact = resolveWinnerContact(submission, null, data);
+    if (!isBlank(contact)) return "contact:" + normalizeIdentity(contact);
+    String account = resolveWinnerAccount(null, data);
+    return isBlank(account) ? null : "account:" + normalizeIdentity(account);
+  }
+
+  private boolean hasWon(FormSubmission submission, List<LotteryWinner> winners) {
+    String key = participantKey(submission);
+    for (LotteryWinner winner : winners) {
+      if (Objects.equals(winner.getSubmissionId(), submission.getId())) return true;
+      String winnerKey;
+      if (winner.getUserId() != null) {
+        winnerKey = "user:" + winner.getUserId();
+      } else if (!isBlank(winner.getWinnerContact())) {
+        winnerKey = "contact:" + normalizeIdentity(winner.getWinnerContact());
+      } else {
+        winnerKey = isBlank(winner.getWinnerAccount()) ? null
+            : "account:" + normalizeIdentity(winner.getWinnerAccount());
+      }
+      if (key != null && key.equals(winnerKey)) return true;
+    }
+    return false;
+  }
+
+  private String normalizeIdentity(String value) {
+    return value.trim().toLowerCase(Locale.ROOT);
+  }
+
+  private List<ResponseLotteryParticipantVO> toParticipants(List<FormSubmission> submissions) {
     if (submissions.isEmpty()) return List.of();
     Set<Integer> userIds =
         submissions.stream()
@@ -431,9 +493,14 @@ public class LotteryServiceImpl implements LotteryService {
             submission -> {
               User user = users.get(submission.getUserId());
               Map<String, Object> formData = Jsons.parseObject(submission.getFormData());
-              return resolveWinnerName(submission, user, formData);
+              return ResponseLotteryParticipantVO.builder()
+                  .submissionId(submission.getId())
+                  .userId(submission.getUserId())
+                  .name(resolveWinnerName(submission, user, formData))
+                  .account(resolveWinnerAccount(user, formData))
+                  .contact(resolveWinnerContact(submission, user, formData))
+                  .build();
             })
-        .filter(name -> !isBlank(name))
         .toList();
   }
 
@@ -442,13 +509,6 @@ public class LotteryServiceImpl implements LotteryService {
     return winners.stream()
         .filter(winner -> winner.getPrizeId() != null)
         .collect(Collectors.groupingBy(LotteryWinner::getPrizeId, Collectors.counting()));
-  }
-
-  private int countParticipants(Integer formId) {
-    if (formId == null) return 0;
-    return Math.toIntExact(
-        formSubmissionMapper.selectCount(
-            new LambdaQueryWrapper<FormSubmission>().eq(FormSubmission::getFormId, formId)));
   }
 
   private int remainingCount(LotteryPrize prize, Map<Integer, Long> wonCounts) {

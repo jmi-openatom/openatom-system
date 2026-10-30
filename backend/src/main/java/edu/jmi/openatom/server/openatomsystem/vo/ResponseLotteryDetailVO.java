@@ -15,4 +15,5 @@ public class ResponseLotteryDetailVO {
   private ResponseLotteryVO lottery;
   private List<ResponseLotteryPrizeVO> prizes;
   private List<ResponseLotteryWinnerVO> winners;
+  private List<ResponseLotteryParticipantVO> eligibleParticipants;
 }
