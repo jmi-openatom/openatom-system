@@ -28,11 +28,11 @@ export const articles = [
     description: '确认你的成员身份，连接社群，开启在社团的第一步。',
     keywords: '初始密码 登录 学号 QQ 群 验证码 个人资料 安全 姓名 激活失败',
     sections: [
-      section('before', '开始前，准备好这些', `<p>准备你的社团账号或学号、当前密码，以及可以使用的 QQ。账号信息以社团通知或管理员提供的内容为准；已经完成激活的成员可以直接阅读<a href="#/mail">邮箱指南</a>。</p>${note('还没有账号或不知道密码？', '先联系社团管理员确认账号信息。主站仅在开放注册时显示“新账号注册”，注册入口是否出现以页面为准。不要反复猜测初始密码。')}<div class="entry-link">${external(links.login, '打开主站登录页')}<span>使用用户名或学号登录</span></div>`),
+      section('before', '开始前，准备好这些', `<p>准备你的社团账号或学号以及当前密码。账号信息以社团通知或管理员提供的内容为准；已经完成激活的成员可以直接阅读<a href="#/mail">邮箱指南</a>。</p>${note('还没有账号或不知道密码？', '先联系社团管理员确认账号信息。主站仅在开放注册时显示“新账号注册”，注册入口是否出现以页面为准。不要反复猜测初始密码。')}<div class="entry-link">${external(links.login, '打开主站登录页')}<span>使用用户名或学号登录</span></div>`),
       section('welcome', '登录并认识社团', `${tutorial('activation', 'welcome')}`),
-      section('join-group', '完成 QQ 入群验证', `${tutorial('activation', 'join-group')}${note('已经在群里，仍不能继续？', '稍等片刻等待状态刷新。若持续未同步，请管理员核对社团账号与 QQ 的绑定。不要发送密码或完整验证码。')}`),
+      section('join-group', '按需加入社团 QQ 群', `<p>如果暂时不加群，在群聊页面点击“跳过并继续”，直接填写基础资料。想加群的成员可以按下方步骤申请。</p>${tutorial('activation', 'join-group')}`),
       section('profile-password', '补全资料，设置新密码', `${tutorial('activation', 'profile-password')}${note('密码更新失败怎么办？', '确认当前密码正确，再按提示处理。若账号状态与密码不一致，请管理员核对，避免重复提交。')}`),
-      section('done', '怎样确认已经完成', `<ul class="check-list"><li>QQ 入群状态已确认，基础资料已保存。</li><li>页面出现激活成功提示。</li><li>可以使用新密码登录主站。</li></ul><p>接下来，开通社团邮箱，建立接收通知和对外沟通的渠道。</p>`),
+      section('done', '怎样确认已经完成', `<ul class="check-list"><li>基础资料已保存。</li><li>页面出现激活成功提示。</li><li>可以使用新密码登录主站。</li></ul><p>接下来，开通社团邮箱，建立接收通知和对外沟通的渠道。</p>`),
     ],
   },
   {

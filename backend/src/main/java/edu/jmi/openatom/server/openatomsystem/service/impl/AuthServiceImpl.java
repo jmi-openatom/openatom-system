@@ -900,9 +900,6 @@ public class AuthServiceImpl implements AuthService {
     User user = userMapper.selectById(id);
     if (user == null) return Result.error(404, "用户不存在");
     if (user.getActivatedAt() != null) return Result.success(buildSafeUser(user), "账号已激活");
-    if (user.getQqGroupJoinedAt() == null) {
-      return Result.error(403, "请先加入QQ群后再激活账号");
-    }
     user.setActivatedAt(new Timestamp(System.currentTimeMillis()));
     userMapper.updateById(user);
     return Result.success(buildSafeUser(user), "账号已激活");

@@ -16,11 +16,11 @@ export const walkthroughs = {
       step('activation-team', '团队页：点击“Connect 团队”', '认识社团负责人及后续协作时的联系对象，然后点击“Connect 团队”。', '进入“加入社团群聊”。', 'activation-intro', 'next', { stage: 'team' }),
     ],
     'join-group': [
-      step('group-number', '查看并复制社团 QQ 群号', '在“QQ群身份验证”区域确认群号，点击“复制群号”。如果还需要加入微信群，按页面的微信群二维码操作。', '获得本次应申请加入的社团 QQ 群号。', 'activation-group', 'groupNumber'),
+      step('group-number', '查看并复制社团 QQ 群号', '在“社团QQ群”区域确认群号，点击“复制群号”。如果还需要加入微信群，按页面的微信群二维码操作。', '获得社团 QQ 群号。', 'activation-group', 'groupNumber'),
       step('group-generate', '点击“生成入群验证码”', '点击生成按钮。页面会显示一枚一次性入群验证码，有效期以生成后的提示为准。', '页面出现你的入群验证码和“复制验证码”按钮。', 'activation-group', 'generate'),
       step('group-copy', '点击“复制验证码”', '复制页面中为你生成的验证码。不要使用本指南图片里的演示文字，也不要把验证码分享给他人。', '验证码已复制，可以前往 QQ 填写入群申请。', 'activation-group', 'copy', { token: true }),
       step('group-qq-apply', '在 QQ 入群申请中填写验证码', '打开 QQ，搜索刚才的群号并申请加入，将验证码填入申请验证信息。QQ 客户端版本的界面可能不同，图中只演示填写关系。', '入群申请已提交，等待审核与系统识别。', 'qq-application', 'verification'),
-      step('group-continue', '回到网页，确认“已加入QQ群”后继续', '回到激活页等待自动检测。出现“已加入QQ群”后，点击“Link 社群”。若一直未识别，请联系管理员核对账号与 QQ 的绑定。', '进入基础资料填写页面。', 'activation-group', 'next', { token: true, joined: true }),
+      step('group-continue', '继续填写基础资料', '回到激活页。入群已确认时，点击“继续填写资料”。如果还在等审核，也可以点击“跳过并继续”。', '进入基础资料填写页面。', 'activation-group', 'next', { token: true }),
     ],
     'profile-password': [
       step('profile-name', '填写姓名和学号', '在“完善你的基础信息”中填写或核对真实姓名与学号。演示图中的姓名和学号不能代替你的资料。', '姓名与学号已填写，继续核对学籍信息。', 'activation-profile', 'identity'),

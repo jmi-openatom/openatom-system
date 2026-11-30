@@ -43,9 +43,9 @@ export function renderStep(step,logo){
       brand();const variants={welcome:['欢迎加入','演示成员 · 示例部门','从这里连接伙伴，开启开源之旅。','Fork 未来'],mission:['让开源在校园里真正发生','开放协作 · 工程实践 · 持续成长','让每个人都能参与，用真实项目训练能力。','Git Init 使命'],directions:['我们做什么','技术分享 · 项目实践','竞赛训练 · 开源协作','Explore 方向'],department:['你的部门（演示）','了解部门职责与协作方向','部门和负责人信息以你的成员资料为准。','Merge 入列'],team:['与你同行的人','认识社团的核心管理团队','后续遇到问题时，可以联系相应负责人。','Connect 团队']};const[t,a,b,label]=variants[s.stage];txt(320,232,'GET CONNECTED / 成员激活引导',12,muted,600);title(t,'',320,299);txt(320,368,a,22,ink,600);txt(320,417,b,17,muted);btn('next',320,544,574,`${label} →`);break;
     }
     case 'activation-group':{
-      brand();title('加入社团群聊','QQ 入群验证是账号激活的前置条件。',301,222);area(null,301,285,600,283);txt(324,321,'社团QQ群号',14,muted);txt(324,356,'以你的页面显示为准',22,ink,600);btn('groupNumber',718,319,156,'复制群号',false);
+      brand();title('加入社团群聊','可按需申请入群，也可直接继续填写资料。',301,222);area(null,301,285,600,283);txt(324,321,'社团QQ群号',14,muted);txt(324,356,'以你的页面显示为准',22,ink,600);btn('groupNumber',718,319,156,'复制群号',false);
       if(s.token){txt(324,398,'入群验证码',14,muted);body+=rect(324,417,331,53);txt(338,450,'你的验证码（演示位置）',21,ink,600);btn('copy',679,422,195,'复制验证码',false);}else btn('generate',324,417,550,'生成入群验证码 →',false);
-      txt(324,520,s.joined?'✓ 已加入QQ群':'生成验证码 → 申请入群 → 等待系统检测',15,s.joined?'#248a3d':muted);btn('next',301,598,600,s.joined?'Link 社群 →':'请先加入QQ群');break;
+      txt(324,520,'生成验证码 → 申请入群 → 等待系统检测',15,muted);btn('next',301,598,600,'跳过并继续 →');break;
     }
     case 'qq-application':{
       url='QQ 客户端 · 入群申请关系示意（版本不同可能有差异）';title('QQ 入群申请','客户端版本不同，请以实际申请界面为准。',300,237);area(null,300,306,600,293);txt(326,350,'申请加入社团 QQ 群',23,ink,600);field('verification',326,408,547,'申请验证信息','粘贴激活页生成的个人验证码',66);btn('submit',326,533,547,'提交入群申请（位置示意）');break;

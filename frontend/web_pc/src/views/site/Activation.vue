@@ -441,7 +441,7 @@
             <p class="ob-eyebrow" :style="{ '--delay': '0.05s' }">加入群聊 · JOIN US</p>
             <h2 class="ob-title ob-title--md" :style="{ '--delay': '0.15s' }">加入社团群聊</h2>
             <p class="ob-desc" :style="{ '--delay': '0.3s' }">
-              扫码加入微信群，获取社团最新动态。加入QQ群是激活账号的前置条件，请生成验证码后申请入群。
+              可加入社团群聊获取通知和活动动态，也可以直接继续填写资料。
             </p>
 
             <div class="ob-groups-layout">
@@ -471,8 +471,8 @@
                 <div class="ob-channel-card__head">
                   <span class="ob-channel-card__step">02</span>
                   <div>
-                    <span class="ob-mono-label">QQ群身份验证</span>
-                    <strong>完成账号激活前置验证</strong>
+                    <span class="ob-mono-label">社团QQ群</span>
+                    <strong>生成验证码后申请入群</strong>
                   </div>
                 </div>
 
@@ -534,7 +534,7 @@
               {{
                 checkingStatus
                   ? '正在检测入群状态…'
-                  : '已复制验证码，请在QQ群中提交入群申请，系统将自动检测'
+                  : '请在QQ群入群申请中填写验证码，系统将自动检测'
               }}
             </div>
 
@@ -543,13 +543,9 @@
                 <span class="ob-btn__back-arrow">←</span>
                 返回上一步
               </button>
-              <button
-                class="ob-btn ob-btn--primary"
-                :disabled="!info?.qqGroupJoined"
-                @click="nextStep"
-              >
-                {{ info?.qqGroupJoined ? 'Link 社群' : '请先加入QQ群' }}
-                <span v-if="info?.qqGroupJoined" class="ob-btn__arrow">→</span>
+              <button class="ob-btn ob-btn--primary" @click="nextStep">
+                {{ info?.qqGroupJoined ? '继续填写资料' : '跳过并继续' }}
+                <span class="ob-btn__arrow">→</span>
               </button>
             </div>
           </div>
@@ -1050,7 +1046,6 @@ function onScroll() {
 async function fetchActivationInfo() {
   try {
     const result = await siteApi.activation()
-    const wasJoined = info.value?.qqGroupJoined
     info.value = result as ActivationInfo
     profileForm.value = {
       realName: info.value?.realName || '',
@@ -1069,10 +1064,6 @@ async function fetchActivationInfo() {
     if (info.value?.activated) {
       step.value = 10
       stepInAnim.value = true
-    }
-    // If QQ group join status changed to true during polling, notify the user
-    if (!wasJoined && info.value?.qqGroupJoined && step.value === 6) {
-      ElMessage.success('检测到你已加入QQ群，可以继续下一步')
     }
   } catch (error) {
     console.error('加载激活信息失败', error)
@@ -1114,16 +1105,19 @@ async function saveProfile() {
 // ============ QQ Group Join Status Polling ============
 function startGroupPolling() {
   stopGroupPolling()
-  // Only poll if not yet joined
   if (info.value?.qqGroupJoined) return
   groupPollTimer = setInterval(async () => {
-    if (info.value?.qqGroupJoined) {
-      stopGroupPolling()
-      return
-    }
+    if (checkingStatus.value) return
     checkingStatus.value = true
     try {
-      await fetchActivationInfo()
+      const result: ActivationInfo = await siteApi.activation()
+      if (result.qqGroupJoined && info.value) {
+        info.value.qqGroupJoined = true
+        stopGroupPolling()
+        if (step.value === 6) ElMessage.success('已检测到你加入QQ群')
+      }
+    } catch {
+      // 下次轮询继续检测入群状态。
     } finally {
       checkingStatus.value = false
     }
@@ -1137,18 +1131,10 @@ function stopGroupPolling() {
   }
 }
 
-// Start/stop polling based on current step (Step 6 = Join Groups)
-watch(
-  step,
-  (newStep) => {
-    if (newStep === 6 && !info.value?.qqGroupJoined) {
-      startGroupPolling()
-    } else {
-      stopGroupPolling()
-    }
-  },
-  { immediate: false },
-)
+watch([step, groupJoinToken], ([currentStep, token]) => {
+  if (currentStep === 6 && token) startGroupPolling()
+  else stopGroupPolling()
+})
 
 async function generateJoinToken() {
   tokenLoading.value = true

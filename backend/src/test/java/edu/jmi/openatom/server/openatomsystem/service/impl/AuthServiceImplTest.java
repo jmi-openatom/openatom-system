@@ -3,8 +3,12 @@ package edu.jmi.openatom.server.openatomsystem.service.impl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import cn.dev33.satoken.SaManager;
+import cn.dev33.satoken.stp.StpLogic;
+import cn.dev33.satoken.stp.StpUtil;
 import edu.jmi.openatom.server.openatomsystem.entity.User;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestLoginDTO;
 import edu.jmi.openatom.server.openatomsystem.enums.UserStatus;
@@ -27,6 +31,30 @@ class AuthServiceImplTest {
   @AfterEach
   void clearToken() {
     SaManager.getSaTokenDao().delete(TOKEN_KEY);
+  }
+
+  @Test
+  void activatesAnAccountWithoutQqGroupMembership() {
+    User user = User.builder().id(7).userName("member").build();
+    AtomicReference<User> updatedUser = new AtomicReference<>();
+    AuthServiceImpl authService = authService(userMapper(user, null, updatedUser));
+    StpLogic original = StpUtil.getStpLogic();
+    StpLogic auth = mock(StpLogic.class);
+    when(auth.getLoginType()).thenReturn("login");
+    when(auth.isLogin()).thenReturn(true);
+    when(auth.getLoginIdAsInt()).thenReturn(7);
+    StpUtil.setStpLogic(auth);
+    try {
+      var result = authService.activate();
+
+      assertEquals(0, result.getCode());
+      assertNotNull(result.getData().getActivatedAt());
+      assertEquals(result.getData().getActivatedAt(), updatedUser.get().getActivatedAt());
+      assertNull(result.getData().getQqGroupJoinedAt());
+      assertNull(result.getData().getQqOpenid());
+    } finally {
+      StpUtil.setStpLogic(original);
+    }
   }
 
   @Test
