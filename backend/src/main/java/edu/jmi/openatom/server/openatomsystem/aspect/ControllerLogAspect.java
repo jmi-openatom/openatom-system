@@ -41,7 +41,10 @@ public class ControllerLogAspect {
   private final ClientIpResolver clientIpResolver;
 
   // 财务接口包含金额、备注和票据元数据，只保留 OperationLogInterceptor 的路径级审计。
-  @Around("within(edu.jmi.openatom.server.openatomsystem.controller..*) && !within(edu.jmi.openatom.server.openatomsystem.controller.ClubExpenseController)")
+  // 楼宇投稿的表单包含个人资料和附件，同样只保留路径级审计。
+  @Around("within(edu.jmi.openatom.server.openatomsystem.controller..*)"
+      + " && !within(edu.jmi.openatom.server.openatomsystem.controller.ClubExpenseController)"
+      + " && !execution(* edu.jmi.openatom.server.openatomsystem.controller.CampusBuildingController.submit(..))")
   public Object logControllerCall(ProceedingJoinPoint joinPoint) throws Throwable {
     long startTime = System.currentTimeMillis();
     MethodSignature signature = (MethodSignature) joinPoint.getSignature();

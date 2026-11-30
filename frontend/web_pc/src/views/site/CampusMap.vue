@@ -59,6 +59,12 @@
         </button>
         <button @click="reset"><Scan :size="16" aria-hidden="true" />全景</button>
       </div>
+      <router-link
+        class="campus-list-link"
+        :to="{ name: 'site-campus-list', query: selectedId ? { building: selectedId } : {} }"
+      >
+        <List :size="16" aria-hidden="true" />楼宇列表与上传
+      </router-link>
     </aside>
     <Transition name="building-card">
       <CampusBuildingCard
@@ -91,6 +97,7 @@ import { useRoute } from 'vue-router'
 import {
   ArrowUpRight,
   ArrowLeft,
+  List,
   MapPin,
   Moon,
   RotateCcw,
@@ -333,6 +340,22 @@ onMounted(() => {
 .campus-actions button[aria-pressed='true'],
 .campus-actions button:hover {
   background: var(--oa-page-soft-bg, #edf1eb);
+}
+.campus-list-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: 8px;
+  border-radius: 8px;
+  color: var(--oa-text, #243630);
+  background: var(--oa-page-soft-bg, #edf1eb);
+  font-size: 12px;
+  text-decoration: none;
+}
+.campus-list-link:hover {
+  text-decoration: underline;
 }
 .campus-orbit {
   position: absolute;

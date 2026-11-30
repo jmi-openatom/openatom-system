@@ -2,12 +2,14 @@ package edu.jmi.openatom.server.openatomsystem.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaIgnore;
 import cn.dev33.satoken.stp.StpUtil;
 import edu.jmi.openatom.server.openatomsystem.common.Result;
 import edu.jmi.openatom.server.openatomsystem.service.impl.CampusBuildingPhotoStorage;
 import edu.jmi.openatom.server.openatomsystem.service.impl.CampusBuildingService;
 import edu.jmi.openatom.server.openatomsystem.service.impl.CampusBuildingService.BuildingDetail;
 import edu.jmi.openatom.server.openatomsystem.service.impl.CampusBuildingService.Submission;
+import edu.jmi.openatom.server.openatomsystem.service.impl.CampusBuildingService.Submitter;
 import edu.jmi.openatom.server.openatomsystem.vo.PageDataVO;
 import java.io.IOException;
 import java.util.List;
@@ -32,15 +34,19 @@ public class CampusBuildingController {
   }
 
   @PostMapping(value = "/campus-buildings/{buildingId}/submissions", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  @SaCheckLogin
+  @SaIgnore
   public Result<Long> submit(@PathVariable String buildingId,
+      @RequestPart(required = false) String studentId,
+      @RequestPart(required = false) String realName,
+      @RequestPart(required = false) String phone,
       @RequestParam(required = false) String description,
       @RequestParam(defaultValue = "false") boolean replaceDescription,
       @RequestParam(value = "photos", required = false) List<MultipartFile> photos,
       @RequestParam(value = "removedPhotoIds", required = false) List<Long> removedPhotoIds) {
+    var submitter = new Submitter(studentId, realName, phone);
     try {
       return Result.success(service.submit(buildingId, description, replaceDescription, photos, removedPhotoIds,
-          StpUtil.getLoginIdAsInt()), "已提交，审核通过后展示");
+          StpUtil.isLogin() ? StpUtil.getLoginIdAsInt() : null, submitter), "已提交，审核通过后展示");
     } catch (IOException e) {
       return Result.error(400, "图片保存失败，请重新提交");
     }
@@ -48,17 +54,19 @@ public class CampusBuildingController {
 
   @GetMapping("/campus-buildings/{buildingId}/submissions/my")
   @SaCheckLogin
-  public Result<PageDataVO<Submission>> mySubmissions(@PathVariable String buildingId,
+  public ResponseEntity<Result<PageDataVO<Submission>>> mySubmissions(@PathVariable String buildingId,
       @RequestParam(required = false) Long page, @RequestParam(required = false) Long pageSize) {
-    return Result.success(service.submissions(buildingId, StpUtil.getLoginIdAsInt(), null, page, pageSize, baseUrl()));
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        .body(Result.success(service.submissions(buildingId, StpUtil.getLoginIdAsInt(), null, page, pageSize, baseUrl())));
   }
 
   @GetMapping("/campus-buildings/admin/submissions")
   @SaCheckPermission("campus-building:list")
-  public Result<PageDataVO<Submission>> adminSubmissions(@RequestParam(required = false) String buildingId,
+  public ResponseEntity<Result<PageDataVO<Submission>>> adminSubmissions(@RequestParam(required = false) String buildingId,
       @RequestParam(required = false) String status, @RequestParam(required = false) Long page,
       @RequestParam(required = false) Long pageSize) {
-    return Result.success(service.submissions(buildingId, null, status, page, pageSize, baseUrl()));
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        .body(Result.success(service.submissions(buildingId, null, status, page, pageSize, baseUrl())));
   }
 
   @PostMapping("/campus-buildings/admin/submissions/{id}/review")

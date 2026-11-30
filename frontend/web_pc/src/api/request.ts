@@ -20,6 +20,7 @@ type ResilientRequestConfig = InternalAxiosRequestConfig & {
   __requestToken?: symbol
   retry?: number
   silent?: boolean
+  redirectOnUnauthorized?: boolean
 }
 
 const service: AxiosInstance = axios.create({
@@ -119,7 +120,7 @@ service.interceptors.response.use(
     const body = response.data
     // 后端统一返回 ApiResponse，业务失败时直接抛给页面提示。
     if (body && typeof body.code !== 'undefined' && body.code !== 0) {
-      if (UNAUTHORIZED_CODES.has(Number(body.code))) {
+      if (config.redirectOnUnauthorized !== false && UNAUTHORIZED_CODES.has(Number(body.code))) {
         redirectToLogin(body.message)
         return Promise.reject(body)
       }
@@ -148,7 +149,7 @@ service.interceptors.response.use(
 
     endRequest(config?.__requestToken)
     const status = error.response?.status
-    if (status === 401) {
+    if (status === 401 && config?.redirectOnUnauthorized !== false) {
       redirectToLogin((error.response?.data as { message?: string } | undefined)?.message)
     } else if (!config?.silent) {
       showError(networkErrorMessage(error))

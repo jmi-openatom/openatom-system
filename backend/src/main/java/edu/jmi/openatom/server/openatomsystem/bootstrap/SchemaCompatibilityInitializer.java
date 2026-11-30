@@ -61,12 +61,16 @@ public class SchemaCompatibilityInitializer implements ApplicationRunner {
   }
 
   private void ensureCampusBuildingTables() {
-    if (tableExists("campus_building_submission") && tableExists("campus_building_photo")
-        && tableExists("campus_building_photo_removal")) return;
-    // Local development disables Flyway. Reuse its idempotent migration instead
-    // of maintaining a second copy of this schema in the compatibility bootstrap.
-    new ResourceDatabasePopulator(new ClassPathResource("db/migration/V62__add_campus_building_submissions.sql"))
-        .execute(jdbcTemplate.getDataSource());
+    // Local development disables Flyway.
+    if (!tableExists("campus_building_submission") || !tableExists("campus_building_photo")
+        || !tableExists("campus_building_photo_removal")) {
+      new ResourceDatabasePopulator(new ClassPathResource("db/migration/V62__add_campus_building_submissions.sql"))
+          .execute(jdbcTemplate.getDataSource());
+    }
+    if (!columnExists("campus_building_submission", "pending_submitter")) {
+      new ResourceDatabasePopulator(new ClassPathResource("db/migration/V63__add_campus_building_submitter_details.sql"))
+          .execute(jdbcTemplate.getDataSource());
+    }
   }
 
   private void ensureClubExpenseTables() {

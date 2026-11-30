@@ -1,5 +1,5 @@
 <template>
-  <ViewPage class="admin-page">
+  <ViewPage :class="{ 'admin-page': !embedded }">
     <ViewToolbar>
       <div class="campus-review__filters">
         <el-select
@@ -33,14 +33,20 @@
         </el-select>
         <el-button :icon="Refresh" @click="reload">刷新</el-button>
       </div>
-      <el-button @click="$router.push('/campus-map')">查看校园地图</el-button>
+      <el-button v-if="!embedded" @click="$router.push('/list')">打开楼宇列表</el-button>
     </ViewToolbar>
     <p class="campus-review__hint">
-      所有登录用户都可以投稿或修改。通过审核后，介绍及照片变更会直接展示在楼宇卡片中。
+      地图和列表的投稿统一在这里审核。通过后，两页都会展示更新后的楼宇资料。
     </p>
     <el-table v-loading="loading" :data="rows">
       <el-table-column prop="buildingName" label="楼宇" min-width="180" />
-      <el-table-column prop="authorName" label="提交者" width="130" />
+      <el-table-column prop="authorName" label="姓名" min-width="110" show-overflow-tooltip />
+      <el-table-column prop="studentId" label="学号" min-width="135" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.studentId || '—' }}</template>
+      </el-table-column>
+      <el-table-column prop="phone" label="手机号" min-width="130">
+        <template #default="{ row }">{{ row.phone || '—' }}</template>
+      </el-table-column>
       <el-table-column label="修改内容" min-width="220">
         <template #default="{ row }">
           <span
@@ -101,6 +107,16 @@
             {{ campusSubmissionLabels[current.status] }}
           </p>
         </header>
+        <dl class="campus-review__contact">
+          <div>
+            <dt>学号</dt>
+            <dd>{{ current.studentId || '—' }}</dd>
+          </div>
+          <div>
+            <dt>手机号</dt>
+            <dd>{{ current.phone || '—' }}</dd>
+          </div>
+        </dl>
         <div v-if="current.replaceDescription" class="campus-review__comparison">
           <section>
             <h3>当前展示的介绍</h3>
@@ -211,7 +227,14 @@ import { appendTokenQuery } from '@/utils/auth'
 import { hasPermission } from '@/utils/permission'
 import { formatDateTime } from '@/utils/format'
 
-const query = reactive({ buildingId: '', status: 'pending', page: 1, pageSize: 20 })
+const props = defineProps<{ embedded?: boolean }>()
+
+const query = reactive({
+  buildingId: '',
+  status: props.embedded ? '' : 'pending',
+  page: 1,
+  pageSize: 20,
+})
 const rows = ref<CampusSubmission[]>([])
 const total = ref(0)
 const loading = ref(false)
@@ -323,6 +346,23 @@ onMounted(load)
 .campus-review__detail header p {
   color: var(--oa-muted);
   font-size: 12px;
+}
+.campus-review__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 0;
+}
+.campus-review__contact div {
+  display: flex;
+  gap: 8px;
+}
+.campus-review__contact dt {
+  color: var(--oa-muted);
+}
+.campus-review__contact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 .campus-review__comparison {
   display: grid;

@@ -25,6 +25,11 @@ const ROUTE_SEO: Record<string, SeoConfig> = {
     title: `校园地图｜${SITE_NAME}`,
     description: '漫游江苏海事职业技术学院三维校园，查看校园建筑、湖泊与山顶灯塔。',
   },
+  'site-campus-list': {
+    title: `校园楼宇列表｜${SITE_NAME}`,
+    description: '查看江苏海事职业技术学院楼宇介绍与实拍图，也可直接为楼宇投稿。',
+    noindex: true,
+  },
   about: {
     title: `关于我们｜${SITE_NAME}`,
     description: `了解${SCHOOL_NAME} JMI-OPENATOM 开放原子开源社团、共建方向、成长路径与校园开源实践。`,

@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -26,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class CampusBuildingService {
   public static final int MAX_PHOTOS = 9;
+  private static final String PENDING_MESSAGE = "这栋楼已有你的待审核提交，请等待审核后再提交";
   private final NamedParameterJdbcTemplate jdbc;
   private final CampusBuildingCatalog catalog;
   private final CampusBuildingPhotoStorage storage;
@@ -53,13 +55,12 @@ public class CampusBuildingService {
 
   @Transactional(rollbackFor = Exception.class)
   public long submit(String buildingId, String description, boolean replaceDescription,
-      List<MultipartFile> files, List<Long> removedPhotoIds, Integer userId)
+      List<MultipartFile> files, List<Long> removedPhotoIds, Integer userId, Submitter submitter)
       throws IOException {
     catalog.name(buildingId);
     String text = description == null ? "" : description.trim();
     List<MultipartFile> photos = files == null ? List.of() : files;
     List<Long> removals = removedPhotoIds == null ? List.of() : removedPhotoIds.stream().distinct().toList();
-    if (userId == null) throw new IllegalArgumentException("请先登录");
     if (text.length() > 4000) throw new IllegalArgumentException("介绍不能超过 4000 字");
     if (photos.size() > MAX_PHOTOS) throw new IllegalArgumentException("每次最多提交 9 张实拍图");
     if (!replaceDescription && photos.isEmpty() && removals.isEmpty()) throw new IllegalArgumentException("请修改介绍或实拍图");
@@ -68,14 +69,15 @@ public class CampusBuildingService {
       throw new IllegalArgumentException("无效的移除照片列表");
     }
     for (MultipartFile photo : photos) storage.validate(photo);
-    // A contributor can have one pending submission per building. Serialize on the user row
-    // so simultaneous multipart requests cannot bypass this check.
-    jdbc.queryForList("SELECT id FROM tb_user WHERE id = :userId FOR UPDATE", Map.of("userId", userId));
-    Long pending = jdbc.queryForObject("""
-        SELECT COUNT(*) FROM campus_building_submission
-        WHERE building_id = :buildingId AND user_id = :userId AND status = 'pending'
-        """, Map.of("buildingId", buildingId, "userId", userId), Long.class);
-    if (pending != null && pending > 0) throw new IllegalArgumentException("这栋楼已有你的待审核提交，请等待审核后再提交");
+    if (userId != null) {
+      // Keep the account-based pending check for previously created submissions.
+      jdbc.queryForList("SELECT id FROM tb_user WHERE id = :userId FOR UPDATE", Map.of("userId", userId));
+      Long pending = jdbc.queryForObject("""
+          SELECT COUNT(*) FROM campus_building_submission
+          WHERE building_id = :buildingId AND user_id = :userId AND status = 'pending'
+          """, Map.of("buildingId", buildingId, "userId", userId), Long.class);
+      if (pending != null && pending > 0) throw new IllegalArgumentException(PENDING_MESSAGE);
+    }
     if (!removals.isEmpty()) {
       Long count = jdbc.queryForObject("""
           SELECT COUNT(*) FROM campus_building_photo p
@@ -85,11 +87,18 @@ public class CampusBuildingService {
       if (count == null || count != removals.size()) throw new IllegalArgumentException("待移除照片不属于这栋楼或已被修改，请刷新后重试");
     }
     var key = new GeneratedKeyHolder();
-    jdbc.update("""
-        INSERT INTO campus_building_submission (building_id, user_id, description, replace_description, status)
-        VALUES (:buildingId, :userId, :description, :replaceDescription, 'pending')
-        """, new MapSqlParameterSource("buildingId", buildingId).addValue("userId", userId)
-            .addValue("description", text.isBlank() ? null : text).addValue("replaceDescription", replaceDescription), key, new String[] {"id"});
+    try {
+      jdbc.update("""
+          INSERT INTO campus_building_submission
+            (building_id, user_id, submitter_student_id, submitter_name, submitter_phone, description, replace_description, status)
+          VALUES (:buildingId, :userId, :studentId, :realName, :phone, :description, :replaceDescription, 'pending')
+          """, new MapSqlParameterSource("buildingId", buildingId).addValue("userId", userId)
+              .addValue("studentId", submitter.studentId()).addValue("realName", submitter.realName())
+              .addValue("phone", submitter.phone()).addValue("description", text.isBlank() ? null : text)
+              .addValue("replaceDescription", replaceDescription), key, new String[] {"id"});
+    } catch (DuplicateKeyException e) {
+      throw new IllegalArgumentException(PENDING_MESSAGE);
+    }
     long id = key.getKey().longValue();
     for (Long photoId : removals) {
       jdbc.update("INSERT INTO campus_building_photo_removal (submission_id, photo_id) VALUES (:id, :photoId)",
@@ -147,11 +156,12 @@ public class CampusBuildingService {
     long current = PageRequests.page(page), size = PageRequests.pageSize(pageSize);
     params.addValue("offset", (current - 1) * size).addValue("limit", size);
     List<Submission> rows = jdbc.query("""
-        SELECT s.*, COALESCE(NULLIF(u.real_name, ''), u.user_name, '用户') AS author_name
+        SELECT s.*, COALESCE(s.submitter_name, NULLIF(u.real_name, ''), u.user_name, '用户') AS author_name
         FROM campus_building_submission s LEFT JOIN tb_user u ON u.id = s.user_id
         """ + where + " ORDER BY s.created_at DESC, s.id DESC LIMIT :limit OFFSET :offset", params, (rs, index) ->
         new Submission(rs.getLong("id"), rs.getString("building_id"), catalog.name(rs.getString("building_id")),
-            rs.getInt("user_id"), rs.getString("author_name"), rs.getString("description"), rs.getBoolean("replace_description"), rs.getString("status"),
+            rs.getObject("user_id", Integer.class), rs.getString("author_name"), rs.getString("submitter_student_id"),
+            rs.getString("submitter_phone"), rs.getString("description"), rs.getBoolean("replace_description"), rs.getString("status"),
             rs.getString("review_reason"), rs.getTimestamp("created_at"), rs.getTimestamp("reviewed_at"), List.of(), List.of()));
     if (!rows.isEmpty()) {
       List<Photo> photos = jdbc.query("""
@@ -166,7 +176,7 @@ public class CampusBuildingService {
           """, Map.of("ids", rows.stream().map(Submission::id).toList()), photoMapper(baseUrl, false));
       var groupedRemovals = removals.stream().collect(Collectors.groupingBy(Photo::submissionId));
       rows = rows.stream().map(s -> new Submission(s.id, s.buildingId, s.buildingName, s.userId, s.authorName,
-          s.description, s.replaceDescription, s.status, s.reviewReason, s.createdAt, s.reviewedAt,
+          s.studentId, s.phone, s.description, s.replaceDescription, s.status, s.reviewReason, s.createdAt, s.reviewedAt,
           grouped.getOrDefault(s.id, List.of()), groupedRemovals.getOrDefault(s.id, List.of()))).toList();
     }
     return new PageDataVO<>(rows, current, size, total == null ? 0L : total);
@@ -223,7 +233,24 @@ public class CampusBuildingService {
   public record Photo(long id, long submissionId, String url, String originalName) {}
   public record PhotoFile(String storageName, String mimeType) {}
   public record BuildingDetail(String buildingId, String buildingName, String description, List<Photo> photos) {}
-  public record Submission(long id, String buildingId, String buildingName, int userId, String authorName,
-      String description, boolean replaceDescription, String status, String reviewReason, Timestamp createdAt,
+  public record Submission(long id, String buildingId, String buildingName, Integer userId, String authorName,
+      String studentId, String phone, String description, boolean replaceDescription, String status, String reviewReason, Timestamp createdAt,
       Timestamp reviewedAt, List<Photo> photos, List<Photo> removedPhotos) {}
+
+  public record Submitter(String studentId, String realName, String phone) {
+    public Submitter {
+      studentId = studentId == null ? "" : studentId.strip();
+      realName = realName == null ? "" : realName.strip();
+      phone = phone == null ? "" : phone.strip();
+      if (studentId.isBlank() || studentId.length() > 32) {
+        throw new IllegalArgumentException("请填写学号，最多 32 个字符");
+      }
+      if (realName.isBlank() || realName.length() > 50) {
+        throw new IllegalArgumentException("请填写姓名，最多 50 个字符");
+      }
+      if (!phone.matches("1[0-9]{10}")) {
+        throw new IllegalArgumentException("请输入正确的 11 位手机号");
+      }
+    }
+  }
 }
