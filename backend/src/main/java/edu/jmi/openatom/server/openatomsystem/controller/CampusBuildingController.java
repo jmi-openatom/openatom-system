@@ -57,16 +57,17 @@ public class CampusBuildingController {
   public ResponseEntity<Result<PageDataVO<Submission>>> mySubmissions(@PathVariable String buildingId,
       @RequestParam(required = false) Long page, @RequestParam(required = false) Long pageSize) {
     return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-        .body(Result.success(service.submissions(buildingId, StpUtil.getLoginIdAsInt(), null, page, pageSize, baseUrl())));
+        .body(Result.success(service.submissions(buildingId, StpUtil.getLoginIdAsInt(), null, null, page, pageSize, baseUrl())));
   }
 
   @GetMapping("/campus-buildings/admin/submissions")
   @SaCheckPermission("campus-building:list")
   public ResponseEntity<Result<PageDataVO<Submission>>> adminSubmissions(@RequestParam(required = false) String buildingId,
-      @RequestParam(required = false) String status, @RequestParam(required = false) Long page,
+      @RequestParam(required = false) String status, @RequestParam(required = false) Long submissionId,
+      @RequestParam(required = false) Long page,
       @RequestParam(required = false) Long pageSize) {
     return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-        .body(Result.success(service.submissions(buildingId, null, status, page, pageSize, baseUrl())));
+        .body(Result.success(service.submissions(buildingId, null, status, submissionId, page, pageSize, baseUrl())));
   }
 
   @PostMapping("/campus-buildings/admin/submissions/{id}/review")

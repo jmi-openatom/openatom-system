@@ -59,12 +59,23 @@
         </button>
         <button @click="reset"><Scan :size="16" aria-hidden="true" />全景</button>
       </div>
-      <router-link
-        class="campus-list-link"
-        :to="{ name: 'site-campus-list', query: selectedId ? { building: selectedId } : {} }"
-      >
-        <List :size="16" aria-hidden="true" />楼宇列表与上传
-      </router-link>
+      <div class="campus-links">
+        <router-link
+          class="campus-list-link"
+          :to="{ name: 'site-campus-list', query: selectedId ? { building: selectedId } : {} }"
+        >
+          <List :size="16" aria-hidden="true" />楼宇列表
+        </router-link>
+        <router-link
+          class="campus-list-link"
+          :to="{
+            name: 'site-campus-activity-upload',
+            query: selectedId ? { building: selectedId } : {},
+          }"
+        >
+          <Upload :size="16" aria-hidden="true" />活动上传
+        </router-link>
+      </div>
     </aside>
     <Transition name="building-card">
       <CampusBuildingCard
@@ -106,6 +117,7 @@ import {
   Search,
   Sun,
   Tags,
+  Upload,
 } from 'lucide-vue-next'
 import HomeMapSection from '@/components/site/home/HomeMapSection.vue'
 import CampusBuildingCard from '@/components/site/home/CampusBuildingCard.vue'
@@ -341,13 +353,18 @@ onMounted(() => {
 .campus-actions button:hover {
   background: var(--oa-page-soft-bg, #edf1eb);
 }
+.campus-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
 .campus-list-link {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: 36px;
-  margin-top: 8px;
   border-radius: 8px;
   color: var(--oa-text, #243630);
   background: var(--oa-page-soft-bg, #edf1eb);

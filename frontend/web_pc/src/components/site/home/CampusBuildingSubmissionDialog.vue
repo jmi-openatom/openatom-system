@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-model="open"
-    :title="`完善 · ${building.name}`"
+    :title="receipt ? '上传凭证' : `完善 · ${building.name}`"
     width="min(620px, calc(100vw - 32px))"
     append-to-body
     destroy-on-close
@@ -10,7 +10,28 @@
     :show-close="!submitting"
     @closed="!open && clearDraft()"
   >
-    <p v-if="loading" class="building-submission__notice" role="status">正在加载楼宇信息…</p>
+    <section v-if="receipt" class="building-receipt">
+      <div class="building-receipt__status" role="status">
+        <strong>上传成功</strong>
+        <el-tag type="warning" effect="plain">{{ campusSubmissionLabels.pending }}</el-tag>
+      </div>
+      <dl>
+        <div>
+          <dt>楼宇</dt>
+          <dd>{{ building.name }}</dd>
+        </div>
+        <div>
+          <dt>凭证编号</dt>
+          <dd><code>{{ receipt }}</code></dd>
+        </div>
+      </dl>
+      <p class="building-submission__hint">请保存凭证编号，认定人员可凭此核对这次投稿。</p>
+      <div class="building-submission__actions">
+        <el-button @click="copyReceipt">复制凭证编号</el-button>
+        <el-button type="primary" @click="open = false">完成</el-button>
+      </div>
+    </section>
+    <p v-else-if="loading" class="building-submission__notice" role="status">正在加载楼宇信息…</p>
     <div v-else-if="loadError" class="building-submission__notice" role="alert">
       楼宇信息加载失败
       <el-button link type="primary" @click="loadDetail">重新加载</el-button>
@@ -149,7 +170,7 @@
                 · 移除 {{ item.removedPhotos.length }} 张</span
               >
             </div>
-            <small>{{ formatDateTime(item.createdAt) }}</small>
+            <small>{{ campusSubmissionReceipt(item.id) }} · {{ formatDateTime(item.createdAt) }}</small>
             <p v-if="item.reviewReason">审核意见：{{ item.reviewReason }}</p>
           </li>
         </ul>
@@ -188,6 +209,7 @@ import { Plus, X } from 'lucide-vue-next'
 import {
   campusBuildingApi,
   campusSubmissionLabels,
+  campusSubmissionReceipt,
   type CampusBuildingDetail,
   type CampusSubmission,
   type CampusSubmitter,
@@ -202,6 +224,7 @@ const detail = ref<CampusBuildingDetail>()
 const loading = ref(true)
 const loadError = ref(false)
 const submitting = ref(false)
+const receipt = ref('')
 const description = ref('')
 const replaceDescription = ref(false)
 const removedPhotoIds = ref<number[]>([])
@@ -226,6 +249,7 @@ const hasChanges = computed(
 
 function initialize() {
   clearDraft()
+  receipt.value = ''
   requests = new AbortController()
   loggedIn.value = Boolean(getToken())
   hasPending.value = false
@@ -326,12 +350,21 @@ function clearDraft() {
   replaceDescription.value = false
 }
 
+async function copyReceipt() {
+  try {
+    await navigator.clipboard.writeText(receipt.value)
+    ElMessage.success('已复制凭证编号')
+  } catch {
+    ElMessage.warning('请选中编号后手动复制')
+  }
+}
+
 async function submit() {
   if (!hasChanges.value || hasPending.value || submitting.value) return
   submitting.value = true
   try {
     const changedDescription = changesDescription.value
-    await campusBuildingApi.submit(
+    const id = await campusBuildingApi.submit(
       props.building.id,
       { ...identity },
       changedDescription ? description.value : '',
@@ -339,8 +372,8 @@ async function submit() {
       draftPhotos.value.map((photo) => photo.file),
       removedPhotoIds.value,
     )
-    ElMessage.success('已提交，审核通过后会在地图和列表展示')
-    open.value = false
+    clearDraft()
+    receipt.value = campusSubmissionReceipt(id)
   } catch {
     // The request layer displays upload and validation errors; retain the draft.
   } finally {
@@ -355,6 +388,40 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.building-receipt {
+  display: grid;
+  gap: 14px;
+}
+.building-receipt__status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--oa-text);
+  font-size: 16px;
+}
+.building-receipt dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--oa-border);
+  border-radius: 10px;
+  background: var(--oa-page-soft-bg);
+}
+.building-receipt dt {
+  margin-bottom: 4px;
+  color: var(--oa-muted);
+  font-size: 12px;
+}
+.building-receipt dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--oa-text);
+}
+.building-receipt code {
+  font-size: 18px;
+  user-select: all;
+}
 .building-submission {
   display: flex;
   flex-direction: column;

@@ -80,6 +80,7 @@ export const campusBuildingApi = {
   submissions(params: {
     buildingId?: string
     status?: string
+    submissionId?: number
     page: number
     pageSize: number
   }): Promise<CampusSubmissionPage> {
@@ -88,6 +89,21 @@ export const campusBuildingApi = {
   review(id: number, action: 'approve' | 'reject' | 'hide', reason: string): Promise<void> {
     return request.post(`/campus-buildings/admin/submissions/${id}/review`, { action, reason })
   },
+}
+
+const RECEIPT_PREFIX = 'MAP-'
+
+export function campusSubmissionReceipt(submissionId: number): string {
+  return `${RECEIPT_PREFIX}${submissionId}`
+}
+
+export function parseCampusSubmissionReceipt(receipt: string): number | undefined {
+  const normalized = receipt.trim().toUpperCase()
+  const digits = normalized.startsWith(RECEIPT_PREFIX)
+    ? normalized.slice(RECEIPT_PREFIX.length)
+    : normalized
+  const id = Number(digits)
+  if (/^[1-9]\d*$/.test(digits) && Number.isSafeInteger(id)) return id
 }
 
 export const campusSubmissionLabels: Record<CampusSubmissionStatus, string> = {

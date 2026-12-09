@@ -25,6 +25,7 @@ const ROUTE_SEO: Record<string, SeoConfig> = {
     title: `校园地图｜${SITE_NAME}`,
     description: '漫游江苏海事职业技术学院三维校园，查看校园建筑、湖泊与山顶灯塔。',
   },
+  'site-campus-activity-upload': { title: `校园地图活动上传｜${SITE_NAME}` },
   'site-campus-list': {
     title: `校园楼宇列表｜${SITE_NAME}`,
     description: '查看江苏海事职业技术学院楼宇介绍与实拍图，也可直接为楼宇投稿。',

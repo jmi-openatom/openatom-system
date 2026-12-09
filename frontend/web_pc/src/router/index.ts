@@ -118,6 +118,7 @@ function requiresSiteLogin(to: RouteLocationNormalized): boolean {
 const ACTIVATION_BYPASS_PATHS = new Set([
   '/activation',
   '/campus-map',
+  '/campus-map/upload',
   '/list',
   '/login',
   '/oauth/consent',
@@ -142,6 +143,11 @@ const routes = [
     path: '/campus-map',
     name: 'site-campus-map',
     component: resilientView(() => import('../views/site/CampusMap.vue')),
+  },
+  {
+    path: '/campus-map/upload',
+    name: 'site-campus-activity-upload',
+    component: resilientView(() => import('../views/site/CampusActivityUpload.vue')),
   },
   {
     path: '/list',

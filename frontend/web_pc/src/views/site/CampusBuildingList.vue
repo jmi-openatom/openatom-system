@@ -21,6 +21,14 @@
       >
         投稿记录
       </router-link>
+      <router-link
+        :to="{
+          name: 'site-campus-activity-upload',
+          query: expandedId ? { building: expandedId } : {},
+        }"
+      >
+        活动上传
+      </router-link>
     </nav>
 
     <section v-if="showSubmissions" class="campus-list__records" aria-label="投稿记录">

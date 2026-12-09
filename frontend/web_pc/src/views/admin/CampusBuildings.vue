@@ -2,6 +2,17 @@
   <ViewPage :class="{ 'admin-page': !embedded }">
     <ViewToolbar>
       <div class="campus-review__filters">
+        <el-input
+          v-model.trim="receiptQuery"
+          clearable
+          placeholder="凭证编号"
+          aria-label="凭证编号"
+          maxlength="24"
+          style="width: 170px"
+          @keyup.enter="searchReceipt"
+          @clear="searchReceipt"
+        />
+        <el-button @click="searchReceipt">查找凭证</el-button>
         <el-select
           v-model="query.buildingId"
           filterable
@@ -40,6 +51,9 @@
     </p>
     <el-table v-loading="loading" :data="rows">
       <el-table-column prop="buildingName" label="楼宇" min-width="180" />
+      <el-table-column label="凭证编号" min-width="132" show-overflow-tooltip>
+        <template #default="{ row }">{{ campusSubmissionReceipt(row.id) }}</template>
+      </el-table-column>
       <el-table-column prop="authorName" label="姓名" min-width="110" show-overflow-tooltip />
       <el-table-column prop="studentId" label="学号" min-width="135" show-overflow-tooltip>
         <template #default="{ row }">{{ row.studentId || '—' }}</template>
@@ -108,6 +122,10 @@
           </p>
         </header>
         <dl class="campus-review__contact">
+          <div>
+            <dt>凭证编号</dt>
+            <dd>{{ campusSubmissionReceipt(current.id) }}</dd>
+          </div>
           <div>
             <dt>学号</dt>
             <dd>{{ current.studentId || '—' }}</dd>
@@ -219,6 +237,8 @@ import { CAMPUS_BUILDINGS } from '@/components/site/home/campusLabels'
 import {
   campusBuildingApi,
   campusSubmissionLabels,
+  campusSubmissionReceipt,
+  parseCampusSubmissionReceipt,
   type CampusBuildingDetail,
   type CampusSubmission,
   type CampusSubmissionStatus,
@@ -232,9 +252,11 @@ const props = defineProps<{ embedded?: boolean }>()
 const query = reactive({
   buildingId: '',
   status: props.embedded ? '' : 'pending',
+  submissionId: undefined as number | undefined,
   page: 1,
   pageSize: 20,
 })
+const receiptQuery = ref('')
 const rows = ref<CampusSubmission[]>([])
 const total = ref(0)
 const loading = ref(false)
@@ -247,8 +269,10 @@ const publicLoading = ref(false)
 const publicError = ref(false)
 const canReview = computed(() => hasPermission('campus-building:review'))
 const privateUrl = appendTokenQuery
+let listRequest = 0
 
 async function load() {
+  const request = ++listRequest
   loading.value = true
   try {
     const data = await campusBuildingApi.submissions({
@@ -256,13 +280,30 @@ async function load() {
       buildingId: query.buildingId || undefined,
       status: query.status || undefined,
     })
+    if (request !== listRequest) return
     rows.value = data.list
     total.value = data.total
   } catch {
-    // The request layer displays the error.
+    if (request === listRequest) {
+      rows.value = []
+      total.value = 0
+    }
   } finally {
-    loading.value = false
+    if (request === listRequest) loading.value = false
   }
+}
+function searchReceipt() {
+  const id = receiptQuery.value ? parseCampusSubmissionReceipt(receiptQuery.value) : undefined
+  if (receiptQuery.value && id === undefined) {
+    ElMessage.warning('请输入有效的凭证编号，如 MAP-123')
+    return
+  }
+  query.submissionId = id
+  if (id !== undefined) {
+    query.buildingId = ''
+    query.status = ''
+  }
+  reload()
 }
 function reload() {
   query.page = 1

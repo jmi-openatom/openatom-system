@@ -133,7 +133,7 @@ public class CampusBuildingService {
   }
 
   public PageDataVO<Submission> submissions(String buildingId, Integer userId, String status,
-      Long page, Long pageSize, String baseUrl) {
+      Long submissionId, Long page, Long pageSize, String baseUrl) {
     if (buildingId != null && !buildingId.isBlank()) catalog.name(buildingId);
     if (status != null && !List.of("pending", "approved", "rejected", "hidden").contains(status)) {
       throw new IllegalArgumentException("无效的审核状态");
@@ -151,6 +151,10 @@ public class CampusBuildingService {
     if (status != null) {
       where += " AND s.status = :status";
       params.addValue("status", status);
+    }
+    if (submissionId != null) {
+      where += " AND s.id = :submissionId";
+      params.addValue("submissionId", submissionId);
     }
     Long total = jdbc.queryForObject("SELECT COUNT(*) FROM campus_building_submission s" + where, params, Long.class);
     long current = PageRequests.page(page), size = PageRequests.pageSize(pageSize);
