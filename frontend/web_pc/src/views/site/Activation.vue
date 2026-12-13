@@ -1,20 +1,17 @@
 <template>
-  <div class="onboard" :class="{ 'onboard--loaded': loaded }">
+  <div class="onboard">
     <!-- ============ Background Layers ============ -->
     <div class="onboard__bg" aria-hidden="true">
       <div class="onboard__bg-gradient"></div>
-      <div class="onboard__bg-orb onboard__bg-orb--1" ref="orb1Ref"></div>
-      <div class="onboard__bg-orb onboard__bg-orb--2" ref="orb2Ref"></div>
-      <div class="onboard__bg-orb onboard__bg-orb--3" ref="orb3Ref"></div>
+      <div class="onboard__bg-orb onboard__bg-orb--1"></div>
+      <div class="onboard__bg-orb onboard__bg-orb--2"></div>
+      <div class="onboard__bg-orb onboard__bg-orb--3"></div>
       <div class="onboard__bg-grid"></div>
       <div class="onboard__bg-scanline"></div>
       <div class="onboard__bg-vignette"></div>
-      <div class="onboard__bg-particles">
-        <span v-for="n in 18" :key="n" class="onboard__particle" :style="particleStyle(n)"></span>
-      </div>
     </div>
 
-    <!-- ============ Open-Source Floating Decoration ============ -->
+    <!-- ============ Open-Source Decoration ============ -->
     <div class="ob-os-deco" aria-hidden="true">
       <span class="ob-os-deco__symbol ob-os-deco__symbol--1">&lt;/&gt;</span>
       <span class="ob-os-deco__symbol ob-os-deco__symbol--2">{ }</span>
@@ -47,29 +44,29 @@
     </div>
 
     <!-- ============ Step Container ============ -->
-    <Transition :name="transitionName" mode="out-in" @after-enter="onStepEntered">
+    <Transition name="ob-step" mode="out-in">
       <component :is="'div'" :key="step" class="onboard__step">
         <!-- ====== Step 1: Welcome ====== -->
         <section v-if="step === 1" class="ob-step ob-step--welcome">
           <div class="ob-step__inner">
-            <div class="ob-logo" :class="{ 'ob-logo--in': stepInAnim }">
+            <div class="ob-logo">
               <img src="/logo.png?v=20261005" width="100" alt="" />
             </div>
-            <p class="ob-eyebrow" :style="{ '--delay': '0.1s' }">开放原子开源社团 · JMI-OPENATOM</p>
-            <h1 class="ob-title" :style="{ '--delay': '0.25s' }">欢迎加入</h1>
+            <p class="ob-eyebrow">开放原子开源社团 · JMI-OPENATOM</p>
+            <h1 class="ob-title">欢迎加入</h1>
 
-            <div class="ob-welcome-name" :style="{ '--delay': '0.4s' }">
+            <div class="ob-welcome-name">
               <h1 class="ob-welcome-name__headline">
                 {{ displayName }} <span>·</span>
                 {{ info?.membership?.departmentName || '尚未分配部门' }}
               </h1>
             </div>
 
-            <p class="ob-subtitle" :style="{ '--delay': '0.55s' }">
+            <p class="ob-subtitle">
               这里不只是一个社团，而是你技术旅程的全新起点。<br />让开源，在校园里真正发生。
             </p>
 
-            <div class="ob-os-badge" :style="{ '--delay': '0.65s' }">
+            <div class="ob-os-badge">
               <svg
                 class="ob-os-badge__icon"
                 viewBox="0 0 24 24"
@@ -91,11 +88,7 @@
               <span>Open Source · Open Mind · Open Future</span>
             </div>
 
-            <button
-              class="ob-btn ob-btn--primary ob-btn--glow"
-              :style="{ '--delay': '0.8s' }"
-              @click="nextStep"
-            >
+            <button class="ob-btn ob-btn--primary ob-btn--glow" @click="nextStep">
               <svg
                 class="ob-btn__icon"
                 viewBox="0 0 24 24"
@@ -117,17 +110,15 @@
         <!-- ====== Step 2: Manifesto ====== -->
         <section v-else-if="step === 2" class="ob-step ob-step--manifesto">
           <div class="ob-step__inner ob-step__inner--narrow">
-            <p class="ob-eyebrow" :style="{ '--delay': '0.05s' }">我们的使命 · MANIFESTO</p>
-            <h2 class="ob-title ob-title--md" :style="{ '--delay': '0.15s' }">
-              让开源在校园里真正发生
-            </h2>
-            <p class="ob-desc" :style="{ '--delay': '0.3s' }">
+            <p class="ob-eyebrow">我们的使命 · MANIFESTO</p>
+            <h2 class="ob-title ob-title--md">让开源在校园里真正发生</h2>
+            <p class="ob-desc">
               我们相信开源不仅是一种协作方式，更是一种学习姿态。<br />每一行代码都被认真审视，每一次提交都值得被讨论。<br />我们不追求一蹴而就的成果，而是在持续的实践中，把「<span
                 style="font-style: italic"
                 >做出有用的东西</span
               >」变成日常。
             </p>
-            <div class="ob-pillars" :style="{ '--delay': '0.45s' }">
+            <div class="ob-pillars">
               <div v-for="(p, i) in manifestoPillars" :key="p.title" class="ob-pillar">
                 <div class="ob-pillar__icon">
                   <svg
@@ -175,7 +166,7 @@
                 <p class="ob-pillar__desc">{{ p.desc }}</p>
               </div>
             </div>
-            <button class="ob-btn ob-btn--primary" :style="{ '--delay': '0.6s' }" @click="nextStep">
+            <button class="ob-btn ob-btn--primary" @click="nextStep">
               Git Init 使命
               <span class="ob-btn__arrow">→</span>
             </button>
@@ -185,12 +176,12 @@
         <!-- ====== Step 3: What We Do ====== -->
         <section v-else-if="step === 3" class="ob-step ob-step--what">
           <div class="ob-step__inner ob-step__inner--narrow">
-            <p class="ob-eyebrow" :style="{ '--delay': '0.05s' }">日常方向 · WHAT WE DO</p>
-            <h2 class="ob-title ob-title--md" :style="{ '--delay': '0.15s' }">我们做什么</h2>
-            <p class="ob-desc" :style="{ '--delay': '0.3s' }">
+            <p class="ob-eyebrow">日常方向 · WHAT WE DO</p>
+            <h2 class="ob-title ob-title--md">我们做什么</h2>
+            <p class="ob-desc">
               四个方向，构成社团日常的全部内容。每一个方向，都从真实需求出发，而非纸上谈兵。
             </p>
-            <div class="ob-pillars" :style="{ '--delay': '0.45s' }">
+            <div class="ob-pillars">
               <div v-for="(item, idx) in whatWeDo" :key="item.title" class="ob-pillar">
                 <div class="ob-pillar__icon">
                   <svg
@@ -247,7 +238,7 @@
                 <p class="ob-pillar__desc">{{ item.desc }}</p>
               </div>
             </div>
-            <button class="ob-btn ob-btn--primary" :style="{ '--delay': '0.6s' }" @click="nextStep">
+            <button class="ob-btn ob-btn--primary" @click="nextStep">
               Explore 方向
               <span class="ob-btn__arrow">→</span>
             </button>
@@ -257,10 +248,10 @@
         <!-- ====== Step 4: Department ====== -->
         <section v-else-if="step === 4" class="ob-step ob-step--department">
           <div class="ob-step__inner ob-step__inner--narrow">
-            <p class="ob-eyebrow" :style="{ '--delay': '0.05s' }">你的位置 · YOUR DEPARTMENT</p>
+            <p class="ob-eyebrow">你的位置 · YOUR DEPARTMENT</p>
 
             <!-- Department Hero -->
-            <div class="ob-dept-hero" :style="{ '--delay': '0.15s' }">
+            <div class="ob-dept-hero">
               <div class="ob-dept-hero__icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path
@@ -291,7 +282,7 @@
               </div>
             </div>
 
-            <p class="ob-desc" :style="{ '--delay': '0.3s' }">
+            <p class="ob-desc">
               {{
                 info?.membership?.departmentDescription ||
                 '部门介绍即将上线，如有疑问请联系社长或管理员。'
@@ -299,7 +290,7 @@
             </p>
 
             <!-- Department Heads -->
-            <div class="ob-dept-heads" :style="{ '--delay': '0.4s' }">
+            <div class="ob-dept-heads">
               <div v-if="info?.departmentHead" class="ob-dept-head ob-dept-head--primary">
                 <div class="ob-dept-head__badge">部长</div>
                 <div class="ob-dept-head__avatar">
@@ -330,11 +321,7 @@
               </div>
             </div>
 
-            <div
-              v-if="info?.membership?.departmentWechatQrcode"
-              class="ob-qrcode"
-              :style="{ '--delay': '0.5s' }"
-            >
+            <div v-if="info?.membership?.departmentWechatQrcode" class="ob-qrcode">
               <span class="ob-mono-label">部门微信群</span>
               <img
                 :src="info.membership.departmentWechatQrcode"
@@ -344,7 +331,7 @@
               <p>扫码加入部门微信群</p>
             </div>
 
-            <div class="ob-step__actions" :style="{ '--delay': '0.6s' }">
+            <div class="ob-step__actions">
               <button class="ob-btn ob-btn--ghost ob-btn--back" @click="prevStep">
                 <span class="ob-btn__back-arrow">←</span>
                 返回上一步
@@ -360,15 +347,15 @@
         <!-- ====== Step 5: Leadership ====== -->
         <section v-else-if="step === 5" class="ob-step ob-step--leaders">
           <div class="ob-step__inner ob-step__inner--narrow">
-            <p class="ob-eyebrow" :style="{ '--delay': '0.05s' }">核心团队 · LEADERSHIP</p>
-            <h2 class="ob-title ob-title--md" :style="{ '--delay': '0.15s' }">与你同行的人</h2>
-            <p class="ob-desc" :style="{ '--delay': '0.3s' }">
+            <p class="ob-eyebrow">核心团队 · LEADERSHIP</p>
+            <h2 class="ob-title ob-title--md">与你同行的人</h2>
+            <p class="ob-desc">
               社团的核心管理团队，将带你一起探索开源世界。<br />
               从第一次分享、第一次提交，到每一次把想法做成作品，他们都会和你并肩同行。
             </p>
 
             <!-- Leaders Grid (all equal) -->
-            <div class="ob-leaders-grid" :style="{ '--delay': '0.4s' }">
+            <div class="ob-leaders-grid">
               <div v-if="info?.president" class="ob-leader-card">
                 <div class="ob-leader-card__avatar">
                   <img
@@ -422,7 +409,7 @@
               </div>
             </div>
 
-            <div class="ob-step__actions" :style="{ '--delay': '0.65s' }">
+            <div class="ob-step__actions">
               <button class="ob-btn ob-btn--ghost ob-btn--back" @click="prevStep">
                 <span class="ob-btn__back-arrow">←</span>
                 返回上一步
@@ -438,18 +425,12 @@
         <!-- ====== Step 6: Join Groups ====== -->
         <section v-else-if="step === 6" class="ob-step ob-step--groups">
           <div class="ob-step__inner ob-step__inner--narrow">
-            <p class="ob-eyebrow" :style="{ '--delay': '0.05s' }">加入群聊 · JOIN US</p>
-            <h2 class="ob-title ob-title--md" :style="{ '--delay': '0.15s' }">加入社团群聊</h2>
-            <p class="ob-desc" :style="{ '--delay': '0.3s' }">
-              可加入社团群聊获取通知和活动动态，也可以直接继续填写资料。
-            </p>
+            <p class="ob-eyebrow">加入群聊 · JOIN US</p>
+            <h2 class="ob-title ob-title--md">加入社团群聊</h2>
+            <p class="ob-desc">可加入社团群聊获取通知和活动动态，也可以直接继续填写资料。</p>
 
             <div class="ob-groups-layout">
-              <div
-                v-if="info?.club?.wechatGroupQrcode"
-                class="ob-qrcode"
-                :style="{ '--delay': '0.4s' }"
-              >
+              <div v-if="info?.club?.wechatGroupQrcode" class="ob-qrcode">
                 <div class="ob-channel-card__head">
                   <span class="ob-channel-card__step">01</span>
                   <div>
@@ -467,7 +448,7 @@
                 <p>打开微信扫码加入社团总群</p>
               </div>
 
-              <div class="ob-qq-panel" :style="{ '--delay': '0.45s' }">
+              <div class="ob-qq-panel">
                 <div class="ob-channel-card__head">
                   <span class="ob-channel-card__step">02</span>
                   <div>
@@ -486,7 +467,7 @@
                   </button>
                 </div>
 
-                <div class="ob-token-area" :style="{ '--delay': '0.5s' }">
+                <div class="ob-token-area">
                   <template v-if="groupJoinToken">
                     <div class="ob-token-card">
                       <span class="ob-token-card__label">入群验证码</span>
@@ -522,11 +503,11 @@
               </div>
             </div>
 
-            <div v-if="info?.qqGroupJoined" class="ob-joined-badge" :style="{ '--delay': '0.55s' }">
+            <div v-if="info?.qqGroupJoined" class="ob-joined-badge">
               <span class="ob-check-icon">✓</span> 已加入QQ群
             </div>
 
-            <div v-else-if="groupJoinToken" class="ob-polling-hint" :style="{ '--delay': '0.55s' }">
+            <div v-else-if="groupJoinToken" class="ob-polling-hint">
               <span
                 class="ob-polling-hint__dot"
                 :class="{ 'ob-polling-hint__dot--checking': checkingStatus }"
@@ -538,7 +519,7 @@
               }}
             </div>
 
-            <div class="ob-step__actions" :style="{ '--delay': '0.65s' }">
+            <div class="ob-step__actions">
               <button class="ob-btn ob-btn--ghost ob-btn--back" @click="prevStep">
                 <span class="ob-btn__back-arrow">←</span>
                 返回上一步
@@ -554,17 +535,13 @@
         <!-- ====== Step 7: Basic profile ====== -->
         <section v-else-if="step === 7" class="ob-step ob-step--profile">
           <div class="ob-step__inner ob-step__inner--narrow">
-            <p class="ob-eyebrow" :style="{ '--delay': '0.05s' }">基础资料 · PROFILE</p>
-            <h2 class="ob-title ob-title--md" :style="{ '--delay': '0.15s' }">完善你的基础信息</h2>
-            <p class="ob-desc" :style="{ '--delay': '0.3s' }">
+            <p class="ob-eyebrow">基础资料 · PROFILE</p>
+            <h2 class="ob-title ob-title--md">完善你的基础信息</h2>
+            <p class="ob-desc">
               这些信息用于成员管理和活动通知。带 <strong>*</strong> 的项目为必填项。
             </p>
 
-            <form
-              class="ob-form ob-profile-form"
-              :style="{ '--delay': '0.4s' }"
-              @submit.prevent="saveProfile"
-            >
+            <form class="ob-form ob-profile-form" @submit.prevent="saveProfile">
               <div class="ob-profile-grid">
                 <label class="ob-field"
                   ><span>姓名 <b>*</b></span
@@ -651,13 +628,13 @@
         <!-- ====== Step 8: Password ====== -->
         <section v-else-if="step === 8" class="ob-step ob-step--password">
           <div class="ob-step__inner ob-step__inner--narrow">
-            <p class="ob-eyebrow" :style="{ '--delay': '0.05s' }">安全设置 · SECURITY</p>
-            <h2 class="ob-title ob-title--md" :style="{ '--delay': '0.15s' }">设置你的密码</h2>
-            <p class="ob-desc" :style="{ '--delay': '0.3s' }">
+            <p class="ob-eyebrow">安全设置 · SECURITY</p>
+            <h2 class="ob-title ob-title--md">设置你的密码</h2>
+            <p class="ob-desc">
               这是激活流程的最后一步。设置新密码后，你的账号将正式激活，可使用所有功能。
             </p>
 
-            <form class="ob-form" :style="{ '--delay': '0.4s' }" @submit.prevent="handleActivate">
+            <form class="ob-form" @submit.prevent="handleActivate">
               <div class="ob-input-group">
                 <input
                   v-model="passwordForm.oldPassword"
@@ -748,7 +725,7 @@
         <section v-else-if="step === 10" class="ob-step ob-step--success">
           <div class="ob-step__inner">
             <!-- Success Animation -->
-            <div class="ob-success-check" :class="{ 'ob-success-check--in': stepInAnim }">
+            <div class="ob-success-check">
               <svg viewBox="0 0 64 64" class="ob-success-check__svg">
                 <circle
                   cx="32"
@@ -771,15 +748,15 @@
               </svg>
             </div>
 
-            <p class="ob-eyebrow" :style="{ '--delay': '0.15s' }">Welcome to JMI-OPENATOM</p>
+            <p class="ob-eyebrow">Welcome to JMI-OPENATOM</p>
 
-            <h1 class="ob-title" :style="{ '--delay': '0.3s' }">欢迎加入</h1>
+            <h1 class="ob-title">欢迎加入</h1>
 
-            <h2 class="ob-name" :style="{ '--delay': '0.45s' }">
+            <h2 class="ob-name">
               {{ displayName }}
             </h2>
 
-            <p class="ob-subtitle" :style="{ '--delay': '0.65s' }">
+            <p class="ob-subtitle">
               你的成员身份与数字通行证已完成激活。
               <br />
               欢迎成为
@@ -787,7 +764,7 @@
               的正式成员。
             </p>
 
-            <div class="ob-member-pass" :style="{ '--delay': '0.76s' }">
+            <div class="ob-member-pass">
               <div class="ob-member-pass__seal" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                   <path d="M12 3 4.5 7v5c0 4.8 3.2 7.7 7.5 9 4.3-1.3 7.5-4.2 7.5-9V7L12 3Z" />
@@ -809,7 +786,7 @@
               </div>
             </div>
 
-            <div class="ob-success-terminal" :style="{ '--delay': '0.8s' }">
+            <div class="ob-success-terminal">
               <div class="ob-success-terminal__bar">
                 <span class="ob-success-terminal__dot ob-success-terminal__dot--red"></span>
                 <span class="ob-success-terminal__dot ob-success-terminal__dot--yellow"></span>
@@ -826,11 +803,7 @@
               </div>
             </div>
 
-            <button
-              class="ob-btn ob-btn--primary ob-btn--glow"
-              :style="{ '--delay': '1s' }"
-              @click="enterHome"
-            >
+            <button class="ob-btn ob-btn--primary ob-btn--glow" @click="enterHome">
               <svg
                 class="ob-btn__icon"
                 viewBox="0 0 24 24"
@@ -854,7 +827,7 @@
 
 <script lang="ts" setup>
 import { ElMessage } from 'element-plus/es/components/message/index'
-import { computed, onBeforeUnmount, onMounted, ref, nextTick, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi, siteApi } from '@/api'
 import { COLLEGE_NAMES } from '@/constants/colleges'
@@ -922,10 +895,7 @@ const TOTAL_STEPS = 10
 const router = useRouter()
 
 // ============ State ============
-const loaded = ref(false)
 const step = ref(1)
-const stepInAnim = ref(false)
-const transitionName = ref('ob-slide-next')
 const info = ref<ActivationInfo | null>(null)
 const groupJoinToken = ref('')
 const tokenLoading = ref(false)
@@ -942,16 +912,11 @@ const profileForm = ref({
 const profileSubmitting = ref(false)
 const profileError = ref('')
 const loadingText = ref('正在验证身份…')
-const orb1Ref = ref<HTMLElement>()
-const orb2Ref = ref<HTMLElement>()
-const orb3Ref = ref<HTMLElement>()
 const checkingStatus = ref(false)
 const activationPhase = ref(0)
 
 const activationStages = ['确认成员身份', '更新安全凭据', '签发成员徽章']
 
-let parallaxFrame = 0
-let parallaxY = 0
 let groupPollTimer: ReturnType<typeof setInterval> | undefined
 
 const manifestoPillars = [
@@ -983,63 +948,20 @@ const displayName = computed(() => info.value?.realName || info.value?.userName 
 
 // ============ Step Navigation ============
 function nextStep() {
-  transitionName.value = 'ob-slide-next'
-  stepInAnim.value = false
   step.value = Math.min(step.value + 1, TOTAL_STEPS)
 }
 
 function prevStep() {
-  transitionName.value = 'ob-slide-prev'
-  stepInAnim.value = false
   step.value = Math.max(step.value - 1, 1)
 }
 
 function goToStep(n: number) {
   if (n === step.value) return
-  transitionName.value = n > step.value ? 'ob-slide-next' : 'ob-slide-prev'
-  stepInAnim.value = false
   step.value = n
-}
-
-function onStepEntered() {
-  nextTick(() => {
-    stepInAnim.value = true
-  })
 }
 
 function enterHome() {
   router.replace('/')
-}
-
-// ============ Particle Background ============
-function particleStyle(n: number) {
-  const seed = n * 37
-  const size = 2 + (seed % 3)
-  const left = (seed * 7) % 100
-  const top = (seed * 11) % 100
-  const duration = 15 + (seed % 10)
-  const delay = -(seed % 8)
-  return {
-    width: `${size}px`,
-    height: `${size}px`,
-    left: `${left}%`,
-    top: `${top}%`,
-    animationDuration: `${duration}s`,
-    animationDelay: `${delay}s`,
-  } as Record<string, string>
-}
-
-// ============ Parallax ============
-function onScroll() {
-  parallaxY = window.scrollY || window.pageYOffset
-  if (parallaxFrame) return
-  parallaxFrame = requestAnimationFrame(() => {
-    parallaxFrame = 0
-    const orbs = [orb1Ref.value, orb2Ref.value, orb3Ref.value].filter(Boolean) as HTMLElement[]
-    orbs.forEach((orb, i) => {
-      orb.style.transform = `translate3d(0, ${parallaxY * (0.02 + i * 0.012)}px, 0)`
-    })
-  })
 }
 
 // ============ Business Logic ============
@@ -1063,7 +985,6 @@ async function fetchActivationInfo() {
     // If already activated, skip to success step
     if (info.value?.activated) {
       step.value = 10
-      stepInAnim.value = true
     }
   } catch (error) {
     console.error('加载激活信息失败', error)
@@ -1182,8 +1103,6 @@ async function handleActivate() {
     return
   }
   // Move to loading step
-  transitionName.value = 'ob-slide-next'
-  stepInAnim.value = false
   step.value = 9
   loadingText.value = '正在验证身份…'
   activationPhase.value = 0
@@ -1221,33 +1140,20 @@ async function handleActivate() {
     }
 
     // Move to success step
-    transitionName.value = 'ob-slide-next'
-    stepInAnim.value = false
     step.value = 10
     ElMessage.success('账号已激活，请使用新密码重新登录')
   } catch (error: any) {
     const msg = error?.message || error?.msg || '激活失败，请重试'
     ElMessage.error(msg)
     // Go back to password step
-    transitionName.value = 'ob-slide-prev'
-    stepInAnim.value = false
     step.value = 8
   }
 }
 
 // ============ Lifecycle ============
-onMounted(async () => {
-  requestAnimationFrame(() => {
-    loaded.value = true
-    stepInAnim.value = true
-    window.addEventListener('scroll', onScroll, { passive: true })
-  })
-  await fetchActivationInfo()
-})
+onMounted(fetchActivationInfo)
 
 onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll)
-  if (parallaxFrame) cancelAnimationFrame(parallaxFrame)
   stopGroupPolling()
 })
 </script>
@@ -1267,8 +1173,6 @@ onBeforeUnmount(() => {
   background: var(--oa-page-bg);
   color: var(--oa-text);
   font-family: var(--font-family-display);
-  opacity: 0;
-  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   isolation: isolate;
   user-select: none;
   -webkit-user-select: none;
@@ -1283,10 +1187,6 @@ onBeforeUnmount(() => {
   border: 1px solid color-mix(in srgb, var(--oa-text) 7%, transparent);
   border-radius: 24px;
   box-shadow: inset 0 0 80px color-mix(in srgb, #000 8%, transparent);
-}
-
-.onboard--loaded {
-  opacity: 1;
 }
 
 /* ============ Background Layers ============ */
@@ -1337,7 +1237,6 @@ onBeforeUnmount(() => {
   position: absolute;
   border-radius: 50%;
   filter: blur(80px);
-  will-change: transform;
   opacity: 0.6;
 }
 
@@ -1351,7 +1250,6 @@ onBeforeUnmount(() => {
     color-mix(in srgb, var(--oa-active-bg) 12%, transparent),
     transparent 70%
   );
-  animation: orbFloat1 24s ease-in-out infinite;
 }
 
 .onboard__bg-orb--2 {
@@ -1364,10 +1262,10 @@ onBeforeUnmount(() => {
     color-mix(in srgb, var(--color-text-primary) 8%, transparent),
     transparent 70%
   );
-  animation: orbFloat2 30s ease-in-out infinite;
 }
 
 .onboard__bg-orb--3 {
+  transform: translateX(-50%);
   top: 40%;
   left: 50%;
   width: 360px;
@@ -1377,37 +1275,6 @@ onBeforeUnmount(() => {
     color-mix(in srgb, var(--oa-text) 6%, transparent),
     transparent 70%
   );
-  animation: orbFloat3 20s ease-in-out infinite;
-}
-
-@keyframes orbFloat1 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(30px, 40px, 0) scale(1.08);
-  }
-}
-
-@keyframes orbFloat2 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-40px, -30px, 0) scale(0.95);
-  }
-}
-
-@keyframes orbFloat3 {
-  0%,
-  100% {
-    transform: translate3d(-50%, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-50%, 20px, 0) scale(1.1);
-  }
 }
 
 .onboard__bg-grid {
@@ -1439,37 +1306,6 @@ onBeforeUnmount(() => {
   background-size: 200px 200px;
   mask-image: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.3), transparent 70%);
   -webkit-mask-image: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.3), transparent 70%);
-}
-
-/* Particle */
-.onboard__bg-particles {
-  position: absolute;
-  inset: 0;
-}
-
-.onboard__particle {
-  position: absolute;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--oa-text) 20%, transparent);
-  animation: particleDrift 20s linear infinite;
-  opacity: 0.4;
-}
-
-@keyframes particleDrift {
-  0% {
-    transform: translateY(0) translateX(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.4;
-  }
-  90% {
-    opacity: 0.3;
-  }
-  100% {
-    transform: translateY(-120px) translateX(20px);
-    opacity: 0;
-  }
 }
 
 /* ============ Progress Bar ============ */
@@ -1578,112 +1414,14 @@ onBeforeUnmount(() => {
   max-width: 920px;
 }
 
-/* ============ Step Transition Animations ============ */
-.ob-slide-next-enter-active,
-.ob-slide-next-leave-active,
-.ob-slide-prev-enter-active,
-.ob-slide-prev-leave-active {
-  transition:
-    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+.ob-step-enter-active,
+.ob-step-leave-active {
+  transition: opacity 0.12s ease;
 }
 
-.ob-slide-next-enter-from {
+.ob-step-enter-from,
+.ob-step-leave-to {
   opacity: 0;
-  transform: translateY(30px) scale(0.97);
-  filter: blur(8px);
-}
-
-.ob-slide-next-leave-to {
-  opacity: 0;
-  transform: translateY(-30px) scale(0.97);
-  filter: blur(8px);
-}
-
-.ob-slide-prev-enter-from {
-  opacity: 0;
-  transform: translateY(-30px) scale(0.97);
-  filter: blur(8px);
-}
-
-.ob-slide-prev-leave-to {
-  opacity: 0;
-  transform: translateY(30px) scale(0.97);
-  filter: blur(8px);
-}
-
-/* ============ Entrance Animation for Elements ============ */
-.ob-eyebrow,
-.ob-title,
-.ob-subtitle,
-.ob-desc,
-.ob-btn,
-.ob-pillars,
-.ob-group-card,
-.ob-token-area,
-.ob-joined-badge,
-.ob-polling-hint,
-.ob-form,
-.ob-logo,
-.ob-position-tag,
-.ob-dept-heads,
-.ob-qrcode,
-.ob-leader-featured,
-.ob-leaders-grid,
-.ob-success-terminal,
-.ob-os-badge,
-.ob-welcome-name {
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(6px);
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.7s ease;
-}
-
-.ob-step--welcome .ob-logo,
-.ob-step--success .ob-success-check {
-  opacity: 0;
-  transform: scale(0.8);
-  filter: blur(10px);
-  transition:
-    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.9s ease;
-}
-
-.ob-logo--in,
-.ob-success-check--in {
-  opacity: 1 !important;
-  transform: scale(1) !important;
-  filter: blur(0) !important;
-}
-
-.onboard--loaded .ob-eyebrow,
-.onboard--loaded .ob-title,
-.onboard--loaded .ob-subtitle,
-.onboard--loaded .ob-desc,
-.onboard--loaded .ob-btn,
-.onboard--loaded .ob-pillars,
-.onboard--loaded .ob-group-card,
-.onboard--loaded .ob-token-area,
-.onboard--loaded .ob-joined-badge,
-.onboard--loaded .ob-polling-hint,
-.onboard--loaded .ob-form,
-.onboard--loaded .ob-position-tag,
-.onboard--loaded .ob-dept-heads,
-.onboard--loaded .ob-qrcode,
-.onboard--loaded .ob-leader-featured,
-.onboard--loaded .ob-leaders-grid,
-.onboard--loaded .ob-success-terminal,
-.onboard--loaded .ob-os-badge,
-.onboard--loaded .ob-welcome-name {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-  transition-delay: var(--delay, 0s);
 }
 
 /* ============ Typography ============ */
@@ -1773,7 +1511,6 @@ onBeforeUnmount(() => {
   border: 1px solid color-mix(in srgb, var(--oa-active-bg) 18%, transparent);
   border-radius: 28px;
   transform: rotate(45deg);
-  animation: logoOrbit 8s linear infinite;
   pointer-events: none;
 }
 
@@ -1782,8 +1519,6 @@ onBeforeUnmount(() => {
   border-radius: 22px;
   border-color: color-mix(in srgb, var(--oa-text) 12%, transparent);
   transform: rotate(-45deg);
-  animation-direction: reverse;
-  animation-duration: 11s;
 }
 
 .ob-logo img {
@@ -1794,12 +1529,6 @@ onBeforeUnmount(() => {
   box-shadow:
     0 0 0 8px color-mix(in srgb, var(--oa-active-bg) 5%, transparent),
     0 18px 60px color-mix(in srgb, var(--oa-active-bg) 20%, transparent);
-}
-
-@keyframes logoOrbit {
-  to {
-    transform: rotate(405deg);
-  }
 }
 
 .ob-logo__svg {
@@ -1961,20 +1690,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(6px);
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.7s ease;
-}
-
-.onboard--loaded .ob-dept-hero {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-  transition-delay: var(--delay, 0s);
 }
 
 .ob-dept-hero__icon {
@@ -2171,22 +1886,6 @@ onBeforeUnmount(() => {
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid color-mix(in srgb, var(--oa-active-bg) 18%, var(--oa-border));
   overflow: hidden;
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(6px);
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.7s ease,
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
-}
-
-.onboard--loaded .ob-leader-featured {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-  transition-delay: var(--delay, 0s);
 }
 
 .ob-leader-featured:hover {
@@ -2235,7 +1934,6 @@ onBeforeUnmount(() => {
     color-mix(in srgb, var(--oa-active-bg) 10%, transparent),
     color-mix(in srgb, var(--oa-active-bg) 40%, transparent)
   );
-  animation: leaderRingSpin 12s linear infinite;
   z-index: -1;
 }
 
@@ -2246,12 +1944,6 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   border: 2px solid color-mix(in srgb, var(--oa-active-bg) 30%, transparent);
   z-index: 0;
-}
-
-@keyframes leaderRingSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .ob-leader-featured__avatar img,
@@ -2302,20 +1994,6 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 14px;
   width: 100%;
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(6px);
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.7s ease;
-}
-
-.onboard--loaded .ob-leaders-grid {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-  transition-delay: var(--delay, 0s);
 }
 
 .ob-leader-card {
@@ -2654,14 +2332,6 @@ onBeforeUnmount(() => {
   animation: checkPath 0.4s 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.ob-success-check--in .ob-success-check__circle {
-  animation: checkCircle 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.ob-success-check--in .ob-success-check__path {
-  animation: checkPath 0.4s 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
 @keyframes checkCircle {
   to {
     stroke-dashoffset: 0;
@@ -2738,16 +2408,9 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .onboard__bg-orb,
-  .onboard__particle {
-    animation: none !important;
-  }
-
-  .ob-slide-next-enter-active,
-  .ob-slide-next-leave-active,
-  .ob-slide-prev-enter-active,
-  .ob-slide-prev-leave-active {
-    transition: opacity 0.3s ease;
+  .ob-step-enter-active,
+  .ob-step-leave-active {
+    transition: none;
   }
 }
 
@@ -3147,7 +2810,7 @@ html.dark .ob-dept-head--primary {
   text-transform: uppercase;
 }
 
-/* ============ Open-Source Floating Decorations ============ */
+/* ============ Open-Source Decorations ============ */
 .ob-os-deco {
   position: fixed;
   inset: 0;
@@ -3164,60 +2827,30 @@ html.dark .ob-dept-head--primary {
   letter-spacing: 0.06em;
   color: color-mix(in srgb, var(--oa-text) 5%, transparent);
   white-space: nowrap;
-  animation: osSymbolFloat 30s ease-in-out infinite;
 }
 
 .ob-os-deco__symbol--1 {
   top: 12%;
   left: 6%;
-  animation-duration: 26s;
   font-size: 16px;
 }
 .ob-os-deco__symbol--2 {
   top: 72%;
   right: 8%;
-  animation-duration: 32s;
-  animation-delay: -8s;
 }
 .ob-os-deco__symbol--3 {
   top: 28%;
   right: 12%;
-  animation-duration: 28s;
-  animation-delay: -4s;
   font-size: 12px;
 }
 .ob-os-deco__symbol--4 {
   bottom: 18%;
   left: 10%;
-  animation-duration: 34s;
-  animation-delay: -12s;
 }
 .ob-os-deco__symbol--5 {
   top: 55%;
   left: 80%;
-  animation-duration: 22s;
-  animation-delay: -6s;
   font-size: 12px;
-}
-
-@keyframes osSymbolFloat {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 0.4;
-  }
-  25% {
-    transform: translateY(-12px) rotate(1deg);
-    opacity: 0.7;
-  }
-  50% {
-    transform: translateY(-6px) rotate(-0.5deg);
-    opacity: 0.5;
-  }
-  75% {
-    transform: translateY(-15px) rotate(0.5deg);
-    opacity: 0.65;
-  }
 }
 
 html.dark .ob-os-deco__symbol {
@@ -3242,13 +2875,6 @@ html.dark .ob-os-deco__symbol {
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid color-mix(in srgb, var(--oa-border) 60%, transparent);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(6px);
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.7s ease;
 }
 
 .ob-welcome-name::before {
@@ -3277,13 +2903,6 @@ html.dark .ob-os-deco__symbol {
   padding: 0 4px;
 }
 
-.onboard--loaded .ob-welcome-name {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-  transition-delay: var(--delay, 0s);
-}
-
 .ob-welcome-name__prompt {
   font-size: 15px;
   color: var(--oa-active-bg);
@@ -3298,20 +2917,8 @@ html.dark .ob-os-deco__symbol {
 }
 
 .ob-welcome-name__cursor {
-  animation: termCursorBlink 1s step-end infinite;
   color: var(--oa-active-bg);
   font-weight: 300;
-}
-
-@keyframes termCursorBlink {
-  0%,
-  50% {
-    opacity: 1;
-  }
-  51%,
-  100% {
-    opacity: 0;
-  }
 }
 
 .ob-welcome-name__dept {
@@ -3333,20 +2940,6 @@ html.dark .ob-os-deco__symbol {
   font-weight: 500;
   letter-spacing: 0.06em;
   color: color-mix(in srgb, var(--oa-active-bg) 70%, var(--oa-text));
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(6px);
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.7s ease;
-}
-
-.onboard--loaded .ob-os-badge {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-  transition-delay: var(--delay, 0s);
 }
 
 .ob-os-badge__icon {
@@ -3360,22 +2953,6 @@ html.dark .ob-os-deco__symbol {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-}
-
-.ob-btn--glow {
-  animation: btnGlow 3s ease-in-out infinite;
-}
-
-@keyframes btnGlow {
-  0%,
-  100% {
-    box-shadow: 0 4px 20px color-mix(in srgb, var(--oa-active-bg) 25%, transparent);
-  }
-  50% {
-    box-shadow:
-      0 8px 40px color-mix(in srgb, var(--oa-active-bg) 40%, transparent),
-      0 0 60px color-mix(in srgb, var(--oa-active-bg) 15%, transparent);
-  }
 }
 
 /* ============ Pillar Icons ============ */
@@ -3407,20 +2984,6 @@ html.dark .ob-os-deco__symbol {
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid color-mix(in srgb, var(--oa-border) 50%, transparent);
   text-align: left;
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(6px);
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.7s ease;
-}
-
-.onboard--loaded .ob-success-terminal {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-  transition-delay: var(--delay, 0s);
 }
 
 .ob-success-terminal__bar {
@@ -3483,7 +3046,6 @@ html.dark .ob-os-deco__symbol {
 }
 
 .ob-term-cursor {
-  animation: termCursorBlink 1s step-end infinite;
   color: var(--oa-active-bg);
   font-size: 12px;
 }

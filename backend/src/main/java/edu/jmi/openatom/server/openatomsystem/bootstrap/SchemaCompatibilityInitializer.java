@@ -52,6 +52,7 @@ public class SchemaCompatibilityInitializer implements ApplicationRunner {
     ensureBlogTables();
     ensureImageHostingTable();
     ensureCampusBuildingTables();
+    ensureHomeHeroFestivalTables();
     ensureMemberProfileTables();
     ensureShowcaseAppTable();
     ensureDataOpenApplicationTable();
@@ -69,6 +70,19 @@ public class SchemaCompatibilityInitializer implements ApplicationRunner {
     }
     if (!columnExists("campus_building_submission", "pending_submitter")) {
       new ResourceDatabasePopulator(new ClassPathResource("db/migration/V63__add_campus_building_submitter_details.sql"))
+          .execute(jdbcTemplate.getDataSource());
+    }
+  }
+
+  private void ensureHomeHeroFestivalTables() {
+    if (!tableExists("home_hero_festival_settings") || !tableExists("home_hero_festival_schedule")
+        || !Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM home_hero_festival_settings WHERE id = 1)", Boolean.class))) {
+      new ResourceDatabasePopulator(new ClassPathResource("db/migration/V64__add_home_hero_festivals.sql"))
+          .execute(jdbcTemplate.getDataSource());
+    }
+    if (!columnExists("home_hero_festival_schedule", "greeting")) {
+      new ResourceDatabasePopulator(new ClassPathResource("db/migration/V65__add_home_hero_festival_greeting.sql"))
           .execute(jdbcTemplate.getDataSource());
     }
   }

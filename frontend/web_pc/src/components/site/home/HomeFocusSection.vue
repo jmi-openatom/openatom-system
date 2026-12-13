@@ -4,7 +4,6 @@ import {
   AppleCardCarousel,
   AppleCarouselItem,
 } from '@/components/ui/apple-card-carousel'
-import HomeInteractiveBackdrop from './HomeInteractiveBackdrop.vue'
 
 defineProps<{
   club: Record<string, any>
@@ -49,8 +48,7 @@ const data = [
 
 <template>
   <section class="container section club-brief home-interactive-section">
-    <HomeInteractiveBackdrop :radius="210" :spacing="62" :strength="18" />
-    <div class="section-heading reveal-block">
+    <div class="section-heading">
       <span>社团概览</span>
       <h2>{{ club.name || '社团' }}的主要方向</h2>
       <p>找到适合你的实践方向。左右滑动浏览，点击卡片了解更多。</p>
@@ -58,7 +56,7 @@ const data = [
 
     <div class="focus-carousel w-full overflow-hidden">
       <AppleCardCarousel>
-        <AppleCarouselItem v-for="(card, index) in data" :key="index" :index="index">
+        <AppleCarouselItem v-for="(card, index) in data" :key="card.title">
           <AppleCard :card="card" :index="index" :layout="true">
             <div
               :key="`dummy-content${index}`"

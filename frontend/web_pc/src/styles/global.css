@@ -413,17 +413,6 @@ a {
   min-height: 100vh;
 }
 
-@keyframes oaPageEnter {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes oaFadeUp {
   from {
     opacity: 0;
@@ -1024,15 +1013,6 @@ a:hover {
   box-shadow: none !important;
 }
 
-.site-page,
-.activities-page,
-.activity-detail,
-.home-page,
-.login-page,
-.scan-page {
-  animation: oaPageEnter 0.46s ease both;
-}
-
 /* 后台路由已经由 AdminLayout 的路由过渡负责动画。
    避免在页面根节点保留 transform，否则 fixed 弹窗会被限制在路由内容区。 */
 .admin-page {
@@ -1076,19 +1056,6 @@ a:hover {
   border: 1px solid var(--oa-border);
   border-radius: var(--oa-radius);
   animation: oaFadeUp 0.42s ease both;
-}
-
-.site-motion-pending {
-  opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  transition:
-    opacity 0.42s ease,
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.site-motion-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
 }
 
 .toolbar::before {
@@ -1233,7 +1200,6 @@ body:has(.regulation-detail-layout) {
   display: none;
 }
 
-.hero h1,
 .activities-hero h1,
 .detail-hero h1,
 .login-copy h1,
@@ -1275,20 +1241,6 @@ body:has(.regulation-detail-layout) {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-}
-
-.home-section-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.home-interactive-section > :not(.home-section-canvas) {
-  position: relative;
-  z-index: 1;
 }
 
 .site-system-surface {
@@ -1679,7 +1631,7 @@ html.dark .hero::after {
 }
 
 html.dark .hero__glass {
-  background: rgba(255, 255, 255, 0.015) !important;
+  background: radial-gradient(ellipse at center, rgba(8, 12, 18, 0.35), transparent 75%) !important;
 }
 
 html.dark .map-atmosphere {
@@ -2124,7 +2076,6 @@ html.dark .section-heading h2,
 html.dark .section-heading span,
 html.dark .hero p,
 html.dark .hero__subtitle,
-html.dark .home-hero__morph,
 html.dark .signal-card__value,
 html.dark .brief-card h3,
 html.dark .activity-item h3,
@@ -2146,14 +2097,6 @@ html.dark .preview-kicker,
 html.dark .roster-head,
 html.dark .roster-head strong {
   color: var(--oa-text) !important;
-}
-
-html.dark .home-hero__morph,
-html.dark .home-hero__morph span {
-  color: #ffffff !important;
-  text-shadow:
-    0 0 1px rgba(255, 255, 255, 0.72),
-    0 14px 42px rgba(0, 0, 0, 0.34);
 }
 
 html.dark .hero__subtitle {

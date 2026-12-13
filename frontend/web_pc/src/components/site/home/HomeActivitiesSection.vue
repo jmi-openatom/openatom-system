@@ -4,7 +4,6 @@
     class="event-gallery home-interactive-section"
     aria-labelledby="events-title"
   >
-    <HomeInteractiveBackdrop :radius="230" :spacing="68" :strength="18" />
     <header class="event-gallery__heading">
       <div>
         <span class="event-gallery__eyebrow">近期活动</span>
@@ -91,7 +90,6 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
-import HomeInteractiveBackdrop from './HomeInteractiveBackdrop.vue'
 
 defineProps<{
   activities: { id: number | string; title: string; date?: string; coverUrl?: string }[]
@@ -209,10 +207,6 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
-}
-.event-gallery__card:hover img {
-  transform: scale(1.035);
 }
 .event-gallery__number {
   position: absolute;
@@ -351,11 +345,6 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
   .event-gallery__footer > span {
     max-width: 180px;
     line-height: 1.6;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .event-gallery__image img {
-    transition: none;
   }
 }
 </style>

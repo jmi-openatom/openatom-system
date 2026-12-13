@@ -79,6 +79,7 @@ jobs:
         run: |
           python -m py_compile astrbot/data/plugins/astrbot_plugin_openatom_api/main.py
           python -m py_compile astrbot/data/mcp_servers/openatom_backend/main.py
+          python -m unittest discover -s astrbot/tests -v
           python -c "import json; json.load(open('astrbot/data/mcp_server.json')); print('mcp_server.json: valid')"
 
   deploy:

@@ -1,0 +1,7 @@
+{
+  "name": "jmi-creative-challenge",
+  "private": true,
+  "version": "1.0.0",
+  "description": "开放原子开源社团小组创意挑战现场工具",
+  "scripts": { "dev": "node server.mjs", "start": "node server.mjs", "check": "node --check dist/app.js" }
+}

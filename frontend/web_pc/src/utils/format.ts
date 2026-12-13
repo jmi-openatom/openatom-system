@@ -63,10 +63,11 @@ export function formatDateTime(value: DateLike): string {
   return date.toLocaleString('zh-CN', { hour12: false, timeZone: BUSINESS_TIME_ZONE })
 }
 
-export function toDateTimeInputValue(value: DateLike): string {
+export function toDateTimeInputValue(value: DateLike, includeSeconds = false): string {
   const parts = businessDateParts(value)
   if (!parts) return ''
-  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`
+  const minute = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`
+  return includeSeconds ? `${minute}:${parts.second}` : minute
 }
 
 export function todayDateValue(): string {

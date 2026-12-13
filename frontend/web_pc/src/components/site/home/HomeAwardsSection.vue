@@ -3,8 +3,7 @@
     id="achievements"
     class="container section achievements-section home-interactive-section"
   >
-    <HomeInteractiveBackdrop :radius="220" :spacing="64" :strength="20" />
-    <div class="section-heading reveal-block">
+    <div class="section-heading">
       <span>成果展示</span>
       <h2>比赛获奖展示</h2>
       <p>{{ awards.length ? `当前展示 ${awards.length} 项获奖记录` : '暂无获奖记录' }}</p>
@@ -19,7 +18,7 @@
         v-for="(award, index) in awards"
         :key="award.id || `${award.year}-${award.title}`"
         :class="{ 'is-active': index === activeIndex }"
-        class="award-exhibit__item reveal-card"
+        class="award-exhibit__item"
         type="button"
         :aria-pressed="index === activeIndex"
         @click="setActive(index)"
@@ -52,7 +51,6 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import HomeInteractiveBackdrop from './HomeInteractiveBackdrop.vue'
 
 const props = defineProps<{
   awards: any[]

@@ -7,7 +7,6 @@
         poster="/about/brand/film-poster.webp"
         preload="none"
         muted
-        loop
         playsinline
         :controls="userStarted"
         aria-label="JMI-OPENATOM 品牌宣传片"
@@ -73,13 +72,7 @@
     <div class="brand-film__progress" aria-hidden="true">
       <span :style="{ transform: `scaleX(${progress})` }"></span>
     </div>
-    <p class="brand-film__hint">
-      {{
-        playing && !userStarted
-          ? '正在静音播放 · 开启声音，完整感受这段故事'
-          : '一起创造，让每一次贡献被看见。'
-      }}
-    </p>
+    <p class="brand-film__hint">一起创造，让每一次贡献被看见。</p>
   </div>
 </template>
 
@@ -95,12 +88,8 @@ const muted = ref(true)
 const userStarted = ref(false)
 const failed = ref(false)
 const progress = ref(0)
-let nearObserver: IntersectionObserver | undefined
 let visibilityObserver: IntersectionObserver | undefined
-let motionQuery: MediaQueryList | undefined
-let desktopQuery: MediaQueryList | undefined
 let visible = false
-let automaticPlayback = false
 let manuallyPaused = false
 let disposed = false
 let playAttempt = 0
@@ -131,14 +120,13 @@ async function playVideo() {
     // A pending play() can resolve after the page/film has left the viewport.
     if (disposed || attempt !== playAttempt || !visible || document.hidden) pauseVideo()
   } catch {
-    // Autoplay rejection leaves an accessible, explicit play control in place.
     playing.value = false
   }
 }
 
 function syncPlayback() {
   if (!video.value) return
-  if (!visible || document.hidden || manuallyPaused || (!automaticPlayback && !userStarted.value)) {
+  if (!visible || document.hidden || manuallyPaused || !userStarted.value) {
     playAttempt += 1
     pauseVideo()
   } else {
@@ -168,7 +156,7 @@ function handlePlay() {
 
 function handlePause() {
   playing.value = false
-  if (!expectedPause) manuallyPaused = true
+  if (!expectedPause || video.value?.ended) manuallyPaused = true
   expectedPause = false
 }
 
@@ -218,34 +206,9 @@ function updateProgress() {
     progress.value = video.value.currentTime / video.value.duration
 }
 
-function updateMotionPreference() {
-  const connection = (navigator as Navigator & { connection?: Connection }).connection
-  automaticPlayback =
-    !motionQuery?.matches &&
-    desktopQuery?.matches &&
-    !connection?.saveData &&
-    !/2g/.test(connection?.effectiveType || '')
-  syncPlayback()
-}
-
 onMounted(() => {
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  desktopQuery = window.matchMedia('(min-width: 768px) and (hover: hover)')
-  motionQuery.addEventListener('change', updateMotionPreference)
-  desktopQuery.addEventListener('change', updateMotionPreference)
   document.addEventListener('visibilitychange', syncPlayback)
-  updateMotionPreference()
   if (!root.value) return
-  nearObserver = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        // Mobile/reduced-motion/save-data modes do not download video before a tap.
-        if (automaticPlayback) void loadSource()
-        nearObserver?.disconnect()
-      }
-    },
-    { rootMargin: '450px 0px' },
-  )
   visibilityObserver = new IntersectionObserver(
     ([entry]) => {
       visible = Boolean(entry?.isIntersecting)
@@ -253,17 +216,13 @@ onMounted(() => {
     },
     { threshold: 0.2 },
   )
-  nearObserver.observe(root.value)
   visibilityObserver.observe(root.value)
 })
 
 onBeforeUnmount(() => {
   disposed = true
   playAttempt += 1
-  nearObserver?.disconnect()
   visibilityObserver?.disconnect()
-  motionQuery?.removeEventListener('change', updateMotionPreference)
-  desktopQuery?.removeEventListener('change', updateMotionPreference)
   document.removeEventListener('visibilitychange', syncPlayback)
   video.value?.pause()
   video.value?.removeAttribute('src')

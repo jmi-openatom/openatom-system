@@ -35,16 +35,15 @@ components/
 
 | 组件 | 说明 |
 |------|------|
-| `HomeHero.vue` | 首页 Hero 区域（全屏动画） |
+| `HomeHero.vue` | 首页首屏（固定标题、静态校园地图） |
 | `HomeHeroField.vue` | Hero 粒子动画场 |
 | `HomeFocusSection.vue` | 焦点内容区 |
 | `HomeActivitiesSection.vue` | 活动展示区 |
 | `HomeAwardsSection.vue` | 获奖展示区 |
-| `HomePeopleSection.vue` | 人员展示区 |
+| `HomePeopleSection.vue` | 人员展示区（手动横向浏览） |
 | `HomeMapSection.vue` | 地图展示区（Mapbox） |
 | `HomeFeaturedBlogsSection.vue` | 精选博客区 |
 | `HomeOverviewPage.vue` | 概览页面 |
-| `HomeInteractiveBackdrop.vue` | 交互背景动画 |
 
 ### 布局壳组件（site/shell/）
 
@@ -69,11 +68,11 @@ components/
 
 ## 动画 UI 组件（ui/）
 
-前台使用了一系列自定义动画组件，均采用 Vue 3 组合式 API + GSAP/TailwindCSS 实现：
+组件库提供以下可选组件。官网首页默认采用静态展示。
 
 ### AuroraBackground（极光背景）
 
-全屏渐变背景动画，用于首页 Hero 区域。
+可选的全屏渐变背景组件。
 
 ### AppleCardCarousel（Apple 卡片轮播）
 

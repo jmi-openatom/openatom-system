@@ -1,12 +1,7 @@
 <template>
-  <div ref="siteShellRef" :class="{ 'site-shell--home': isHomeRoute }" class="site-shell">
+  <div :class="{ 'site-shell--home': isHomeRoute }" class="site-shell">
     <a class="skip-link" href="#site-main">跳到主要内容</a>
-    <header
-      :aria-hidden="!headerVisible"
-      :class="{ 'site-header--hidden': !headerVisible, 'site-header--home': isHomeRoute }"
-      class="site-header"
-      v-bind="!headerVisible ? { inert: '' } : {}"
-    >
+    <header :class="{ 'site-header--home': isHomeRoute }" class="site-header">
       <div class="container site-header__inner">
         <router-link aria-label="开放原子开源社团首页" class="brand" to="/">
           <img alt="开放原子开源社团徽标" class="site-footer__logo" src="/logo.png?v=20261005" />
@@ -205,17 +200,9 @@
       </nav>
     </el-drawer>
 
-    <main id="site-main" ref="siteMainRef" class="site-main" tabindex="-1">
+    <main id="site-main" class="site-main" tabindex="-1">
       <router-view v-slot="{ Component, route }">
-        <transition
-          :css="false"
-          mode="out-in"
-          @enter="routeTransition.enter"
-          @leave="routeTransition.leave"
-          @before-enter="routeTransition.beforeEnter"
-        >
-          <component :is="Component" :key="route.fullPath" />
-        </transition>
+        <component :is="Component" :key="route.fullPath" />
       </router-view>
     </main>
 
@@ -250,14 +237,12 @@ import {
   Message as MessageIcon,
   UserFilled as UserFilledIcon,
 } from '@element-plus/icons-vue'
-import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { clearSession, getToken } from '@/utils/auth.ts'
 import { hasAdminAccess } from '@/utils/permission.ts'
 import { authApi, notificationApi } from '@/api'
 import ThemeToggle from '@/components/common/ThemeToggle.vue'
-import { useRouteTransition } from '@/composables/useRouteTransition'
-import { useSiteShellMotion } from '@/composables/useSiteMotion'
 
 const ArrowDown = markRaw(ArrowDownIcon)
 
@@ -289,24 +274,7 @@ const route = useRoute()
 
 const router = useRouter()
 
-const siteShellRef = ref<HTMLElement>()
-
-const siteMainRef = ref<HTMLElement>()
-
-const hasScrolledPastHeroTop = ref(false)
-
 const isHomeRoute = computed(() => route.name === 'site-home')
-
-const routeTransition = useRouteTransition({
-  enterY: 18,
-  leaveY: -8,
-  enterDuration: 300,
-  leaveDuration: 160,
-})
-
-const headerVisible = computed(() => {
-  return !isHomeRoute.value || hasScrolledPastHeroTop.value || mobileNavVisible.value
-})
 
 const isLoggedIn = computed(() => {
   return Boolean(sessionToken.value)
@@ -331,8 +299,6 @@ const isMoreRouteActive = computed(() => {
   return moreRoutePrefixes.some((path) => route.path.startsWith(path))
 })
 
-useSiteShellMotion(siteShellRef, siteMainRef, isHomeRoute)
-
 let unreadPending = false
 async function fetchUnreadCount() {
   if (unreadPending || document.hidden || !navigator.onLine || !isLoggedIn.value) return
@@ -346,10 +312,6 @@ async function fetchUnreadCount() {
   } finally {
     unreadPending = false
   }
-}
-
-function updateHeaderState() {
-  hasScrolledPastHeroTop.value = window.scrollY > 72
 }
 
 function openMail() {
@@ -373,8 +335,6 @@ async function handleNavCommand(command: string) {
 }
 
 onMounted(() => {
-  updateHeaderState()
-  window.addEventListener('scroll', updateHeaderState, { passive: true })
   void fetchUnreadCount()
   unreadTimer.value = window.setInterval(fetchUnreadCount, 30000)
   document.addEventListener('visibilitychange', fetchUnreadCount)
@@ -383,19 +343,15 @@ onMounted(() => {
 
 watch(
   () => route.fullPath,
-  async () => {
+  () => {
     sessionToken.value = getToken()
-    await nextTick()
-    updateHeaderState()
   },
 )
 
 onBeforeUnmount(() => {
-  window.removeEventListener('scroll', updateHeaderState)
   document.removeEventListener('visibilitychange', fetchUnreadCount)
   window.removeEventListener('online', fetchUnreadCount)
   if (unreadTimer.value) clearInterval(unreadTimer.value)
-  routeTransition.kill()
 })
 </script>
 
@@ -449,14 +405,6 @@ onBeforeUnmount(() => {
   box-shadow: var(--glass-shadow);
   backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
-  transform: translateY(0);
-  opacity: 1;
-  transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease,
-    background-color 0.22s ease,
-    box-shadow 0.22s ease;
-  will-change: transform, opacity;
 }
 
 .site-main,
@@ -477,12 +425,6 @@ onBeforeUnmount(() => {
   background: var(--oa-elevated-bg);
   background: var(--glass-bg);
   box-shadow: var(--glass-shadow);
-}
-
-.site-header--hidden {
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(calc(-100% - 12px));
 }
 
 .site-header__inner {

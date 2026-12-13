@@ -77,7 +77,7 @@ public class SaTokenConfigure implements WebMvcConfigurer {
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(operationLogInterceptor)
 				.addPathPatterns("/**")
-				.excludePathPatterns("/error", "/favicon.ico");
+				.excludePathPatterns("/error", "/favicon.ico", "/site/home-hero-festival", "/home-hero-festivals");
 
 		registry.addInterceptor(applicationSubmitRateLimitInterceptor)
 				.addPathPatterns("/applications");

@@ -386,7 +386,6 @@ async function decide(approved: boolean) {
   z-index: 1;
   width: 100%;
   max-width: 400px;
-  animation: fade-up 0.32s ease-out;
 }
 .login-back-link {
   display: inline-flex;
@@ -568,16 +567,6 @@ async function decide(approved: boolean) {
   position: fixed;
   top: 10px;
   right: 10px;
-}
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 :global(html.dark) .login-aside::after {
   background:

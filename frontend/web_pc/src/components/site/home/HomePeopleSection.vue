@@ -1,12 +1,6 @@
 <template>
-  <section
-    id="people"
-    ref="sectionRef"
-    :class="{ 'is-visible': isVisible }"
-    class="container section people-section home-interactive-section"
-  >
-    <HomeInteractiveBackdrop :radius="200" :spacing="60" :strength="16" />
-    <div class="section-heading reveal-block">
+  <section id="people" class="container section people-section home-interactive-section">
+    <div class="section-heading">
       <span>成员信息</span>
       <h2>我们的团队</h2>
       <p>来自不同专业，因热爱相聚，在协作中共同成长。</p>
@@ -30,16 +24,15 @@
         </div>
       </div>
 
-      <div class="people-wall">
-        <div class="people-wall__marquee" :style="marqueeStyle" role="list">
+      <div class="people-wall" role="region" aria-label="团队成员" tabindex="0">
+        <div class="people-wall__list" role="list">
           <article
-            v-for="(person, index) in loopedPeople"
-            :key="`${person.copy}-${person.userId || person.name}`"
+            v-for="(person, index) in mappedPeople"
+            :key="person.userId || person.name"
             class="people-person"
             role="listitem"
-            :aria-hidden="person.copy > 0 ? 'true' : undefined"
           >
-            <span class="people-person__index">{{ formatMemberIndex(person.sourceIndex) }}</span>
+            <span class="people-person__index">{{ formatMemberIndex(index) }}</span>
 
             <div class="people-person__portrait">
               <UserAvatar
@@ -57,27 +50,19 @@
             </div>
           </article>
         </div>
-
-        <div class="people-wall__fade people-wall__fade--left" />
-        <div class="people-wall__fade people-wall__fade--right" />
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import UserAvatar from '@/components/common/UserAvatar.vue'
-import HomeInteractiveBackdrop from './HomeInteractiveBackdrop.vue'
 
 const props = defineProps<{
   people: any[]
   loading: boolean
 }>()
-
-const sectionRef = ref<HTMLElement>()
-const isVisible = ref(false)
-let visibilityObserver: IntersectionObserver | undefined
 
 const mappedPeople = computed(() =>
   props.people.map((person) => ({
@@ -97,42 +82,9 @@ const uniqueRoles = computed(() => {
   return [...roles]
 })
 
-const loopedPeople = computed(() =>
-  Array.from({ length: 2 }, (_, copy) =>
-    mappedPeople.value.map((person, sourceIndex) => ({
-      ...person,
-      copy,
-      sourceIndex,
-    })),
-  ).flat(),
-)
-
-const marqueeStyle = computed(() => ({
-  '--people-count': mappedPeople.value.length,
-}))
-
 function formatMemberIndex(index: number) {
   return String(index + 1).padStart(2, '0')
 }
-
-onMounted(() => {
-  if (!sectionRef.value || !('IntersectionObserver' in window)) {
-    isVisible.value = true
-    return
-  }
-
-  visibilityObserver = new IntersectionObserver(
-    (entries) => {
-      isVisible.value = entries.some((entry) => entry.isIntersecting)
-    },
-    { rootMargin: '120px 0px', threshold: 0.01 },
-  )
-  visibilityObserver.observe(sectionRef.value)
-})
-
-onBeforeUnmount(() => {
-  visibilityObserver?.disconnect()
-})
 </script>
 
 <style scoped>
@@ -203,28 +155,14 @@ onBeforeUnmount(() => {
 }
 
 .people-wall {
-  position: relative;
-  width: 100%;
-  margin-top: 10px;
-  overflow: hidden;
+  overflow-x: auto;
+  border-block: 1px solid var(--oa-border);
 }
 
-.people-wall__marquee {
+.people-wall__list {
   display: flex;
-  align-items: stretch;
-  gap: 0;
   width: max-content;
-  animation: people-wall-flow 42s linear infinite;
-  animation-play-state: paused;
-  will-change: transform;
-}
-
-.people-section.is-visible .people-wall__marquee {
-  animation-play-state: running;
-}
-
-.people-wall:hover .people-wall__marquee {
-  animation-play-state: paused;
+  margin-inline: auto;
 }
 
 .people-person {
@@ -237,38 +175,10 @@ onBeforeUnmount(() => {
   gap: 20px;
   padding: 22px 24px 24px;
   border-right: 1px solid var(--oa-border);
-  transition:
-    flex-basis 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    min-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.28s ease;
-}
-
-@keyframes people-wall-flow {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(calc(var(--people-count) * var(--people-card-width, 232px) * -1));
-  }
 }
 
 .people-person:first-child {
   border-left: 1px solid var(--oa-border);
-}
-
-.people-person::before {
-  position: absolute;
-  top: 0;
-  right: 24px;
-  left: 24px;
-  height: 1px;
-  content: '';
-  background: var(--oa-border);
-  transition:
-    right 0.32s ease,
-    left 0.32s ease,
-    background-color 0.32s ease;
 }
 
 .people-person__index {
@@ -287,11 +197,6 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: var(--oa-elevated-bg);
   filter: saturate(1.04);
-  transition:
-    width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.28s ease,
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .people-person__meta {
@@ -320,94 +225,7 @@ onBeforeUnmount(() => {
   line-height: 1.7;
 }
 
-.people-person:hover {
-  min-width: 286px;
-  flex-basis: 286px;
-  background: color-mix(in srgb, var(--oa-elevated-bg) 72%, transparent);
-}
-
-.people-person:hover::before {
-  right: 0;
-  left: 0;
-  background: var(--oa-text);
-}
-
-.people-person:hover .people-person__portrait {
-  width: 148px;
-  height: 148px;
-  filter: saturate(1.08) brightness(1.03);
-  transform: translateY(-6px);
-}
-
-.people-person:hover .people-person__portrait :deep(.user-avatar) {
-  width: 148px;
-  height: 148px;
-}
-
-.people-wall__fade {
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 2;
-  width: min(18vw, 180px);
-}
-
-.people-wall__fade--left {
-  left: 0;
-  background: linear-gradient(to right, var(--oa-page-soft-bg) 0%, transparent 100%);
-}
-
-.people-wall__fade--right {
-  right: 0;
-  background: linear-gradient(to left, var(--oa-page-soft-bg) 0%, transparent 100%);
-}
-
-.people-wall::after {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  content: '';
-  background: var(--oa-border);
-}
-
-.people-wall::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 1px;
-  content: '';
-  background: var(--oa-border);
-  z-index: 1;
-}
-
-/* --- CTA --- */
-.people-cta {
-  margin-top: 36px;
-  text-align: center;
-  font-size: 14px;
-  color: var(--oa-muted);
-}
-
-.people-cta-link {
-  color: var(--oa-text);
-  font-weight: 600;
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.people-cta-link:hover {
-  color: var(--oa-primary-dark);
-  text-decoration: underline;
-}
-
 @media (max-width: 640px) {
-  .people-wall {
-    --people-card-width: 220px;
-  }
   .people-stats {
     width: 100%;
     justify-content: space-between;
@@ -416,41 +234,10 @@ onBeforeUnmount(() => {
     border-radius: 18px;
   }
 
-  .people-person,
-  .people-person:hover {
+  .people-person {
     min-width: 220px;
     min-height: 320px;
     flex-basis: 220px;
-  }
-
-  .people-person:hover .people-person__portrait {
-    width: 112px;
-    height: 112px;
-    transform: none;
-  }
-
-  .people-person:hover .people-person__portrait :deep(.user-avatar) {
-    width: 112px;
-    height: 112px;
-  }
-
-  .people-wall__fade {
-    width: 48px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .people-wall {
-    overflow-x: auto;
-  }
-  .people-wall__marquee {
-    animation: none;
-  }
-  .people-person[aria-hidden='true'] {
-    display: none;
-  }
-  .people-wall__fade {
-    display: none;
   }
 }
 </style>

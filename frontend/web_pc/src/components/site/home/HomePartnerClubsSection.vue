@@ -4,7 +4,6 @@
     class="home-partners home-interactive-section"
     aria-labelledby="home-partners-title"
   >
-    <HomeInteractiveBackdrop :radius="220" :spacing="64" :strength="18" />
 
     <div class="container">
       <div class="home-partners__heading">
@@ -31,7 +30,6 @@ import { onMounted, ref } from 'vue'
 import { ArrowRight } from 'lucide-vue-next'
 import { siteApi } from '@/api'
 import PartnerClubCard from '@/components/site/PartnerClubCard.vue'
-import HomeInteractiveBackdrop from './HomeInteractiveBackdrop.vue'
 import type { PartnerClub } from '@/types/partner-club'
 
 const clubs = ref<PartnerClub[]>([])

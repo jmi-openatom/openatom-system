@@ -21,9 +21,12 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 public class ControllerLogAspect {
   // 财务接口包含金额、备注和票据元数据，只保留 OperationLogInterceptor 的路径级审计。
   // 楼宇投稿的表单包含个人资料和附件，同样只保留路径级审计。
+  // 节日状态由客户端定期读取，配置写入由业务层记录变更。
   @Around("within(edu.jmi.openatom.server.openatomsystem.controller..*)"
       + " && !within(edu.jmi.openatom.server.openatomsystem.controller.ClubExpenseController)"
-      + " && !execution(* edu.jmi.openatom.server.openatomsystem.controller.CampusBuildingController.submit(..))")
+      + " && !execution(* edu.jmi.openatom.server.openatomsystem.controller.CampusBuildingController.submit(..))"
+      + " && !execution(* edu.jmi.openatom.server.openatomsystem.controller.HomeHeroFestivalController.publicState(..))"
+      + " && !execution(* edu.jmi.openatom.server.openatomsystem.controller.HomeHeroFestivalController.adminState(..))")
   public Object logControllerCall(ProceedingJoinPoint joinPoint) throws Throwable {
     long start = System.nanoTime();
     HttpServletRequest request = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs

@@ -4,7 +4,6 @@
     aria-labelledby="join-title"
     class="story-ending story-section home-interactive-section"
   >
-    <HomeInteractiveBackdrop :radius="230" :spacing="68" :strength="22" />
     <div class="story-container">
       <div class="story-ending__top">
         <span>一个开放的结尾，也是一段新的开始。</span>
@@ -23,5 +22,4 @@
 </template>
 <script lang="ts" setup>
 import { ArrowUpRight } from 'lucide-vue-next'
-import HomeInteractiveBackdrop from './HomeInteractiveBackdrop.vue'
 </script>

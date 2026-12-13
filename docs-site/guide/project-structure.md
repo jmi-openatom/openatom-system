@@ -145,8 +145,7 @@ frontend/web_pc/
 │   ├── composables/                    # 组合式函数
 │   │   ├── useAppStatus.ts
 │   │   ├── useRouteTransition.ts
-│   │   ├── useTheme.ts
-│   │   └── useSiteMotion.ts
+│   │   └── useTheme.ts
 │   ├── utils/                          # 工具函数
 │   │   ├── auth.ts                     #   认证 Token 管理
 │   │   ├── oidc.ts                     #   OIDC 认证

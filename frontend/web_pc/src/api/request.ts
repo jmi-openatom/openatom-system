@@ -20,6 +20,7 @@ type ResilientRequestConfig = InternalAxiosRequestConfig & {
   __requestToken?: symbol
   retry?: number
   silent?: boolean
+  background?: boolean
   redirectOnUnauthorized?: boolean
 }
 
@@ -101,7 +102,7 @@ function networkErrorMessage(error: AxiosError): string {
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
     const resilientConfig = config as ResilientRequestConfig
-    if (!resilientConfig.__requestToken) {
+    if (!resilientConfig.background && !resilientConfig.__requestToken) {
       resilientConfig.__requestToken = beginRequest()
     }
     const token = getToken()

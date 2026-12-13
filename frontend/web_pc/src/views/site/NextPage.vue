@@ -1,10 +1,5 @@
 <template>
   <div class="next-page">
-    <!-- 动态粒子背景 -->
-    <div class="particles">
-      <span v-for="i in 50" :key="i" class="particle" :style="particleStyle(i)" />
-    </div>
-
     <!-- 网格背景 -->
     <div class="grid-bg" />
 
@@ -59,7 +54,7 @@
               />
             </svg>
           </div>
-          <div class="stat-value">{{ animatedViews }}</div>
+          <div class="stat-value">{{ views.toLocaleString() }}</div>
           <div class="stat-label">页面访问</div>
         </div>
         <div class="stat-divider" />
@@ -71,7 +66,7 @@
               />
             </svg>
           </div>
-          <div class="stat-value">{{ animatedLikes }}</div>
+          <div class="stat-value">{{ likes.toLocaleString() }}</div>
           <div class="stat-label">点赞支持</div>
         </div>
       </div>
@@ -369,8 +364,6 @@ const views = ref(0)
 const likes = ref(0)
 const liked = ref(false)
 const showJoinModal = ref(false)
-const animatedViews = ref('0')
-const animatedLikes = ref('0')
 
 const joinForm = ref({
   name: '',
@@ -449,30 +442,6 @@ const roadmap = [
   },
 ]
 
-function particleStyle(i: number) {
-  const size = 2 + Math.random() * 3
-  return {
-    left: `${Math.random() * 100}%`,
-    top: `${Math.random() * 100}%`,
-    width: `${size}px`,
-    height: `${size}px`,
-    animationDelay: `${Math.random() * 8}s`,
-    animationDuration: `${6 + Math.random() * 10}s`,
-    opacity: 0.15 + Math.random() * 0.35,
-  }
-}
-
-function animateNumber(target: number, setter: (v: string) => void, duration = 1600) {
-  const start = performance.now()
-  function tick(now: number) {
-    const progress = Math.min((now - start) / duration, 1)
-    const eased = 1 - Math.pow(1 - progress, 3)
-    setter(Math.floor(eased * target).toLocaleString())
-    if (progress < 1) requestAnimationFrame(tick)
-  }
-  requestAnimationFrame(tick)
-}
-
 function handleLike() {
   if (liked.value) return
   liked.value = true
@@ -482,13 +451,11 @@ function handleLike() {
     .then((res) => {
       if (res && typeof res.likeCount === 'number') {
         likes.value = res.likeCount
-        animateNumber(likes.value, (v) => (animatedLikes.value = v))
       }
     })
     .catch(() => {
       // 失败时仍然本地递增
       likes.value++
-      animateNumber(likes.value, (v) => (animatedLikes.value = v))
     })
 }
 
@@ -532,15 +499,11 @@ onMounted(async () => {
     if (data) {
       views.value = data.viewCount ?? 0
       likes.value = data.likeCount ?? 0
-      animateNumber(views.value, (v) => (animatedViews.value = v))
-      animateNumber(likes.value, (v) => (animatedLikes.value = v))
     }
   } catch (e) {
     // API 失败时使用默认值
     views.value = 0
     likes.value = 0
-    animatedViews.value = '0'
-    animatedLikes.value = '0'
   }
 })
 </script>
@@ -595,36 +558,6 @@ onMounted(async () => {
 }
 .back-btn:hover svg {
   transform: translateX(-3px);
-}
-
-/* ===== 粒子背景 ===== */
-.particles {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-.particle {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--color-gray-200);
-  opacity: var(--particle-opacity, 0.2);
-}
-@keyframes particleFloat {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-    opacity: 0;
-  }
-  10% {
-    opacity: var(--particle-opacity, 0.3);
-  }
-  90% {
-    opacity: var(--particle-opacity, 0.3);
-  }
-  50% {
-    transform: translateY(-60px) scale(1.4);
-  }
 }
 
 /* ===== 网格背景 ===== */

@@ -9,7 +9,7 @@ import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit
 from zoneinfo import ZoneInfo
 
 import aiohttp
@@ -27,7 +27,7 @@ BIND_WRITE_PATHS = {
 SENSITIVE_KEYS = {"password", "accessToken", "refreshToken", "token", "authorization", "jmiopenatom"}
 MAX_TEXT_CHARS = 90
 MAX_DETAIL_CHARS = 220
-PLUGIN_VERSION = "1.8.1"
+PLUGIN_VERSION = "1.8.2"
 DEFAULT_WELCOME_TEXT = "欢迎 {nickname} 加入 {group_name}！"
 MAX_ATTACHMENT_BYTES = 6 * 1024 * 1024
 
@@ -1213,16 +1213,20 @@ class OpenAtomApiPlugin(Star):
         try:
             logger.info(f"OpenAtom API request: {method} {url}")
             async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.request(method, url, json=body, params=params, headers=headers) as response:
+                # A 301/302 can turn POST into GET and hide the original routing problem.
+                async with session.request(method, url, json=body, params=params, headers=headers,
+                                           allow_redirects=method in SAFE_METHODS) as response:
                     text = await response.text()
                     parsed = self._parse_response_text(text)
                     ok = 200 <= response.status < 300
                     if isinstance(parsed, dict) and parsed.get("code") not in (None, 0):
                         ok = False
-                    return {"ok": ok, "status": response.status, "body": parsed}
+                    return {"ok": ok, "status": response.status, "body": parsed,
+                            "method": method, "path": normalized_path}
         except Exception as exc:
             logger.warning(f"OpenAtom API request failed: {method} {url}: {exc}")
-            return {"ok": False, "status": 0, "body": {"message": str(exc)}}
+            return {"ok": False, "status": 0, "body": {"message": str(exc)},
+                    "method": method, "path": normalized_path}
 
     async def _prepare_leave_attachments(self, attachments: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str | None]:
         prepared: list[dict[str, Any]] = []
@@ -1230,9 +1234,24 @@ class OpenAtomApiPlugin(Star):
             content = str(item.get("content") or "").strip()
             if not content:
                 continue
-            if content.startswith("data:image/"):
-                prepared.append(self._normalized_attachment(item, content))
+            if content.startswith(("http://", "https://")):
+                data_url, error = await self._download_image_as_data_url(content)
+                if error:
+                    return [], f"第 {index} 张附件图片下载失败：{error}。请重新发送图片原图。"
+                prepared.append(self._normalized_attachment(item, data_url))
                 continue
+            if content.startswith("data:image/"):
+                # Decode and check the actual bytes, as for local and remote images.
+                metadata, separator, encoded = content.partition(",")
+                data_url = self._raw_base64_image_as_data_url(encoded) if separator and ";base64" in metadata else None
+                if not data_url:
+                    return [], f"第 {index} 张附件图片格式不支持或超过 6MB，请发送 JPG、PNG、GIF 或 WebP 原图。"
+                prepared.append(self._normalized_attachment(item, data_url))
+                continue
+            if content.startswith("file://"):
+                content = unquote(urlsplit(content).path)
+            elif content.startswith("base64://"):
+                content = content[len("base64://"):]
             data_url = self._local_image_as_data_url(content)
             if data_url:
                 prepared.append(self._normalized_attachment(item, data_url))
@@ -1240,9 +1259,6 @@ class OpenAtomApiPlugin(Star):
             data_url = self._raw_base64_image_as_data_url(content)
             if data_url:
                 prepared.append(self._normalized_attachment(item, data_url))
-                continue
-            if content.startswith(("http://", "https://")):
-                prepared.append(self._normalized_attachment(item, content))
                 continue
             return [], "没有拿到可上传的图片内容。请直接发送图片原图，或发送可公开访问的图片链接。"
         if not prepared:
@@ -1259,26 +1275,25 @@ class OpenAtomApiPlugin(Star):
                     content_length = response.headers.get("Content-Length")
                     if content_length and int(content_length) > MAX_ATTACHMENT_BYTES:
                         return None, "图片超过 6MB"
-                    data = await response.read()
-                    if len(data) > MAX_ATTACHMENT_BYTES:
-                        return None, "图片超过 6MB"
-                    content_type = str(response.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
-                    detected_type = self._detect_image_type(data)
-                    if not content_type.startswith("image/"):
-                        content_type = detected_type
-                    if not content_type.startswith("image/"):
-                        return None, "链接内容不是图片"
+                    data = bytearray()
+                    async for chunk in response.content.iter_chunked(64 * 1024):
+                        data.extend(chunk)
+                        if len(data) > MAX_ATTACHMENT_BYTES:
+                            return None, "图片超过 6MB"
+                    content_type = self._detect_image_type(data)
+                    if not content_type:
+                        return None, "链接内容不是支持的图片（JPG、PNG、GIF、WebP）"
                     encoded = base64.b64encode(data).decode("ascii")
                     return f"data:{content_type};base64,{encoded}", None
         except Exception as exc:
-            logger.warning(f"OpenAtom leave attachment download failed: {url}: {exc}")
-            return None, str(exc)
+            logger.warning(f"OpenAtom leave attachment download failed: {type(exc).__name__}")
+            return None, "图片链接无法访问或下载超时"
 
     def _normalized_attachment(self, item: dict[str, Any], content: str) -> dict[str, Any]:
         return {
             "name": str(item.get("name") or "leave-attachment"),
             "type": self._guess_attachment_type(content, str(item.get("type") or "image")),
-            "size": item.get("size") or len(content),
+            "size": len(base64.b64decode(content.split(",", 1)[1])),
             "content": content,
         }
 
@@ -1289,7 +1304,8 @@ class OpenAtomApiPlugin(Star):
             path = Path(value).expanduser()
             if not path.is_file():
                 return None
-            data = path.read_bytes()
+            with path.open("rb") as image_file:
+                data = image_file.read(MAX_ATTACHMENT_BYTES + 1)
             if len(data) > MAX_ATTACHMENT_BYTES:
                 return None
             content_type = self._detect_image_type(data)
@@ -1302,7 +1318,7 @@ class OpenAtomApiPlugin(Star):
 
     def _raw_base64_image_as_data_url(self, value: str) -> str | None:
         compact = value.strip()
-        if not compact or len(compact) < 64 or not re.fullmatch(r"[A-Za-z0-9+/=\s]+", compact):
+        if not compact or len(compact) > (MAX_ATTACHMENT_BYTES + 2) // 3 * 4 + 1024 or not re.fullmatch(r"[A-Za-z0-9+/=\s]+", compact):
             return None
         try:
             data = base64.b64decode(re.sub(r"\s+", "", compact), validate=True)
@@ -1530,7 +1546,8 @@ class OpenAtomApiPlugin(Star):
                 }
             )
         text = self._event_plain_text(event)
-        for index, url in enumerate(re.findall(r"https?://\\S+", text)):
+        for index, url in enumerate(re.findall(r"https?://[^\s<>]+", text)):
+            url = url.rstrip("，。；;）)")
             if any(item.get("content") == url for item in attachments):
                 continue
             attachments.append(
@@ -2019,12 +2036,21 @@ class OpenAtomApiPlugin(Star):
         body = result.get("body")
         message = body.get("message") if isinstance(body, dict) else str(body)
         status = result.get("status", 0)
-        if status == 405:
+        path = result.get("path", "")
+        request_info = f"\n接口：{result.get('method', '')} {path}" if path else ""
+        if status in {301, 302, 303, 307, 308}:
             return self._truncate(
-                f"请求失败 HTTP 405\n{message}\n"
-                "请检查后端是否已部署支持 QQ 绑定的新版本，或在 /oa config 查看 base_url 是否指向了正确后端。"
+                f"请求失败 HTTP {status}{request_info}\n后端地址发生重定向，请在 /oa config 检查 base_url，"
+                "使用包含 /api/v1 的后端最终地址。"
             )
-        return self._truncate(f"请求失败 HTTP {status}\n{message}")
+        if status == 405:
+            feature = "机器人请假" if path == "/bot/leave-applications" else "QQ 绑定" if path.startswith("/auth/qq-bind/") else "当前接口"
+            return self._truncate(
+                f"请求失败 HTTP 405\n{message}{request_info}\n"
+                f"请在 /oa config 检查 base_url 是否指向包含 /api/v1 的正确后端，"
+                f"并确认该后端已部署支持{feature}的版本。"
+            )
+        return self._truncate(f"请求失败 HTTP {status}\n{message}{request_info}")
 
     def _parse_response_text(self, text: str) -> Any:
         if not text:
@@ -2081,4 +2107,8 @@ class OpenAtomApiPlugin(Star):
 
     def _normalize_base_url(self, value: Any) -> str:
         url = str(value or "").strip() or "http://host.docker.internal:8921/api/v1"
+        parsed = urlsplit(url)
+        # The production HTTP endpoint issues 301, which changes POST to GET.
+        if parsed.scheme == "http" and parsed.netloc.lower() == "api.jmi-openatom.cn":
+            url = parsed._replace(scheme="https").geturl()
         return url.rstrip("/")

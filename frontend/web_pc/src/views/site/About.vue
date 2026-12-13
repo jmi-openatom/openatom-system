@@ -1,5 +1,5 @@
 <template>
-  <div ref="pageRoot" class="about-page">
+  <div class="about-page">
     <router-link class="about-home-link" to="/" aria-label="返回开放原子开源社团官网">
       <ArrowLeft :size="17" stroke-width="1.8" aria-hidden="true" />
       <span>返回官网</span>
@@ -83,19 +83,19 @@
 
       <section id="story" class="about-section about-story">
         <div class="about-shell">
-          <div class="section-heading section-reveal">
+          <div class="section-heading">
             <p class="apple-kicker">WHY WE STARTED</p>
             <h2>开源筑梦，海事启航。</h2>
             <p>让每一位成员在真实项目中成长，在开放协作中找到自己的位置。</p>
           </div>
 
           <div class="story-grid">
-            <article class="story-card story-card--year reveal-card">
+            <article class="story-card story-card--year">
               <span>EST.</span>
               <strong>2025</strong>
               <p>一群人，一个社区，从零开始。</p>
             </article>
-            <article class="story-card story-card--statement reveal-card">
+            <article class="story-card story-card--statement">
               <Lightbulb :size="28" stroke-width="1.5" />
               <h3>先做出来，再一起做得更好。</h3>
               <p>我们相信，真正的成长发生在问题被看见、任务被接住、成果被分享的过程里。</p>
@@ -114,7 +114,7 @@
             <ol class="route-story__rail" aria-label="社团参与方向">
               <li v-for="(path, index) in paths" :key="path.title" class="route-story__rail-item">
                 <span>0{{ index + 1 }}</span>
-                <button type="button" @click="scrollToRoute(index)">
+                <button type="button" @click="scrollTo(`direction-${index}`)">
                   {{ path.title }}<ArrowUpRight :size="13" aria-hidden="true" />
                 </button>
               </li>
@@ -122,8 +122,12 @@
           </div>
 
           <div class="route-story__stage">
-            <div class="route-story__progress" aria-hidden="true"><span></span></div>
-            <article v-for="(path, index) in paths" :key="path.title" class="route-scene">
+            <article
+              v-for="(path, index) in paths"
+              :id="`direction-${index}`"
+              :key="path.title"
+              class="route-scene"
+            >
               <span class="route-scene__number" aria-hidden="true">0{{ index + 1 }}</span>
               <div class="route-scene__eyebrow">
                 <component :is="path.icon" :size="24" stroke-width="1.5" />
@@ -144,7 +148,7 @@
 
       <section id="film" class="about-film" aria-labelledby="film-title">
         <div class="about-shell">
-          <div class="section-heading section-reveal">
+          <div class="section-heading">
             <p class="apple-kicker">THIS IS JMI-OPENATOM</p>
             <h2 id="film-title">一起创造。<br /><span>这就是我们。</span></h2>
             <p>从技术分享，到项目协作。<br />用一段影像，走进我们的开源故事。</p>
@@ -163,7 +167,7 @@
         />
         <div class="projects-section__veil" aria-hidden="true"></div>
         <div class="about-shell projects-section__content">
-          <div class="section-heading section-heading--dark section-reveal">
+          <div class="section-heading section-heading--dark">
             <p class="apple-kicker">REAL WORK. REAL IMPACT.</p>
             <h2>不止是练习。<br /><span>每次提交，都有回声。</span></h2>
             <p>从 Issue 到上线，把校园里的真实需求，做成可以使用、持续改进的作品。</p>
@@ -173,7 +177,7 @@
             <article
               v-for="(project, index) in featuredProjects"
               :key="project.title"
-              class="project-card reveal-card"
+              class="project-card"
             >
               <span>PROJECT / 0{{ index + 1 }}</span>
               <component :is="project.icon" :size="25" stroke-width="1.5" />
@@ -191,7 +195,7 @@
 
       <section id="awards" class="about-section awards-section">
         <div class="about-shell">
-          <div class="section-heading section-reveal">
+          <div class="section-heading">
             <p class="apple-kicker">AWARDS & RECOGNITION</p>
             <h2>认真做事。<br /><span>成果，自会发声。</span></h2>
             <p>每一份荣誉，都来自成员在竞赛、项目与开放协作中的共同投入。</p>
@@ -201,7 +205,7 @@
             <article
               v-for="award in awards"
               :key="award.id || `${award.year}-${award.title}`"
-              class="award-row reveal-card"
+              class="award-row"
             >
               <div class="award-row__year">
                 <Trophy :size="21" stroke-width="1.5" />
@@ -219,7 +223,7 @@
             </article>
           </div>
 
-          <div v-else class="awards-empty reveal-card">
+          <div v-else class="awards-empty">
             <Trophy :size="30" stroke-width="1.4" />
             <div>
               <strong>荣誉仍在继续</strong>
@@ -231,7 +235,7 @@
 
       <section id="journey" class="about-section journey-section">
         <div class="about-shell">
-          <div class="section-heading section-reveal">
+          <div class="section-heading">
             <p class="apple-kicker">YOUR FIRST STEPS</p>
             <h2>从第一次尝试，<br /><span>到自己的作品。</span></h2>
             <p>
@@ -240,7 +244,7 @@
           </div>
 
           <ol class="journey-list">
-            <li v-for="(item, index) in journey" :key="item.title" class="journey-item reveal-card">
+            <li v-for="(item, index) in journey" :key="item.title" class="journey-item">
               <div class="journey-item__marker">
                 <span>0{{ index + 1 }}</span>
                 <i aria-hidden="true"></i>
@@ -257,12 +261,12 @@
 
       <section class="about-section gains-section">
         <div class="about-shell">
-          <div class="section-heading section-reveal">
+          <div class="section-heading">
             <p class="apple-kicker">WHAT STAYS WITH YOU</p>
             <h2>带走的，<br /><span>远不止一项技能。</span></h2>
           </div>
           <div class="gains-grid">
-            <article v-for="gain in gains" :key="gain.title" class="gain-card reveal-card">
+            <article v-for="gain in gains" :key="gain.title" class="gain-card">
               <component :is="gain.icon" :size="27" stroke-width="1.5" />
               <h3>{{ gain.title }}</h3>
               <p>{{ gain.description }}</p>
@@ -280,7 +284,7 @@
           loading="lazy"
         />
         <div class="community-section__veil" aria-hidden="true"></div>
-        <div class="about-shell community-section__content section-reveal">
+        <div class="about-shell community-section__content">
           <p class="apple-kicker">GROW TOGETHER</p>
           <h2>一个人走得快。<br /><span>一群人，走得更远。</span></h2>
           <p class="community-section__statement">
@@ -292,7 +296,7 @@
 
       <section id="process" class="about-section process-section">
         <div class="about-shell process-layout">
-          <div class="section-heading section-reveal">
+          <div class="section-heading">
             <p class="apple-kicker">JOIN THE COMMUNITY</p>
             <h2>带上好奇心。<br /><span>其他的，一起学。</span></h2>
             <p>我们不考你已经会多少，更在意你为什么想来，以及是否愿意认真完成一件事。</p>
@@ -302,7 +306,7 @@
             </button>
           </div>
           <ol class="process-list">
-            <li v-for="(item, index) in process" :key="item.title" class="reveal-card">
+            <li v-for="(item, index) in process" :key="item.title">
               <span>0{{ index + 1 }}</span>
               <div>
                 <strong>{{ item.title }}</strong>
@@ -316,17 +320,12 @@
 
       <section id="faq" class="about-section faq-section">
         <div class="about-shell faq-layout">
-          <div class="section-heading section-reveal">
+          <div class="section-heading">
             <p class="apple-kicker">FAQ</p>
             <h2>出发前，<br /><span>你可能还想知道。</span></h2>
           </div>
           <div class="faq-list">
-            <details
-              v-for="(item, index) in faqs"
-              :key="item.question"
-              class="reveal-card"
-              @toggle="refreshMotion"
-            >
+            <details v-for="(item, index) in faqs" :key="item.question">
               <summary>
                 <span>0{{ index + 1 }}</span>
                 <strong>{{ item.question }}</strong>
@@ -368,7 +367,7 @@
 
 <script setup lang="ts">
 import SiteExplorationFlag from '@/components/site/SiteExplorationFlag.vue'
-import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, markRaw, onBeforeUnmount, onMounted, ref } from 'vue'
 import AboutBrandFilm from '@/components/site/AboutBrandFilm.vue'
 import { useRouter } from 'vue-router'
 import {
@@ -395,21 +394,12 @@ import {
   Users,
 } from 'lucide-vue-next'
 import { siteApi } from '@/api'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
 
 const router = useRouter()
-const pageRoot = ref<HTMLElement>()
 const focusAreas = ref<any[]>([])
 const showcaseApps = ref<any[]>([])
 const awards = ref<any[]>([])
-let motionMatchMedia: gsap.MatchMedia | undefined
-let scrollResetFrame: number | undefined
-let heroAutoplayTimer: number | undefined
 let disposed = false
-let navigateRoute: ((index: number) => void) | undefined
 const autoScrollEnabled = ref(false)
 const autoScrollSpeed = 72 // Pixels per second, independent of the display's refresh rate.
 let autoScrollFrame: number | undefined
@@ -513,16 +503,6 @@ function handleAutoScrollMotionChange() {
 }
 
 const currentYear = new Date().getFullYear()
-function scrollToRoute(index: number) {
-  navigateRoute?.(index)
-}
-function refreshMotion() {
-  if (disposed) return
-  if (scrollResetFrame !== undefined) cancelAnimationFrame(scrollResetFrame)
-  scrollResetFrame = requestAnimationFrame(() => {
-    if (!disposed) ScrollTrigger.refresh()
-  })
-}
 
 const heroImages = [
   // '/about/bg.png',
@@ -541,20 +521,6 @@ const heroImages = [
 }))
 const currentHeroIndex = ref(0)
 
-function stopHeroAutoplay() {
-  if (heroAutoplayTimer !== undefined) {
-    window.clearInterval(heroAutoplayTimer)
-    heroAutoplayTimer = undefined
-  }
-}
-
-function startHeroAutoplay() {
-  stopHeroAutoplay()
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-  if (reduceMotion || document.hidden) return
-  heroAutoplayTimer = window.setInterval(showNextHeroImage, 5000)
-}
-
 function showHeroImage(index: number) {
   currentHeroIndex.value = (index + heroImages.length) % heroImages.length
 }
@@ -565,11 +531,6 @@ function showPreviousHeroImage() {
 
 function showNextHeroImage() {
   showHeroImage(currentHeroIndex.value + 1)
-}
-
-function handleHeroVisibilityChange() {
-  if (document.hidden) stopHeroAutoplay()
-  else startHeroAutoplay()
 }
 
 const fallbackPaths = [
@@ -751,345 +712,12 @@ function goToApply() {
 }
 
 function resetPageScroll() {
-  ScrollTrigger.clearScrollMemory('manual')
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
 }
 
-function setupMotion(animateHero = true) {
-  if (!pageRoot.value || disposed) return
-  motionMatchMedia?.revert()
-  navigateRoute = undefined
-
-  motionMatchMedia = gsap.matchMedia()
-  motionMatchMedia.add(
-    {
-      desktop: '(min-width: 1068px) and (min-height: 700px)',
-      mobile: '(max-width: 1067px)',
-      reduceMotion: '(prefers-reduced-motion: reduce)',
-    },
-    (context) => {
-      const { desktop, reduceMotion } = context.conditions as {
-        desktop: boolean
-        mobile: boolean
-        reduceMotion: boolean
-      }
-
-      if (reduceMotion) {
-        gsap.set(['.section-reveal', '.reveal-card'], { clearProps: 'all' })
-        gsap.set('.route-scene', { position: 'relative', autoAlpha: 1, clearProps: 'transform' })
-        gsap.set('.route-story__rail-item', { autoAlpha: 1 })
-        return
-      }
-
-      if (animateHero) {
-        const intro = gsap.timeline({ defaults: { ease: 'power3.out' } })
-        intro
-          .from('.about-hero h1', { y: 72, autoAlpha: 0, duration: 0.92 }, 0.16)
-          .from('.about-hero__lead', { y: 32, autoAlpha: 0, duration: 0.72 }, 0.48)
-          .from('.about-hero__scroll', { y: -10, autoAlpha: 0, duration: 0.5 }, 0.84)
-      }
-
-      gsap.fromTo(
-        '.about-hero__image',
-        { scale: 1.12, xPercent: 0, yPercent: 0 },
-        {
-          scale: 1.1,
-          xPercent: desktop ? 2 : 0,
-          yPercent: desktop ? 3 : 2,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.about-hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.8,
-          },
-        },
-      )
-
-      gsap.to('.about-hero__content', {
-        y: desktop ? -72 : -34,
-        autoAlpha: 0.45,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.about-hero',
-          start: '35% top',
-          end: 'bottom top',
-          scrub: 0.7,
-        },
-      })
-
-      gsap.fromTo(
-        '.about-film__stage',
-        { scale: desktop ? 0.92 : 0.96, y: desktop ? 32 : 12 },
-        {
-          scale: 1,
-          y: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.about-film',
-            start: 'top 82%',
-            end: 'top 12%',
-            scrub: 0.7,
-          },
-        },
-      )
-
-      const routeScenes = gsap.utils.toArray<HTMLElement>('.route-scene')
-      const routeRailItems = gsap.utils.toArray<HTMLElement>('.route-story__rail-item')
-      const routeProgress = pageRoot.value?.querySelector<HTMLElement>(
-        '.route-story__progress span',
-      )
-
-      const routesSection = pageRoot.value!.querySelector<HTMLElement>('.routes-section')!
-      if (routeScenes.length && desktop) {
-        routesSection.classList.add('is-pinned')
-        gsap.set(routeScenes, { autoAlpha: 0, y: 70 })
-        gsap.set(routeScenes[0], { autoAlpha: 1, y: 0 })
-        gsap.set(routeRailItems, { opacity: 0.55 })
-        gsap.set(routeRailItems[0], { opacity: 1 })
-
-        const chapterLength = 1.5
-        const routeTimeline = gsap.timeline({
-          defaults: { ease: 'power3.inOut' },
-          scrollTrigger: {
-            trigger: '.routes-section',
-            start: 'top top',
-            end: () =>
-              `+=${Math.max(520, window.innerHeight * 0.75) * Math.max(1, routeScenes.length - 1)}`,
-            pin: true,
-            scrub: 0.75,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        })
-
-        navigateRoute = (index) => {
-          const trigger = routeTimeline.scrollTrigger
-          if (!trigger) return
-          const progress = Math.min(1, (index * chapterLength + 0.85) / routeTimeline.duration())
-          window.scrollTo({
-            top: trigger.start + progress * (trigger.end - trigger.start),
-            behavior: 'smooth',
-          })
-        }
-
-        if (routeProgress) {
-          routeTimeline.fromTo(
-            routeProgress,
-            { scaleY: 0 },
-            {
-              scaleY: 1,
-              duration: routeScenes.length * chapterLength,
-              ease: 'none',
-              transformOrigin: 'top',
-            },
-            0,
-          )
-        }
-
-        routeScenes.forEach((scene, index) => {
-          const label = `route-${index + 1}`
-          const at = index * chapterLength
-          const number = scene.querySelector('.route-scene__number')
-          const eyebrow = scene.querySelector('.route-scene__eyebrow')
-          const opening = scene.querySelector('.route-scene__opening')
-          const title = scene.querySelector('h3')
-          const description = scene.querySelector('.route-scene__description')
-          const next = scene.querySelector('.route-scene__next')
-          const result = scene.querySelector('.route-scene__result')
-
-          routeTimeline.addLabel(label, at)
-          routeTimeline.to(routeRailItems, { opacity: 0.55, duration: 0.18 }, label)
-          routeTimeline.to(routeRailItems[index], { opacity: 1, duration: 0.28 }, label)
-          routeTimeline.fromTo(
-            scene,
-            { autoAlpha: index === 0 ? 1 : 0, y: index === 0 ? 0 : 70 },
-            { autoAlpha: 1, y: 0, duration: 0.38 },
-            label,
-          )
-          routeTimeline.fromTo(
-            number,
-            { x: 80, autoAlpha: 0 },
-            { x: 0, autoAlpha: 0.1, duration: 0.58 },
-            `${label}+=0.04`,
-          )
-          routeTimeline.fromTo(
-            eyebrow,
-            { x: 24, autoAlpha: 0 },
-            { x: 0, autoAlpha: 1, duration: 0.32 },
-            `${label}+=0.08`,
-          )
-          routeTimeline.fromTo(
-            opening,
-            { y: 26, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.42 },
-            `${label}+=0.14`,
-          )
-          routeTimeline.fromTo(
-            title,
-            { y: 46, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.5 },
-            `${label}+=0.2`,
-          )
-          routeTimeline.fromTo(
-            [description, next, result],
-            { y: 24, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.42, stagger: 0.08 },
-            `${label}+=0.3`,
-          )
-
-          if (index < routeScenes.length - 1) {
-            routeTimeline.to(
-              scene,
-              { y: -58, autoAlpha: 0, duration: 0.34, ease: 'power2.in' },
-              `${label}+=1.08`,
-            )
-          }
-        })
-      }
-
-      const animatedSections = gsap.utils.toArray<HTMLElement>(
-        '.about-section:not(.routes-section), .about-film, .projects-section, .community-section',
-      )
-
-      animatedSections.forEach((section) => {
-        const heading = section.querySelector<HTMLElement>(
-          '.section-heading, .community-section__content',
-        )
-        const kicker = heading?.querySelector('.apple-kicker')
-        const title = heading?.querySelector('h2')
-        const copy = heading?.querySelector('p:last-child, .community-section__statement')
-        const cards = section.querySelectorAll<HTMLElement>('.reveal-card')
-        const sectionTimeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 76%',
-            once: true,
-          },
-        })
-
-        if (kicker) {
-          sectionTimeline.from(kicker, { x: -28, autoAlpha: 0, duration: 0.52 })
-        }
-        if (title) {
-          sectionTimeline.from(
-            title,
-            {
-              y: desktop ? 36 : 18,
-              scale: 0.985,
-              autoAlpha: 0,
-              duration: 0.82,
-              ease: 'power3.out',
-              transformOrigin: 'left bottom',
-            },
-            '<0.08',
-          )
-        }
-        if (copy) {
-          sectionTimeline.from(
-            copy,
-            { y: 14, autoAlpha: 0, duration: 0.62, ease: 'power2.out' },
-            '<0.22',
-          )
-        }
-        if (cards.length) {
-          sectionTimeline.from(
-            cards,
-            {
-              x: (index) => (desktop ? (index % 2 === 0 ? -32 : 32) : 0),
-              y: desktop ? 24 : 12,
-              rotationY: desktop ? 2 : 0,
-              scale: 0.975,
-              autoAlpha: 0,
-              stagger: 0.09,
-              duration: 0.76,
-              ease: 'power3.out',
-              transformPerspective: 900,
-              clearProps: 'transform,opacity,visibility',
-            },
-            '<0.18',
-          )
-        }
-      })
-
-      gsap.fromTo(
-        '.projects-section__image',
-        { scale: 1.14, xPercent: -2, yPercent: -2 },
-        {
-          scale: 1.08,
-          xPercent: 2,
-          yPercent: 2,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.projects-section',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.8,
-          },
-        },
-      )
-
-      gsap.fromTo(
-        '.community-section__image',
-        { scale: 1.12, xPercent: 2 },
-        {
-          scale: 1.08,
-          xPercent: -2,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.community-section',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.8,
-          },
-        },
-      )
-
-      gsap.from('.journey-item__marker i', {
-        scale: 0,
-        duration: 0.6,
-        stagger: 0.12,
-        ease: 'back.out(1.7)',
-        transformOrigin: 'center',
-        scrollTrigger: {
-          trigger: '.journey-list',
-          start: 'top 78%',
-          once: true,
-        },
-      })
-
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: '.final-section',
-            start: 'top 76%',
-            once: true,
-          },
-        })
-        .from('.final-section > img', { scale: 0.6, rotation: -12, autoAlpha: 0, duration: 0.7 })
-        .from('.final-section .apple-kicker', { y: 18, autoAlpha: 0, duration: 0.45 }, '<0.18')
-        .from('.final-section h2', { y: 64, scale: 0.95, autoAlpha: 0, duration: 0.85 }, '<0.12')
-        .from(
-          '.final-section > p:not(.apple-kicker)',
-          { y: 24, autoAlpha: 0, duration: 0.55 },
-          '<0.2',
-        )
-        .from('.final-section .apple-button', { y: 20, autoAlpha: 0, duration: 0.5 }, '<0.16')
-      return () => {
-        routesSection.classList.remove('is-pinned')
-        navigateRoute = undefined
-      }
-    },
-    pageRoot.value,
-  )
-
-  ScrollTrigger.refresh()
-}
-
-onMounted(async () => {
+onMounted(() => {
   resetPageScroll()
   document.documentElement.classList.add('about-page-active')
-  document.addEventListener('visibilitychange', handleHeroVisibilityChange)
   document.addEventListener('visibilitychange', handleAutoScrollVisibilityChange)
   window.addEventListener('wheel', handleAutoScrollInteraction, { passive: true })
   window.addEventListener('touchstart', handleAutoScrollInteraction, { passive: true })
@@ -1097,16 +725,10 @@ onMounted(async () => {
   window.addEventListener('keydown', handleAutoScrollInteraction)
   autoScrollMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
   autoScrollMotionQuery.addEventListener('change', handleAutoScrollMotionChange)
-  startHeroAutoplay()
-  await nextTick()
-  if (disposed) return
-  setupMotion()
-  if (!autoScrollMotionQuery.matches) startAutoScroll(3500)
-  void document.fonts.ready.then(refreshMotion)
   void Promise.allSettled([
     siteApi.clubHome(),
     siteApi.showcaseApps({ page: 1, pageSize: 3 }),
-  ]).then(async ([homeResult, appsResult]) => {
+  ]).then(([homeResult, appsResult]) => {
     if (disposed) return
     if (homeResult.status === 'fulfilled') {
       focusAreas.value = homeResult.value?.focusAreas || []
@@ -1115,18 +737,11 @@ onMounted(async () => {
     if (appsResult.status === 'fulfilled') {
       showcaseApps.value = appsResult.value?.list || appsResult.value || []
     }
-    if (homeResult.status === 'fulfilled' || appsResult.status === 'fulfilled') {
-      await nextTick()
-      if (!disposed) setupMotion(false)
-    }
-    refreshMotion()
   })
 })
 
 onBeforeUnmount(() => {
   disposed = true
-  if (scrollResetFrame !== undefined) window.cancelAnimationFrame(scrollResetFrame)
-  stopHeroAutoplay()
   pauseAutoScroll()
   document.removeEventListener('visibilitychange', handleAutoScrollVisibilityChange)
   window.removeEventListener('wheel', handleAutoScrollInteraction)
@@ -1134,8 +749,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointerdown', handleAutoScrollInteraction)
   window.removeEventListener('keydown', handleAutoScrollInteraction)
   autoScrollMotionQuery?.removeEventListener('change', handleAutoScrollMotionChange)
-  document.removeEventListener('visibilitychange', handleHeroVisibilityChange)
-  motionMatchMedia?.revert()
   document.documentElement.classList.remove('about-page-active')
 })
 </script>
@@ -1306,8 +919,7 @@ onBeforeUnmount(() => {
 .about-hero__image {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 900ms ease;
-  will-change: opacity, transform;
+  transition: opacity 160ms ease;
 }
 
 .about-hero__image--active {
@@ -1719,39 +1331,9 @@ onBeforeUnmount(() => {
   border-left: 1px solid rgba(29, 29, 31, 0.12);
 }
 
-.route-story__progress {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -1px;
-  width: 2px;
-  overflow: hidden;
-}
-
-.route-story__progress span {
-  width: 100%;
-  height: 100%;
-  display: block;
-  transform: scaleY(0);
-  transform-origin: top;
-  background: var(--apple-blue);
-  will-change: transform;
-}
-
 .route-scene {
-  position: absolute;
-  inset: 0 0 0 clamp(42px, 5vw, 76px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  opacity: 0;
-  visibility: hidden;
-  will-change: transform, opacity;
-}
-
-.route-scene:first-of-type {
-  opacity: 1;
-  visibility: visible;
+  position: relative;
+  scroll-margin-top: 80px;
 }
 
 .route-scene__number {
@@ -2731,39 +2313,6 @@ onBeforeUnmount(() => {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
-
-  .routes-section {
-    min-height: auto;
-  }
-
-  .route-story {
-    min-height: auto;
-    grid-template-columns: 1fr;
-    padding-top: 96px;
-    padding-bottom: 96px;
-  }
-
-  .route-story__rail,
-  .route-story__progress {
-    display: none;
-  }
-
-  .route-story__stage {
-    min-height: 0;
-    display: grid;
-    gap: 56px;
-    border-left: 0;
-  }
-
-  .route-scene {
-    position: relative !important;
-    inset: auto;
-    padding-top: 32px;
-    border-top: 1px solid var(--apple-line);
-    opacity: 1 !important;
-    visibility: visible !important;
-    will-change: auto;
-  }
 }
 
 /* The film shares the original page's typography, spacing and theme tokens. */
@@ -2905,40 +2454,39 @@ onBeforeUnmount(() => {
   line-height: 1.8;
   color: var(--apple-on-dark-secondary);
 }
-.routes-section:not(.is-pinned) {
+.routes-section {
   min-height: auto;
 }
-.routes-section:not(.is-pinned) .route-story {
+.routes-section .route-story {
   min-height: auto;
   grid-template-columns: 1fr;
   padding-block: var(--about-section-space);
   gap: 40px;
 }
-.routes-section:not(.is-pinned) .route-story__rail,
-.routes-section:not(.is-pinned) .route-story__progress {
-  display: none;
+.routes-section .route-story__rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 24px;
 }
-.routes-section:not(.is-pinned) .route-story__stage {
+.routes-section .route-story__stage {
   min-height: 0;
   display: grid;
   gap: 32px;
   border-left: 0;
 }
-.routes-section:not(.is-pinned) .route-scene {
+.routes-section .route-scene {
   position: relative;
   inset: auto;
   padding: 32px 0;
   border-top: 1px solid var(--apple-line);
-  opacity: 1;
-  visibility: visible;
-  will-change: auto;
 }
-.routes-section:not(.is-pinned) .route-scene__number {
+.routes-section .route-scene__number {
   top: 20px;
   right: 0;
   font-size: 140px;
 }
-.routes-section:not(.is-pinned) .route-scene h3 {
+.routes-section .route-scene h3 {
   font-size: clamp(34px, 5vw, 54px);
 }
 @media (min-width: 1068px) {
@@ -2972,18 +2520,18 @@ onBeforeUnmount(() => {
   .story-card--statement h3 {
     font-size: 28px;
   }
-  .routes-section:not(.is-pinned) .route-story {
+  .routes-section .route-story {
     gap: 24px;
   }
-  .routes-section:not(.is-pinned) .route-scene__number {
+  .routes-section .route-scene__number {
     font-size: 120px;
   }
-  .routes-section:not(.is-pinned) .route-scene__opening {
+  .routes-section .route-scene__opening {
     max-width: 280px;
     margin-top: 12px;
     font-size: 17px;
   }
-  .routes-section:not(.is-pinned) .route-scene__description {
+  .routes-section .route-scene__description {
     font-size: 16px;
   }
   .about-film .section-heading h2 {

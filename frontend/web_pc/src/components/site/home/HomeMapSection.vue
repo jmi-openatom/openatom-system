@@ -1186,7 +1186,7 @@ async function initMap() {
     restoreStyleOverlays()
     map?.jumpTo(getCampusCamera())
     if (pendingFocus !== null) focusBuilding(pendingFocus)
-    if (!props.interactive) addCampusMarker(mapboxgl)
+    if (!props.interactive && !props.static) addCampusMarker(mapboxgl)
     scheduleMapEnhancements()
     if (shouldAnimateMap()) scheduleEarthReturn()
   })
@@ -1201,7 +1201,9 @@ async function initMap() {
 onMounted(() => {
   if (!mapboxToken || !mapContainer.value || shouldSkipInteractiveMap()) return
   document.addEventListener('visibilitychange', handleDocumentVisibilityChange)
-  window.addEventListener('scroll', handleWindowScroll, { passive: true })
+  if (!props.static && !props.interactive) {
+    window.addEventListener('scroll', handleWindowScroll, { passive: true })
+  }
   if (props.interactive) {
     window.addEventListener('keydown', handleSpaceDown)
     window.addEventListener('keyup', handleSpaceUp)
@@ -1376,6 +1378,10 @@ onBeforeUnmount(() => {
     radial-gradient(circle at 50% 48%, rgba(29, 29, 31, 0.12), transparent 54%),
     linear-gradient(135deg, rgba(29, 29, 31, 0.08), transparent 44%), var(--oa-map-fallback);
   background-size: auto, auto, auto, auto;
+}
+
+.map-section--hero .map-fallback {
+  background: var(--oa-map-fallback);
 }
 
 .map-fallback.is-hidden {

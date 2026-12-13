@@ -1,4 +1,4 @@
-# OpenAtom System
+/# OpenAtom System
 
 > [!WARNING]
 > **Gitee 上的镜像仓库不是最新版本**，可能滞后于主仓库。请以 GitHub 仓库为准：

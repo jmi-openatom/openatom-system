@@ -77,6 +77,7 @@ const adminFallbackRoutes = [
   '/admin/campus-buildings',
   '/admin/showcase-apps',
   '/admin/partner-clubs',
+  '/admin/home-hero-festivals',
   '/admin/data-open',
   '/admin/leaves',
   '/admin/school-calendar',
@@ -539,6 +540,12 @@ const routes = [
         name: 'admin-partner-clubs',
         meta: { permissions: ['partner-club:list'] },
         component: resilientView(() => import('../views/admin/PartnerClubs.vue')),
+      },
+      {
+        path: 'home-hero-festivals',
+        name: 'admin-home-hero-festivals',
+        meta: { permissions: ['home-hero-festival:view'] },
+        component: resilientView(() => import('../views/admin/HomeHeroFestivals.vue')),
       },
       {
         path: 'data-open',

@@ -4,7 +4,6 @@
     aria-labelledby="community-title"
     class="story-community story-section home-interactive-section"
   >
-    <HomeInteractiveBackdrop :radius="230" :spacing="68" :strength="22" />
     <div class="story-container">
       <header class="story-section-head">
         <div>
@@ -27,7 +26,6 @@
   </section>
 </template>
 <script lang="ts" setup>
-import HomeInteractiveBackdrop from './HomeInteractiveBackdrop.vue'
 
 withDefaults(defineProps<{ metrics: any[]; techStack: string[]; loading?: boolean }>(), {
   loading: false,

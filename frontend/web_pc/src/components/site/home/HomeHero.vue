@@ -1,18 +1,23 @@
 <template>
   <section id="overview" class="hero">
-    <HomeMapSection background class="hero__map" />
+    <HomeMapSection background static class="hero__map" />
     <div aria-hidden="true" class="hero__glass"></div>
+    <HomeHeroFestiveLayer
+      v-if="festivalTheme"
+      :key="JSON.stringify(festivalTheme)"
+      :theme="festivalTheme"
+      :tone="resolvedTheme"
+      reduce-motion
+      class="hero__festivals"
+    />
     <div class="container hero__inner">
       <div class="hero__content">
-        <h1 class="sr-only">开放原子开源社团 · JMI-OPENATOM</h1>
-        <MorphingText
-          aria-hidden="true"
-          class="home-hero__morph title"
-          :cool-down-time="coolDownTime"
-          :morph-time="morphTime"
-          :texts="texts"
-        />
+        <h1 class="home-hero__title">
+          <span lang="en">JMI-OPENATOM</span>
+          开放原子开源社团
+        </h1>
         <p class="hero__subtitle">在真实项目中协作，在工程实践中成长。让开源，成为校园日常。</p>
+        <HomeHeroFestivalGreeting :message="festivalTheme?.greeting" />
       </div>
     </div>
     <router-link class="hero__campus-link" to="/campus-map"
@@ -22,23 +27,28 @@
 </template>
 
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue'
 import HomeMapSection from './HomeMapSection.vue'
-import { MorphingText } from '@/components/ui/morphing-text'
-interface HeroProps {
-  text?: string
-  revealDelayMs?: number
-  coolDownTime?: number
-  morphTime?: number
-  texts: string[]
-}
+import HomeHeroFestivalGreeting from './HomeHeroFestivalGreeting.vue'
+import { useHomeHeroFestival } from '@/composables/useHomeHeroFestival'
+import { useTheme } from '@/composables/useTheme'
 
-withDefaults(defineProps<HeroProps>(), {
-  text: '技术分享 · 项目实践 · 竞赛训练 · 开源协作',
-  revealDelayMs: 100,
+const HomeHeroFestiveLayer = defineAsyncComponent({
+  loader: () => import('./HomeHeroFestiveLayer.vue'),
+  onError: (_error, retry, fail, attempts) => {
+    if (attempts < 2) retry()
+    else fail()
+  },
 })
+const festivalTheme = useHomeHeroFestival()
+const { resolvedTheme } = useTheme()
 </script>
 
 <style>
+.hero__festivals {
+  z-index: 2;
+}
+
 .hero__campus-link {
   position: absolute;
   z-index: 5;
@@ -62,25 +72,33 @@ withDefaults(defineProps<HeroProps>(), {
 }
 @media (max-width: 699px) {
   .hero__campus-link {
-    bottom: 24px;
+    bottom: 56px;
     right: 20px;
   }
 }
-/* 海报感主标题：Orbitron 超粗 + 宽字距 + 纯色 + 投影 */
-.home-hero__morph.title {
-  font-family: var(--font-family-display);
-  font-weight: 900;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
 
-.home-hero__morph.title span {
+.home-hero__title {
+  margin: 0;
   color: #16161c;
-  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.22));
+  font-family: var(--font-family-display);
+  font-size: min(9.8vw, clamp(44px, 6.8vw, 92px));
+  font-weight: 900;
+  line-height: 1.16;
+  letter-spacing: 0.06em;
+  text-align: center;
 }
 
-html.dark .home-hero__morph.title span {
-  color: #ffffff;
-  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.45));
+.home-hero__title span {
+  display: block;
+  margin-bottom: 16px;
+  font-size: clamp(13px, 1.35vw, 18px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+}
+
+html.dark .home-hero__title {
+  color: #fff;
+  text-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
 }
 </style>

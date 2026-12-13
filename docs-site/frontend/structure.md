@@ -172,7 +172,6 @@ frontend/web_pc/
 | `useAppStatus.ts` | 应用全局状态（请求计数、加载状态） |
 | `useRouteTransition.ts` | 路由过渡动画 |
 | `useTheme.ts` | 主题切换（明/暗） |
-| `useSiteMotion.ts` | 前台动画控制 |
 
 ## 技术栈
 

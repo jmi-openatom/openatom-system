@@ -1,6 +1,6 @@
 <template>
   <ViewPage class="home-page">
-    <HomeHero :cool-down-time="heroMorphCoolDownTime" :morph-time="heroMorphTime" :texts="texts" />
+    <HomeHero />
     <div class="home-story">
       <HomeOverviewPage :metrics="metrics" :tech-stack="techStack" :loading="loading" />
     </div>
@@ -23,15 +23,7 @@
 
 <script setup lang="ts">
 import ViewPage from '@/components/common/ViewPage.vue'
-import {
-  defineAsyncComponent,
-  getCurrentInstance,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import { siteApi } from '@/api'
 import HomeEnding from '@/components/site/home/HomeEnding.vue'
 import '@/styles/home-story.css'
@@ -79,20 +71,8 @@ const people = ref<any[]>([])
 
 const awards = ref<any[]>([])
 
-const animationContext = ref<any>()
-
-const instance = getCurrentInstance()
-
-const texts = ['开放原子开源社团', 'JMI-OPENATOM']
-
-const heroMorphTime = 0.86
-
-const heroMorphCoolDownTime = 2.4
-
 let isUnmounted = false
-let cancelHomeAnimationIdle: (() => void) | undefined
 let cancelDeferredSectionsIdle: (() => void) | undefined
-let refreshHomeAnimations: (() => void) | undefined
 
 async function loadClubHome() {
   loading.value = true
@@ -136,17 +116,6 @@ async function loadFeaturedBlogs() {
   }
 }
 
-function shouldUseReducedHomeMotion() {
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-  const connection = (navigator as any).connection
-  const saveData = Boolean(connection?.saveData)
-  const lowMemory =
-    typeof (navigator as any).deviceMemory === 'number' && (navigator as any).deviceMemory <= 4
-  const lowCpu =
-    typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4
-  return reducedMotion || saveData || lowMemory || lowCpu
-}
-
 function runWhenIdle(callback: () => void) {
   const requestIdle = window.requestIdleCallback
   if (requestIdle) {
@@ -157,235 +126,18 @@ function runWhenIdle(callback: () => void) {
   return () => window.clearTimeout(timeoutId)
 }
 
-function scrollTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
-async function loadHomeMotion() {
-  const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-    import('gsap'),
-    import('gsap/ScrollTrigger'),
-  ])
-  gsap.registerPlugin(ScrollTrigger)
-  return { gsap, ScrollTrigger }
-}
-
-function animateMetricValue(element: HTMLElement, gsap: any) {
-  const rawText = element.textContent?.trim() || ''
-  const match = rawText.match(/\d+(?:\.\d+)?/)
-  if (!match) return
-
-  const targetValue = Number(match[0])
-  if (!Number.isFinite(targetValue)) return
-
-  const startIndex = match.index || 0
-  const decimals = match[0].includes('.') ? match[0].split('.')[1]?.length || 0 : 0
-  const prefix = rawText.slice(0, startIndex)
-  const suffix = rawText.slice(startIndex + match[0].length)
-  const counter = { value: 0 }
-  let lastRenderedAt = 0
-  let lastText = ''
-
-  gsap.to(counter, {
-    value: targetValue,
-    duration: 1.35,
-    ease: 'power2.out',
-    scrollTrigger: {
-      trigger: element,
-      start: 'top 88%',
-      once: true,
-    },
-    onUpdate: () => {
-      const now = performance.now()
-      if (now - lastRenderedAt < 1000 / 30 && counter.value < targetValue) return
-      lastRenderedAt = now
-      const nextText = `${prefix}${counter.value.toFixed(decimals)}${suffix}`
-      if (nextText === lastText) return
-      lastText = nextText
-      element.textContent = nextText
-    },
-  })
-}
-
-async function createHomeAnimations() {
-  const { gsap, ScrollTrigger } = await loadHomeMotion()
-  if (isUnmounted) return
-
-  animationContext.value = gsap.context(() => {
-    const prefersReducedMotion =
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-    const supportsCss = (property: string, value: string) => {
-      return (
-        typeof CSS !== 'undefined' &&
-        typeof CSS.supports === 'function' &&
-        CSS.supports(property, value)
-      )
-    }
-    const supports3d = supportsCss('transform-style', 'preserve-3d')
-
-    if (prefersReducedMotion) {
-      ScrollTrigger.refresh()
-      return
-    }
-
-    const heroTimeline = gsap.timeline({
-      defaults: {
-        ease: 'power4.out',
-      },
-    })
-
-    heroTimeline
-      .addLabel('intro', 0)
-      .from(
-        '.hero',
-        {
-          opacity: 0.94,
-          y: 18,
-          duration: 1.12,
-          ease: 'expo.out',
-        },
-        'intro',
-      )
-      .from(
-        '.hero__map',
-        {
-          autoAlpha: 0,
-          y: 36,
-          scale: 1.1,
-          duration: 1.45,
-        },
-        'intro',
-      )
-      .from(
-        '.hero__glass',
-        {
-          autoAlpha: 0,
-          duration: 0.82,
-        },
-        'intro+=0.12',
-      )
-      .from(
-        '.home-hero__morph',
-        {
-          y: 54,
-          autoAlpha: 0,
-          scale: 0.96,
-          duration: 1.02,
-          ease: 'expo.out',
-        },
-        'intro+=0.26',
-      )
-      .from(
-        '.hero__subtitle',
-        {
-          y: 26,
-          autoAlpha: 0,
-          duration: 0.68,
-          ease: 'power3.out',
-        },
-        '<0.22',
-      )
-
-    const heroParallax = gsap.timeline({
-      scrollTrigger: {
-        trigger: '.hero',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 0.9,
-      },
-    })
-
-    heroParallax
-      .to('.hero__map', { yPercent: 10, scale: 1.04, ease: 'none' }, 0)
-      .to('.home-hero__morph', { y: -34, scale: 0.985, ease: 'none' }, 0)
-      .to('.hero__subtitle', { y: -18, autoAlpha: 0.74, ease: 'none' }, 0)
-
-    if (document.querySelector('.reveal-block')) {
-      gsap.set('.reveal-block', {
-        y: 58,
-        autoAlpha: 0,
-      })
-
-      ScrollTrigger.batch('.reveal-block', {
-        start: 'top 82%',
-        once: true,
-        onEnter: (batch) => {
-          gsap.to(batch, {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.86,
-            ease: 'power3.out',
-            stagger: 0.08,
-            overwrite: 'auto',
-            clearProps: 'transform,opacity,visibility',
-          })
-        },
-      })
-    }
-
-    if (document.querySelector('.reveal-card')) {
-      gsap.set('.reveal-card', {
-        y: 64,
-        autoAlpha: 0,
-        scale: 0.96,
-        ...(supports3d ? { rotateX: -8, transformPerspective: 900 } : {}),
-        transformOrigin: '50% 100%',
-      })
-
-      ScrollTrigger.batch('.reveal-card', {
-        start: 'top 86%',
-        once: true,
-        onEnter: (batch) => {
-          gsap.to(batch, {
-            y: 0,
-            autoAlpha: 1,
-            scale: 1,
-            ...(supports3d ? { rotateX: 0 } : {}),
-            duration: 0.78,
-            ease: 'power3.out',
-            stagger: {
-              each: 0.06,
-              from: 'start',
-            },
-            overwrite: 'auto',
-            clearProps: 'transform,opacity,visibility',
-          })
-        },
-      })
-    }
-
-    ScrollTrigger.refresh()
-  }, instance?.proxy?.$el)
-  refreshHomeAnimations = () => ScrollTrigger.refresh()
-}
-
-watch([featuredBlogsLoading, featuredBlogsError], () => refreshHomeAnimations?.(), {
-  flush: 'post',
-})
-
-onMounted(async () => {
+onMounted(() => {
   void loadFeaturedBlogs()
   cancelDeferredSectionsIdle = runWhenIdle(() => {
     if (isUnmounted) return
     renderDeferredSections.value = true
   })
-  await loadClubHome()
-  if (isUnmounted) return
-  await nextTick()
-  if (isUnmounted) return
-  if (!shouldUseReducedHomeMotion()) {
-    cancelHomeAnimationIdle = runWhenIdle(() => {
-      void createHomeAnimations()
-    })
-  }
+  void loadClubHome()
 })
 
 onBeforeUnmount(() => {
   isUnmounted = true
-  cancelHomeAnimationIdle?.()
   cancelDeferredSectionsIdle?.()
-  refreshHomeAnimations = undefined
-  animationContext.value?.revert()
 })
 </script>
 
@@ -429,14 +181,6 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(29, 29, 31, 0.12);
   color: var(--oa-primary-dark);
   background: rgba(255, 255, 255, 0.76);
-}
-
-.hero h1 {
-  margin: 18px 0 16px;
-  max-width: 720px;
-  font-size: 56px;
-  line-height: 1.12;
-  letter-spacing: 0;
 }
 
 .hero p {
@@ -855,12 +599,6 @@ onBeforeUnmount(() => {
   max-width: none;
 }
 
-.home-hero__morph {
-  width: min(1180px, calc(100vw - 48px));
-  max-width: none;
-  min-height: 1.1em;
-}
-
 .hero__tag {
   height: auto;
   padding: 8px 14px;
@@ -868,16 +606,6 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   color: var(--oa-text-soft);
   background: var(--oa-button-subtle-bg);
-}
-
-.hero h1 {
-  max-width: 960px;
-  margin: 18px auto 14px;
-  font-family: var(--font-family-display);
-  font-size: 56px;
-  font-weight: 600;
-  line-height: 1.07;
-  letter-spacing: 0;
 }
 
 .hero p {
@@ -1621,10 +1349,6 @@ onBeforeUnmount(() => {
   transform: translateX(-3px);
 }
 
-.award-exhibit__item.is-active .award-exhibit__dot i {
-  animation: awardPulse 1.2s ease-out infinite;
-}
-
 .award-exhibit__item.is-active .award-exhibit__title {
   color: #1d1d1f;
   transform: translateX(8px);
@@ -1699,18 +1423,6 @@ onBeforeUnmount(() => {
   color: rgba(29, 29, 31, 0.48);
 }
 
-@keyframes awardPulse {
-  from {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-
-  to {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-}
-
 .hero {
   position: relative;
   min-height: 100vh;
@@ -1727,7 +1439,6 @@ onBeforeUnmount(() => {
   z-index: 0;
   overflow: hidden;
   opacity: 1;
-  will-change: transform, opacity;
 }
 
 .hero::before {
@@ -1753,9 +1464,8 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: rgba(255, 255, 255, 0.045);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.6), transparent 75%);
   pointer-events: none;
-  will-change: opacity;
 }
 
 .hero__inner {
@@ -1798,29 +1508,6 @@ onBeforeUnmount(() => {
   border-radius: 8px;
 }
 
-.home-hero__morph {
-  width: min(100%, 980px, calc(100vw - 48px));
-  height: clamp(82px, 9vw, 118px);
-  min-height: clamp(82px, 9vw, 118px);
-  color: #1d1d1f;
-  filter: none;
-  font-size: clamp(44px, 6.8vw, 92px);
-  font-weight: 700;
-  line-height: 0.98;
-  will-change: transform, opacity;
-}
-
-@media (max-width: 720px) {
-  .home-hero__morph {
-    width: min(100%, calc(100vw - 24px));
-    font-size: clamp(34px, 10vw, 52px);
-  }
-}
-
-.home-hero__morph span {
-  color: #000000;
-}
-
 .home-page .hero .hero__subtitle {
   max-width: 660px;
   margin: 0 auto;
@@ -1829,7 +1516,6 @@ onBeforeUnmount(() => {
   line-height: 1.8;
   text-wrap: balance;
   letter-spacing: 0;
-  will-change: transform, opacity;
 }
 
 .home-overview-page {
@@ -1854,16 +1540,7 @@ onBeforeUnmount(() => {
   contain-intrinsic-size: auto 900px;
 }
 
-.home-section-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.home-interactive-section > :not(.home-section-canvas) {
+.home-interactive-section > * {
   position: relative;
   z-index: 1;
 }
@@ -1909,20 +1586,12 @@ onBeforeUnmount(() => {
     padding: 72px 0 108px;
   }
 
-  .home-hero__morph {
-    min-height: 96px;
-  }
-
   .hero__inner,
   .brief-grid,
   .people-grid,
   .signal-grid,
   .activity-item {
     grid-template-columns: 1fr;
-  }
-
-  .hero h1 {
-    font-size: 38px;
   }
 
   .hero p {

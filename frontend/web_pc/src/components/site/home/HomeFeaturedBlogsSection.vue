@@ -5,10 +5,9 @@
     :aria-busy="loading"
     class="featured-blog-section home-interactive-section"
   >
-    <HomeInteractiveBackdrop :radius="220" :spacing="66" :strength="18" />
 
     <div class="container featured-blog-section__inner">
-      <div class="section-heading reveal-block">
+      <div class="section-heading">
         <span>精选阅读</span>
         <h2>推荐文章</h2>
         <p>精选项目实践、开源笔记与技术复盘，让每一次探索都有所沉淀。</p>
@@ -39,7 +38,7 @@
           v-for="(article, index) in articles"
           :key="article.id || article.title"
           :class="{ 'is-primary': index === 0 }"
-          class="featured-blog-card reveal-card"
+          class="featured-blog-card"
           :tabindex="article.id ? 0 : undefined"
           :role="article.id ? 'link' : undefined"
           :aria-label="article.id ? '阅读：' + article.title : undefined"
@@ -90,7 +89,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { monthDayParts } from '@/utils/format'
-import HomeInteractiveBackdrop from './HomeInteractiveBackdrop.vue'
 
 withDefaults(
   defineProps<{
@@ -166,7 +164,6 @@ function formatBlogDate(value: string) {
   isolation: isolate;
   box-shadow: 0 18px 44px rgba(29, 29, 31, 0.08);
   transition:
-    transform 0.24s ease,
     border-color 0.24s ease,
     box-shadow 0.24s ease;
 }
@@ -174,7 +171,6 @@ function formatBlogDate(value: string) {
 .featured-blog-card:hover {
   border-color: rgba(29, 29, 31, 0.24);
   box-shadow: 0 22px 52px rgba(29, 29, 31, 0.12);
-  transform: translateY(-2px);
 }
 
 .featured-blog-card.is-primary {
@@ -236,11 +232,6 @@ function formatBlogDate(value: string) {
   height: 100%;
   object-fit: cover;
   filter: saturate(1.05) contrast(1.04);
-  transition: transform 0.44s ease;
-}
-
-.featured-blog-card:hover .featured-blog-card__media img {
-  transform: scale(1.04);
 }
 
 .featured-blog-card__media.is-empty {
@@ -330,7 +321,6 @@ function formatBlogDate(value: string) {
   color: var(--oa-text);
   cursor: pointer;
   transition:
-    transform 0.22s ease,
     background-color 0.22s ease,
     color 0.22s ease,
     border-color 0.22s ease;
@@ -340,7 +330,6 @@ function formatBlogDate(value: string) {
   border-color: #1d1d1f;
   background: #1d1d1f;
   color: #ffffff;
-  transform: translateY(-2px);
 }
 
 .featured-blog-section__more:focus-visible {
@@ -355,14 +344,8 @@ function formatBlogDate(value: string) {
 
 @media (prefers-reduced-motion: reduce) {
   .featured-blog-card,
-  .featured-blog-card__media img,
   .featured-blog-section__more {
     transition: none;
-  }
-  .featured-blog-card:hover,
-  .featured-blog-card:hover .featured-blog-card__media img,
-  .featured-blog-section__more:hover {
-    transform: none;
   }
 }
 

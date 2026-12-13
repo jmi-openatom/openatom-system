@@ -64,7 +64,7 @@ PC 端前端基于 Vue 3 + Vite + TypeScript 构建，采用组合式 API（Comp
 - 布局组件：`SiteLayout.vue`
 - 页面：首页、社团展示、招新报名、活动展示、博客、个人中心等
 - 设计风格：Apple 风格设计系统（参考 `DESIGN.md`）
-- UI 特性：GSAP 动画、全屏 Hero、卡片轮播
+- UI 特性：静态首屏、手动浏览卡片
 
 ### Admin 布局（管理后台）
 

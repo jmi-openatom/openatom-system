@@ -428,6 +428,12 @@ const menus = ref<AdminMenuItem[]>([
     permissions: ['partner-club:list'],
   },
   {
+    path: '/admin/home-hero-festivals',
+    label: '首页节日装饰',
+    icon: Picture,
+    permissions: ['home-hero-festival:view'],
+  },
+  {
     path: '/admin/data-open',
     label: '开放平台',
     icon: Connection,
@@ -516,6 +522,7 @@ const menuGroups: AdminMenuGroupDefinition[] = [
     label: '内容与官网',
     icon: EditPen,
     paths: [
+      '/admin/home-hero-festivals',
       '/admin/awards',
       '/admin/blogs',
       '/admin/member-profile-comments',

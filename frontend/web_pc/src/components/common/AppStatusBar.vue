@@ -87,6 +87,7 @@ async function retry() {
   min-height: 36px;
   align-items: center;
   gap: 8px;
+  width: max-content;
   max-width: min(92vw, 560px);
   padding: 8px 12px;
   color: var(--oa-text);
@@ -99,6 +100,10 @@ async function retry() {
   transform: translateX(-50%);
   backdrop-filter: blur(16px);
   pointer-events: auto;
+}
+
+:global(.app-status:has(+ .site-shell) .app-status__notice) {
+  top: calc(76px + env(safe-area-inset-top));
 }
 
 .app-status__dot {
@@ -114,6 +119,7 @@ async function retry() {
 }
 
 .app-status__retry {
+  flex-shrink: 0;
   padding: 2px 8px;
   color: var(--oa-active-text);
   background: var(--oa-active-bg);
