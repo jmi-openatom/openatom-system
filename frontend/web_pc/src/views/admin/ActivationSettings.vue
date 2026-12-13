@@ -295,6 +295,7 @@ import ViewToolbar from '@/components/common/ViewToolbar.vue'
 import { ElMessage } from 'element-plus/es/components/message/index'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index'
 import { Plus, Search } from '@element-plus/icons-vue'
+import { leaderSummaries, withDepartmentLeaders } from '@/api/leaderSummaries'
 import { clubApi, departmentApi, userApi, imageHostingApi } from '@/api'
 import { hasPermission } from '@/utils/permission.ts'
 import { getToken } from '@/utils/auth.ts'
@@ -341,77 +342,43 @@ const userPickerTitle = computed(() => {
 })
 
 async function fetchClubs() {
-  const res = await clubApi.list({ page: 1, pageSize: 100 })
+  const res = await clubApi.list()
   clubs.value = res?.list || res || []
 }
 
 async function onClubChange() {
   if (!selectedClubId.value) return
-  clubDetail.value = await clubApi.list({ page: 1, pageSize: 100 }).then((res) => {
-    const list = res?.list || res || []
-    return list.find((c: any) => c.id === selectedClubId.value) || {}
-  })
-  await Promise.all([loadPresident(), loadLeagueSecretary(), loadVicePresidents(), fetchDepartments()])
+  clubDetail.value = clubs.value.find((club) => club.id === selectedClubId.value) || {}
+  await Promise.all([loadVicePresidents(), fetchDepartments()])
   groupForm.value = {
     wechatGroupQrcode: clubDetail.value.wechatGroupQrcode || '',
     qqGroupNumber: clubDetail.value.qqGroupNumber || '',
   }
 }
 
-async function loadPresident() {
-  loadedPresident.value = clubDetail.value.presidentUserId
-    ? await fetchUser(clubDetail.value.presidentUserId)
-    : null
-}
-
-async function loadLeagueSecretary() {
-  loadedLeagueSecretary.value = clubDetail.value.leagueSecretaryUserId
-    ? await fetchUser(clubDetail.value.leagueSecretaryUserId)
-    : null
-}
-
-async function fetchUser(userId: number): Promise<any> {
-  try {
-    const res = await userApi.info(userId)
-    return res || {}
-  } catch {
-    return {}
-  }
-}
-
 async function loadVicePresidents() {
-  if (!selectedClubId.value) return
-  try {
-    const res = await clubApi.vicePresidents(selectedClubId.value)
-    const list = (res?.list || res || []) as any[]
-    const users: any[] = []
-    for (const vp of list) {
-      const user = await fetchUser(vp.userId)
-      if (user) users.push({ ...vp, ...user })
-    }
-    vicePresidentUsers.value = users
-  } catch {
-    vicePresidentUsers.value = []
-  }
+  const clubId = selectedClubId.value
+  if (!clubId) return
+  const { presidentUserId, leagueSecretaryUserId } = clubDetail.value
+  const res = await clubApi.vicePresidents(clubId).catch(() => [])
+  const list: any[] = res?.list || res || []
+  const users = await leaderSummaries([presidentUserId, leagueSecretaryUserId, ...list.map((vp) => vp.userId)])
+  if (clubId !== selectedClubId.value) return
+  loadedPresident.value = users.get(presidentUserId) ?? null
+  loadedLeagueSecretary.value = users.get(leagueSecretaryUserId) ?? null
+  vicePresidentUsers.value = list.map((vp) => ({ ...vp, ...users.get(vp.userId) }))
 }
 
 async function fetchDepartments() {
-  if (!selectedClubId.value) return
+  const clubId = selectedClubId.value
+  if (!clubId) return
   deptLoading.value = true
   try {
-    const res = await departmentApi.list(selectedClubId.value)
-    const list = res?.list || res || []
-    const enriched: any[] = []
-    for (const d of list) {
-      const [leader, viceLeader] = await Promise.all([
-        d.managerUserId ? fetchUser(d.managerUserId).catch(() => null) : null,
-        d.viceManagerUserId ? fetchUser(d.viceManagerUserId).catch(() => null) : null,
-      ])
-      enriched.push({ ...d, _leaderUser: leader, _viceLeaderUser: viceLeader })
-    }
-    departments.value = enriched
+    const res = await departmentApi.list(clubId)
+    const enriched = await withDepartmentLeaders(res?.list || res || [])
+    if (clubId === selectedClubId.value) departments.value = enriched
   } finally {
-    deptLoading.value = false
+    if (clubId === selectedClubId.value) deptLoading.value = false
   }
 }
 

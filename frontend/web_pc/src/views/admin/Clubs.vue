@@ -7,13 +7,13 @@
           clearable
           placeholder="搜索社团"
           style="width: 220px"
-          @keyup.enter="fetchList"
+          @keyup.enter="search"
         />
         <el-select v-model="query.status" clearable placeholder="状态" style="width: 140px">
           <el-option label="启用" value="enabled" />
           <el-option label="禁用" value="disabled" />
         </el-select>
-        <el-button type="primary" :icon="Search" @click="fetchList">查询</el-button>
+        <el-button type="primary" :icon="Search" @click="search">查询</el-button>
       </div>
       <el-button type="primary" :icon="Plus" @click="openDialog()">新增社团</el-button>
     </ViewToolbar>
@@ -111,18 +111,27 @@ const rules = ref({
 
 const formRef = ref<any>()
 
+function search() {
+  // 页码变化会触发分页器的 change 事件，只在第一页主动查询。
+  if (query.value.page !== 1) query.value.page = 1
+  else void fetchList()
+}
+
+let listRequest = 0
 async function fetchList() {
+  const requestId = ++listRequest
   loading.value = true
   try {
     const result = await clubApi.list(query.value)
+    if (requestId !== listRequest) return
     rows.value = result?.list || result || []
     total.value = result?.total || rows.value.length
   } finally {
-    loading.value = false
+    if (requestId === listRequest) loading.value = false
   }
 }
 
-function openDialog(row: any) {
+function openDialog(row?: any) {
   form.value = row
     ? { ...row }
     : { name: '', code: '', category: '', presidentUserId: undefined, description: '' }
@@ -130,7 +139,7 @@ function openDialog(row: any) {
 }
 
 function saveClub() {
-  formRef.value.validate(async (valid) => {
+  formRef.value.validate(async (valid: boolean) => {
     if (!valid) return
     saving.value = true
     try {

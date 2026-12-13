@@ -898,7 +898,7 @@ async function selectAllSchedulable() {
 async function loadFilterOptions() {
   filterOptionsLoading.value = true
   try {
-    const clubs = normalizeOptionList(await clubApi.list({ page: 1, pageSize: 100 }))
+    const clubs = normalizeOptionList(await clubApi.list())
     const [campaignResults, departmentResults] = await Promise.all([
       Promise.allSettled(clubs.map((club) => clubApi.campaigns(club.id))),
       Promise.allSettled(clubs.map((club) => clubApi.departments(club.id))),

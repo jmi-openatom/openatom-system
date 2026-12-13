@@ -392,7 +392,7 @@ function toMemberPreview(member: any): MemberPreview {
 }
 
 async function loadClubs() {
-  const result = await clubApi.list({ page: 1, pageSize: 100 })
+  const result = await clubApi.list()
   clubs.value = normalizeList(result)
   if (!selectedClubId.value && clubs.value.length) {
     const defaultClub = clubs.value.find((item) => item.code === 'JMI-OPENATOM') || clubs.value[0]

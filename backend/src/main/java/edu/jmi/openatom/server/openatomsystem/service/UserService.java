@@ -19,6 +19,10 @@ import org.springframework.web.multipart.MultipartFile;
  * <p>定义用户的分页列表, 创建, 导入, 导出模板, 查看详情, 更新信息, 更新状态, 重置密码, 查询用户社团成员身份和删除等业务操作
  */
 public interface UserService {
+  record Summary(Integer id, String userName, String realName, String avatar) {}
+
+  Result<List<Summary>> summaries(List<Integer> ids);
+
   Result<PageDataVO<User>> getUsers(
       String keyword,
       UserStatus status,

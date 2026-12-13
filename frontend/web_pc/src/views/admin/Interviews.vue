@@ -74,14 +74,14 @@
           clearable
           placeholder="搜索申请ID"
           style="width: 220px"
-          @keyup.enter="fetchList"
+          @keyup.enter="search"
         />
         <el-select v-model="query.status" clearable placeholder="面试状态" style="width: 150px">
           <el-option label="待确认" value="pending" />
           <el-option label="已确认" value="confirmed" />
           <el-option label="已完成" value="completed" />
         </el-select>
-        <el-button type="primary" :icon="Search" @click="fetchList">查询</el-button>
+        <el-button type="primary" :icon="Search" @click="search">查询</el-button>
       </div>
       <div class="toolbar__actions">
         <el-button
@@ -147,6 +147,14 @@
         </template>
       </el-table-column>
     </el-table>
+    <el-pagination
+      v-model:current-page="query.page"
+      v-model:page-size="query.pageSize"
+      :total="total"
+      :page-sizes="[10, 20, 50, 100]"
+      layout="total, prev, pager, next, sizes"
+      @change="fetchList"
+    />
 
     <!-- 批量确认对话框 -->
     <el-dialog v-model="batchConfirmVisible" title="批量确认面试" width="620px">
@@ -547,11 +555,12 @@ async function candidatesAdded() {
   await Promise.all([fetchSessions(), refreshSessionDetail()])
 }
 
+const total = ref(0)
 const rows = ref<any[]>([])
 
 const selection = ref<any[]>([])
 
-const query = ref({ applicationId: '', status: '' })
+const query = ref({ applicationId: '', status: '', page: 1, pageSize: 20 })
 
 const batchConfirmSubmitting = ref(false)
 
@@ -641,17 +650,29 @@ function suggestionType(suggestion: any) {
   return 'info'
 }
 
+function search() {
+  // 页码变化会触发分页器的 change 事件，只在第一页主动查询。
+  if (query.value.page !== 1) query.value.page = 1
+  else void fetchList()
+}
+
+let listRequest = 0
 async function fetchList() {
+  const requestId = ++listRequest
   loading.value = true
   try {
     const applicationId = query.value.applicationId ? Number(query.value.applicationId) : undefined
     const result = await interviewApi.list({
+      page: query.value.page,
+      pageSize: query.value.pageSize,
       applicationId: Number.isNaN(applicationId) ? undefined : applicationId,
       status: query.value.status || undefined,
     })
+    if (requestId !== listRequest) return
     rows.value = result?.list || result || []
+    total.value = result?.total ?? rows.value.length
   } finally {
-    loading.value = false
+    if (requestId === listRequest) loading.value = false
   }
 }
 
@@ -812,7 +833,7 @@ async function viewFeedbacks(row: any) {
   feedbacksLoading.value = true
   try {
     const result = await interviewApi.feedbacks(row.id)
-    feedbackRecords.value = (result?.list || result || []).map((item) => {
+    feedbackRecords.value = (result?.list || result || []).map((item: any) => {
       let scoresObj = {}
       if (item.scores) {
         try {

@@ -59,7 +59,7 @@ public class ActivityServiceImpl implements ActivityService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> create(RequestCreateActivityDTO request) {
     Club club = defaultClub();
     if (club == null) return Result.error(404, "默认社团不存在");
@@ -86,7 +86,7 @@ public class ActivityServiceImpl implements ActivityService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> update(Integer activityId, RequestUpdateActivityDTO request) {
     ClubActivity activity = findActivity(activityId);
     if (activity == null) return Result.error(404, "活动不存在");
@@ -129,7 +129,7 @@ public class ActivityServiceImpl implements ActivityService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> delete(Integer activityId) {
     ClubActivity activity = findActivity(activityId);
     if (activity == null) return Result.error(404, "活动不存在");

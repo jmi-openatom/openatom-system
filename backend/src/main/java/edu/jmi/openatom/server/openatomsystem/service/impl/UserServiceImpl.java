@@ -1,5 +1,6 @@
 package edu.jmi.openatom.server.openatomsystem.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -100,7 +101,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	@RedisCacheEvict(cacheNames = {"site", "auth"})
+	@RedisCacheEvict(cacheNames = {"home", "auth"})
 	public Result<String> createUser(RequestCreateUserDTO requestCreateUserDTO) {
 		if (requestCreateUserDTO == null) return Result.error("请求参数为空");
 		if (isBlank(requestCreateUserDTO.getUsername()) || isBlank(requestCreateUserDTO.getPassword())
@@ -145,7 +146,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	@RedisCacheEvict(cacheNames = {"site", "auth"})
+	@RedisCacheEvict(cacheNames = {"home", "auth"})
 	public Result<String> importUsers(MultipartFile file) {
 		if (file == null || file.isEmpty()) return Result.error("上传文件为空");
 		try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
@@ -248,7 +249,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	@RedisCacheEvict(cacheNames = {"site"})
+	@RedisCacheEvict(cacheNames = {"home"})
 	public Result<Integer> cleanupInvalidAvatars() {
 		List<User> invalidUsers =
 				userMapper.selectUsersWithAvatar().stream()
@@ -317,6 +318,17 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
+	public Result<List<Summary>> summaries(List<Integer> ids) {
+		if (ids == null || ids.isEmpty()) return Result.success(List.of());
+		if (ids.size() > 100) return Result.error(400, "每次最多查询 100 个用户");
+		return Result.success(userMapper.selectList(new LambdaQueryWrapper<User>()
+				.select(User::getId, User::getUserName, User::getRealName, User::getAvatar)
+				.in(User::getId, ids)).stream()
+				.map(u -> new Summary(u.getId(), u.getUserName(), u.getRealName(), u.getAvatar()))
+				.toList());
+	}
+
+	@Override
 	public Result<User> infoByUserId(Integer userId) {
 		Integer targetUserId = userId == null ? StpUtil.getLoginIdAsInt() : userId;
 		User user = userMapper.selectById(targetUserId);
@@ -325,7 +337,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	@RedisCacheEvict(cacheNames = {"site"})
+	@RedisCacheEvict(cacheNames = {"home"})
 	public Result<String> updateUserInfo(Integer userId, RequestUserUpdateDTO requestUserUpdate) {
 		if (userId == null) return Result.error(400, "userId不能为空");
 		if (requestUserUpdate == null) return Result.error("请求参数为空");
@@ -335,7 +347,7 @@ public class UserServiceImpl implements UserService {
 		String studentId = blankToNull(requestUserUpdate.getStudentNo());
 		if (username == null) return Result.error(400, "用户名不能为空");
 		Long duplicateCount = userMapper.selectCount(
-				new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<User>()
+				new LambdaQueryWrapper<User>()
 						.ne(User::getId, userId)
 						.and(query -> query.eq(User::getUserName, username)
 								.or(studentId != null, nested -> nested.eq(User::getStudentId, studentId))));
@@ -391,7 +403,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	@RedisCacheEvict(cacheNames = {"site"})
+	@RedisCacheEvict(cacheNames = {"home"})
 	public Result<String> updateUserStatus(Integer userId, RequestUpdateUserStatusDTO requestUpdateUserStatusDTO) {
 		if (userId == null) return Result.error(400, "userId不能为空");
 		if (requestUpdateUserStatusDTO == null || requestUpdateUserStatusDTO.getStatus() == null)
@@ -427,7 +439,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	@RedisCacheEvict(cacheNames = {"site", "auth"})
+	@RedisCacheEvict(cacheNames = {"home", "auth", "site", "lookup:club", "lookup:department"})
 	public Result<String> deleteUser(Integer userId) {
 		if (userId == null) return Result.error(400, "userId不能为空");
 		if (StpUtil.isLogin() && userId.equals(StpUtil.getLoginIdAsInt()))
@@ -508,7 +520,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	@RedisCacheEvict(cacheNames = {"site", "auth"})
+	@RedisCacheEvict(cacheNames = {"home"})
 	public Result<String> setActivation(Integer userId, boolean activated) {
 		if (userId == null) return Result.error(400, "userId不能为空");
 		User user = userMapper.selectById(userId);

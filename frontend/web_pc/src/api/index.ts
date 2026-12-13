@@ -17,6 +17,18 @@ function noStore(extraParams?: Record<string, unknown>) {
   }
 }
 
+export const dashboardApi = {
+  overview() {
+    return request.get<unknown, {
+      stats: Partial<Record<string, number>>
+      recentApplications?: Record<string, unknown>[]
+      recentInterviews?: Record<string, unknown>[]
+      registerEnabled?: boolean
+      activationEnabled?: boolean
+    }>('/admin/dashboard/overview')
+  },
+}
+
 export const siteApi = {
   clubHome(params?: Record<string, unknown>): Promise<any> {
     return request.get('/site/club-home', { params })
@@ -409,7 +421,17 @@ export const partnerClubApi = {
   },
 }
 
+export interface UserSummary {
+  id: number
+  userName: string
+  realName?: string
+  avatar?: string
+}
+
 export const userApi = {
+  summaries(ids: number[]) {
+    return request.get<unknown, UserSummary[]>('/users/summaries', { params: { ids: ids.join(',') } })
+  },
   list(params?: Record<string, unknown>): Promise<any> {
     return request.get('/users', { params })
   },

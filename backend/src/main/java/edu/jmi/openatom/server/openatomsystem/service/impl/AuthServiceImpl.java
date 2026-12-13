@@ -43,14 +43,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.sql.Timestamp;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -91,7 +87,6 @@ public class AuthServiceImpl implements AuthService {
 	private final UserExternalIdentityMapper userExternalIdentityMapper;
 	private final UserRoleMapper userRoleMapper;
 	private final RoleMapper roleMapper;
-	private final RolePermissionMapper rolePermissionMapper;
 	private final PermissionMapper permissionMapper;
 	private final ClubMapper clubMapper;
 	private final ClubMembershipMapper clubMembershipMapper;
@@ -132,7 +127,7 @@ public class AuthServiceImpl implements AuthService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	@RedisCacheEvict(cacheNames = {"site", "auth"})
+	@RedisCacheEvict(cacheNames = {"home", "auth"})
 	public Result<String> register(RequestRegisterDTO requestRegisterDTO) {
 		if (requestRegisterDTO == null
 				|| requestRegisterDTO.getUsername() == null
@@ -520,7 +515,7 @@ public class AuthServiceImpl implements AuthService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	@RedisCacheEvict(cacheNames = {"site"})
+	@RedisCacheEvict(cacheNames = {"home"})
 	public Result<String> confirmQqBind(RequestConfirmQqBindDTO requestConfirmQqBindDTO) {
 		if (requestConfirmQqBindDTO == null || isBlank(requestConfirmQqBindDTO.getToken())) {
 			return Result.error("绑定码不能为空");
@@ -636,7 +631,7 @@ public class AuthServiceImpl implements AuthService {
 	}
 
 	@Override
-	@RedisCacheEvict(cacheNames = {"site", "auth"})
+	@RedisCacheEvict(cacheNames = {"home", "auth"})
 	public Result<String> confirmGroupJoin(String token, String qqOpenid) {
 	  if (token == null || token.isBlank()) return Result.error(400, "验证码不能为空");
 	  String normalized = token.trim().toUpperCase();
@@ -752,10 +747,9 @@ public class AuthServiceImpl implements AuthService {
 		}
 		AuthSnapshot snapshot = buildAuthSnapshot(userId);
 		User safeUser = buildSafeUser(user);
-		safeUser.setGithubBound(
-				userExternalIdentityMapper.selectByUserProvider(userId, GITHUB_PROVIDER) != null);
-		safeUser.setGiteeBound(
-				userExternalIdentityMapper.selectByUserProvider(userId, GITEE_PROVIDER) != null);
+		List<String> providers = userExternalIdentityMapper.providersForUser(userId);
+		safeUser.setGithubBound(providers.contains(GITHUB_PROVIDER));
+		safeUser.setGiteeBound(providers.contains(GITEE_PROVIDER));
 		return Result.success(
 				ResponseCurrentUserVO.builder().user(safeUser)
 						.roles(snapshot.roles()).permissions(snapshot.permissions()).build());
@@ -796,7 +790,7 @@ public class AuthServiceImpl implements AuthService {
 	}
 
 	@Override
-	@RedisCacheEvict(cacheNames = {"site"})
+	@RedisCacheEvict(cacheNames = {"home"})
 	public Result<User> updateAvatar(MultipartFile file, String avatarBaseUrl) {
 		if (!StpUtil.isLogin()) return Result.error(401, "请先登录");
 		if (avatarBaseUrl == null || avatarBaseUrl.isBlank()) return Result.error(500, "头像地址生成失败");
@@ -817,7 +811,7 @@ public class AuthServiceImpl implements AuthService {
 	}
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"home"})
   public Result<User> removeAvatar() {
     if (!StpUtil.isLogin()) return Result.error(401, "请先登录");
     int id = StpUtil.getLoginIdAsInt();
@@ -832,7 +826,7 @@ public class AuthServiceImpl implements AuthService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home"})
   public Result<User> updateProfile(RequestUpdateProfileDTO requestUpdateProfileDTO) {
     if (!StpUtil.isLogin()) return Result.error(401, "请先登录");
     if (requestUpdateProfileDTO == null) return Result.error(400, "资料不能为空");
@@ -879,7 +873,7 @@ public class AuthServiceImpl implements AuthService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home"})
   public Result<User> completeOnboarding() {
     if (!StpUtil.isLogin()) return Result.error(401, "请先登录");
     int id = StpUtil.getLoginIdAsInt();
@@ -893,7 +887,7 @@ public class AuthServiceImpl implements AuthService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home"})
   public Result<User> activate() {
     if (!StpUtil.isLogin()) return Result.error(401, "请先登录");
     int id = StpUtil.getLoginIdAsInt();
@@ -1082,23 +1076,7 @@ public class AuthServiceImpl implements AuthService {
 	}
 
 	private AuthSnapshot buildAuthSnapshot(Integer userId) {
-		List<UserRole> userRoles = userRoleMapper.selectByUserId(userId);
-		List<Integer> roleIds = userRoles.stream().map(UserRole::getRoleId).distinct().collect(Collectors.toList());
-		List<Role> roles = roleIds.isEmpty() ? Collections.emptyList() : roleMapper.selectBatchIds(roleIds);
-		List<String> roleCodes = roles.stream().map(Role::getCode).filter(c -> c != null && !c.isBlank()).toList();
-		List<RolePermission> rolePermissions =
-				roleIds.isEmpty() ? Collections.emptyList() : rolePermissionMapper.selectByRoleIds(roleIds);
-		List<Integer> permissionIds = rolePermissions.stream()
-				.map(RolePermission::getPermissionId).distinct().collect(Collectors.toList());
-		List<Permission> permissions =
-				permissionIds.isEmpty() ? Collections.emptyList() : permissionMapper.selectBatchIds(permissionIds);
-		Set<String> permissionCodes = new LinkedHashSet<>();
-		for (Permission permission : permissions) {
-			if (permission.getCode() != null && !permission.getCode().isBlank()) {
-				permissionCodes.add(permission.getCode());
-			}
-		}
-		return new AuthSnapshot(roleCodes, permissionCodes.stream().toList());
+		return new AuthSnapshot(roleMapper.codesByUserId(userId), permissionMapper.codesByUserId(userId));
 	}
 
 	private String rotateRefreshToken(Integer userId) {

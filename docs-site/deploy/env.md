@@ -35,7 +35,7 @@
 | `DB_POOL_NAME` | `openatom-{env}-hikari` | 连接池名称 |
 | `DB_POOL_MAX_SIZE` | dev: 10 / prod: 20 | 连接池最大大小 |
 | `DB_POOL_MIN_IDLE` | dev: 2 / prod: 5 | 连接池最小空闲 |
-| `DB_CONNECTION_TIMEOUT_MS` | `30000` | 连接超时时间 |
+| `DB_CONNECTION_TIMEOUT_MS` | 生产 `5000`，开发 `30000` | 从连接池获取连接的等待上限（毫秒） |
 | `DB_IDLE_TIMEOUT_MS` | `600000` | 空闲超时时间 |
 | `DB_MAX_LIFETIME_MS` | `1800000` | 连接最大生命周期 |
 
@@ -119,7 +119,13 @@
 | `APP_REDIS_CACHE_ENABLED` | `true` | Redis 缓存开关 |
 | `APP_REDIS_CACHE_KEY_PREFIX` | `openatom:cache` | 缓存键前缀 |
 | `APP_REDIS_CACHE_DEFAULT_TTL` | `10m` | 默认缓存过期时间 |
-| `APP_REDIS_CACHE_SCAN_BATCH_SIZE` | `500` | 缓存扫描批量大小 |
+| `APP_AUDIT_READ_SAMPLE_PERCENT` | `5` | 指定的公开页面查询和未读数查询成功时，操作日志的采样百分比。设为 100 可全量记录 |
+
+### 读请求优化的发布顺序
+
+1. 确认使用支持窗口函数的 MySQL 8.0 或更高版本。安排在低峰期执行 Flyway V66 联合索引迁移，大表建索引时监控锁等待和磁盘空间。
+2. 一起切换所有后端实例，再更新 WebPC。新旧后端的 Redis 失效机制不同，混跑可能读到过期的权限和配置。若需分批切换或回滚，切换期间可在全部实例关闭注解缓存，切换完成后使用新的 `APP_REDIS_CACHE_KEY_PREFIX` 再启用，保留会话数据。
+3. 核对概览权限、成员翻页、评论预览和开关变更。概览的用户、社团和成员总数最多缓存 15 秒。对照发布前后的接口 P95、连接池等待和错误率。生产环境获取连接的默认等待上限为 5 秒，连接池饱和时会更早返回错误。
 
 ### CORS
 

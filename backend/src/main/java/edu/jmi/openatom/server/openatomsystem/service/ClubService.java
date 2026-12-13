@@ -1,5 +1,6 @@
 package edu.jmi.openatom.server.openatomsystem.service;
 
+import edu.jmi.openatom.server.openatomsystem.vo.PageDataVO;
 import edu.jmi.openatom.server.openatomsystem.common.Result;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestCreateClubDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestUpdateClubDTO;
@@ -10,6 +11,10 @@ import edu.jmi.openatom.server.openatomsystem.entity.ClubVicePresident;
 import java.util.List;
 
 public interface ClubService {
+  Result<PageDataVO<Club>> page(
+      String keyword, String category, String status, String recruitmentStatus,
+      Long page, Long pageSize);
+
   Result<List<Club>> getClubs(
       String keyword, String category, String status, String recruitmentStatus);
 

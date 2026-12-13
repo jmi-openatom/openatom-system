@@ -15,6 +15,9 @@ public @interface RedisCacheEvict {
   /** SpEL key 表达式. 留空时按缓存域清理全部条目. */
   String key() default "";
 
+  /** 可选的域内分组表达式，例如用户 ID，清理时只更新该组的版本。 */
+  String scope() default "";
+
   /** 是否清理缓存域下全部条目. */
   boolean allEntries() default true;
 

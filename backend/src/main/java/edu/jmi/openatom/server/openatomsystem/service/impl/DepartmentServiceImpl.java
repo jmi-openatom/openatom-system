@@ -39,7 +39,7 @@ public class DepartmentServiceImpl implements DepartmentService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"lookup:department", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:department", "site", "home"})
   public Result<String> createDepartment(Integer clubId, RequestCreateDepartmentDTO dto) {
     if (clubId == null) return Result.error(400, "clubId不能为空");
     if (dto == null) return Result.error("请求参数为空");
@@ -69,7 +69,7 @@ public class DepartmentServiceImpl implements DepartmentService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"lookup:department", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:department", "site", "home"})
   public Result<String> updateDepartment(Integer departmentId, RequestUpdateDepartmentDTO dto) {
     if (departmentId == null) return Result.error(400, "departmentId不能为空");
     if (dto == null) return Result.error("请求参数为空");
@@ -100,7 +100,7 @@ public class DepartmentServiceImpl implements DepartmentService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"lookup:department", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:department", "site", "home"})
   public Result<String> deleteDepartment(Integer departmentId) {
     if (departmentId == null) return Result.error(400, "departmentId不能为空");
     ClubDepartment department = clubDepartmentMapper.selectById(departmentId);

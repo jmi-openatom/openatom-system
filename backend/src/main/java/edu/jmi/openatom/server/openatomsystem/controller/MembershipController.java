@@ -9,12 +9,10 @@ import edu.jmi.openatom.server.openatomsystem.dto.RequestChangeMembershipStatusD
 import edu.jmi.openatom.server.openatomsystem.dto.RequestCreateMembershipDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestFinalDecisionDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestUpdateMembershipDTO;
-import edu.jmi.openatom.server.openatomsystem.vo.ResponseMembershipVO;
 import edu.jmi.openatom.server.openatomsystem.entity.ClubMembership;
 import edu.jmi.openatom.server.openatomsystem.service.MembershipService;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -61,16 +59,25 @@ public class MembershipController {
    * @param positionId 职位ID（可选）
    * @param status 成员状态（可选）
    * @param keyword 搜索关键词（可选）
+   * @param formerManagersOnly 仅分页查询已退出或毕业且有岗位的成员
    * @return 成员列表
    */
   @GetMapping("/memberships")
   @SaCheckPermission("membership:list")
-  public Result<List<ResponseMembershipVO>> list(
+  public Result<?> list(
       @RequestParam(required = false) Integer clubId,
       @RequestParam(required = false) Integer departmentId,
       @RequestParam(required = false) Integer positionId,
       @RequestParam(required = false) String status,
-      @RequestParam(required = false) String keyword) {
+      @RequestParam(required = false) String keyword,
+      @RequestParam(defaultValue = "false") boolean formerManagersOnly,
+      @RequestParam(required = false) Long page,
+      @RequestParam(required = false) Long pageSize) {
+    // 不带分页参数的选择器及旧客户端仍使用完整数组。
+    if (formerManagersOnly || page != null || pageSize != null) {
+      return membershipService.page(clubId, departmentId, positionId, status, keyword,
+          formerManagersOnly, page, pageSize);
+    }
     return membershipService.list(clubId, departmentId, positionId, status, keyword);
   }
 

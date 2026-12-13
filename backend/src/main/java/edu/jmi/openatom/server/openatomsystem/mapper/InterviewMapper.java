@@ -42,9 +42,8 @@ public interface InterviewMapper extends BaseMapper<Interview> {
   }
 
   /** 按条件查面试列表 */
-  default List<Interview> selectByConditions(
-      Integer applicationId, String status, List<Integer> applicationIds,
-      List<Integer> interviewIds) {
+  static LambdaQueryWrapper<Interview> conditions(
+      Integer campaignId, Integer applicationId, Integer interviewerId, String status) {
     LambdaQueryWrapper<Interview> wrapper = new LambdaQueryWrapper<>();
     wrapper
         .eq(applicationId != null, Interview::getApplicationId, applicationId)
@@ -53,12 +52,12 @@ public interface InterviewMapper extends BaseMapper<Interview> {
     if (status == null || status.isBlank()) {
       wrapper.ne(Interview::getStatus, "draft");
     }
-    if (applicationIds != null) {
-      wrapper.in(Interview::getApplicationId, applicationIds);
+    if (campaignId != null) {
+      wrapper.apply("application_id IN (SELECT id FROM membership_application WHERE campaign_id = {0})", campaignId);
     }
-    if (interviewIds != null) {
-      wrapper.in(Interview::getId, interviewIds);
+    if (interviewerId != null) {
+      wrapper.apply("id IN (SELECT interview_id FROM interview_interviewer WHERE interviewer_id = {0})", interviewerId);
     }
-    return selectList(wrapper);
+    return wrapper;
   }
 }

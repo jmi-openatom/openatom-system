@@ -27,7 +27,8 @@ app:
       enabled: ${APP_REDIS_CACHE_ENABLED:true}
       key-prefix: ${APP_REDIS_CACHE_KEY_PREFIX:openatom:cache}
       default-ttl: ${APP_REDIS_CACHE_DEFAULT_TTL:10m}
-      scan-batch-size: ${APP_REDIS_CACHE_SCAN_BATCH_SIZE:500}
+  audit:
+    read-sample-percent: ${APP_AUDIT_READ_SAMPLE_PERCENT:5}
 ```
 
 ## 开发环境配置（application-dev.yaml）

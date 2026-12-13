@@ -37,13 +37,11 @@ export default defineConfig({
     port: 5173,
   },
   build: {
-    modulePreload: false,
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined
-          if (id.includes('mapbox-gl')) return 'mapbox-gl'
           if (id.includes('markdown-it')) return 'markdown'
           if (id.includes('gsap') || id.includes('motion-v')) return 'vendor-motion'
           if (id.includes('/vue/') || id.includes('vue-router')) return 'vendor-vue'

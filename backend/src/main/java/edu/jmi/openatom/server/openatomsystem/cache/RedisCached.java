@@ -20,6 +20,9 @@ public @interface RedisCached {
   /** SpEL key 表达式, 支持 #p0/#a0/#arg0 和真实参数名. 留空时使用方法参数摘要. */
   String key() default "";
 
+  /** 可选的域内分组表达式，例如用户 ID，清理时只更新该组的版本。 */
+  String scope() default "";
+
   /** TTL 秒数. 小于等于 0 时使用 app.cache.redis.default-ttl. */
   long ttlSeconds() default 0L;
 

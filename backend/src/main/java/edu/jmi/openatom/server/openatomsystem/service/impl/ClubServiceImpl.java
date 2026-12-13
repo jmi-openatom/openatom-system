@@ -1,5 +1,8 @@
 package edu.jmi.openatom.server.openatomsystem.service.impl;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import edu.jmi.openatom.server.openatomsystem.common.web.PageRequests;
+import edu.jmi.openatom.server.openatomsystem.vo.PageDataVO;
 import edu.jmi.openatom.server.openatomsystem.common.Result;
 import edu.jmi.openatom.server.openatomsystem.cache.RedisCacheEvict;
 import edu.jmi.openatom.server.openatomsystem.cache.RedisCached;
@@ -34,6 +37,18 @@ public class ClubServiceImpl implements ClubService {
   private final UserMapper userMapper;
 
   @Override
+  public Result<PageDataVO<Club>> page(
+      String keyword, String category, String status, String recruitmentStatus,
+      Long page, Long pageSize) {
+    Page<Club> result = clubMapper.selectPage(
+        new Page<>(PageRequests.page(page), PageRequests.pageSize(pageSize)),
+        ClubMapper.conditions(keyword, category, status, recruitmentStatus).orderByDesc(Club::getId));
+    return Result.success(PageDataVO.<Club>builder()
+        .list(result.getRecords()).page(result.getCurrent())
+        .pageSize(result.getSize()).total(result.getTotal()).build());
+  }
+
+  @Override
   @RedisCached(
       cacheName = "lookup:club",
       key =
@@ -45,7 +60,7 @@ public class ClubServiceImpl implements ClubService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"lookup:club", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:club", "site", "home"})
   public Result<String> createClub(RequestCreateClubDTO requestCreateClubDTO) {
     if (requestCreateClubDTO == null) {
       return Result.error("请求参数为空");
@@ -95,7 +110,7 @@ public class ClubServiceImpl implements ClubService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"lookup:club", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:club", "site", "home"})
   public Result<String> updateClub(Integer clubId, RequestUpdateClubDTO requestUpdateClubDTO) {
     if (clubId == null) {
       return Result.error(400, "clubId不能为空");
@@ -160,7 +175,7 @@ public class ClubServiceImpl implements ClubService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"lookup:club", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:club", "site", "home"})
   public Result<String> updateStatus(
       Integer clubId, RequestUpdateClubStatusDTO requestUpdateClubStatusDTO) {
     if (requestUpdateClubStatusDTO == null || isBlank(requestUpdateClubStatusDTO.getStatus())) {
@@ -173,7 +188,7 @@ public class ClubServiceImpl implements ClubService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"lookup:club", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:club", "site", "home"})
   public Result<String> updateRecruitmentStatus(
       Integer clubId, RequestUpdateRecruitmentStatusDTO requestUpdateRecruitmentStatusDTO) {
     if (requestUpdateRecruitmentStatusDTO == null
@@ -220,7 +235,7 @@ public class ClubServiceImpl implements ClubService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"lookup:club", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:club", "site", "home"})
   public Result<String> addVicePresident(Integer clubId, Integer userId) {
     if (clubId == null) return Result.error(400, "clubId不能为空");
     if (userId == null) return Result.error(400, "userId不能为空");
@@ -233,7 +248,7 @@ public class ClubServiceImpl implements ClubService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"lookup:club", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:club", "site", "home"})
   public Result<String> removeVicePresident(Integer clubId, Integer userId) {
     if (clubId == null) return Result.error(400, "clubId不能为空");
     if (userId == null) return Result.error(400, "userId不能为空");

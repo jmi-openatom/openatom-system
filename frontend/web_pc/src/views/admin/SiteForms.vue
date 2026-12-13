@@ -298,7 +298,7 @@ const qrTargetUrl = computed(() => customQrUrl.value.trim())
 const qrPreviewUrl = computed(() => (qrTargetUrl.value ? qrSvgDataUrl(qrTargetUrl.value) : ''))
 
 async function loadClubs() {
-  const result = await clubApi.list({ page: 1, pageSize: 100 })
+  const result = await clubApi.list()
   clubs.value = result?.list || result || []
   if (!selectedClubId.value && clubs.value.length) {
     selectedClubId.value = clubs.value[0].id

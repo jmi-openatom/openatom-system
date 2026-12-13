@@ -42,4 +42,9 @@ public class MemberProfileComment {
 
   @TableField("updated_at")
   private Timestamp updatedAt;
+
+  /** 仅用来组装列表中的回复预览。 */
+  @TableField(exist = false)
+  @com.fasterxml.jackson.annotation.JsonIgnore
+  private Long threadReplyCount;
 }

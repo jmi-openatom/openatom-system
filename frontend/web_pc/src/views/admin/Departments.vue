@@ -164,6 +164,7 @@ import ViewPage from '@/components/common/ViewPage.vue'
 import ViewToolbar from '@/components/common/ViewToolbar.vue'
 import { ElMessage } from 'element-plus/es/components/message/index'
 import { Plus, Refresh, Search } from '@element-plus/icons-vue'
+import { withDepartmentLeaders } from '@/api/leaderSummaries'
 import { clubApi, departmentApi, userApi } from '@/api'
 import { hasPermission } from '@/utils/permission.ts'
 import { getToken } from '@/utils/auth.ts'
@@ -211,7 +212,7 @@ const userPickerTitle = computed(() => {
 })
 
 async function loadClubs() {
-  const result = await clubApi.list({ page: 1, pageSize: 100 })
+  const result = await clubApi.list()
   clubs.value = result?.list || result || []
   if (!selectedClubId.value && clubs.value.length) {
     selectedClubId.value = clubs.value[0].id
@@ -228,29 +229,13 @@ async function fetchList() {
     return
   }
   loading.value = true
+  const clubId = selectedClubId.value
   try {
-    const result = await departmentApi.list(selectedClubId.value)
-    const list = result?.list || result || []
-    const enriched: any[] = []
-    for (const d of list) {
-      const [leader, viceLeader] = await Promise.all([
-        d.managerUserId ? fetchUser(d.managerUserId).catch(() => null) : null,
-        d.viceManagerUserId ? fetchUser(d.viceManagerUserId).catch(() => null) : null,
-      ])
-      enriched.push({ ...d, _leaderUser: leader, _viceLeaderUser: viceLeader })
-    }
-    rows.value = enriched
+    const result = await departmentApi.list(clubId)
+    const enriched = await withDepartmentLeaders(result?.list || result || [])
+    if (clubId === selectedClubId.value) rows.value = enriched
   } finally {
-    loading.value = false
-  }
-}
-
-async function fetchUser(userId: number): Promise<any> {
-  try {
-    const res = await userApi.info(userId)
-    return res || {}
-  } catch {
-    return {}
+    if (clubId === selectedClubId.value) loading.value = false
   }
 }
 

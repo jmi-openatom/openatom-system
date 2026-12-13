@@ -18,6 +18,11 @@ public interface ClubMapper extends BaseMapper<Club> {
   /** 条件查询社团 */
   default List<Club> selectByConditions(
       String keyword, String category, String status, String recruitmentStatus) {
+    return selectList(conditions(keyword, category, status, recruitmentStatus));
+  }
+
+  static LambdaQueryWrapper<Club> conditions(
+      String keyword, String category, String status, String recruitmentStatus) {
     LambdaQueryWrapper<Club> wrapper = new LambdaQueryWrapper<>();
     if (keyword != null && !keyword.isBlank()) {
       wrapper.and(q -> q.like(Club::getName, keyword).or().like(Club::getCode, keyword));
@@ -29,7 +34,7 @@ public interface ClubMapper extends BaseMapper<Club> {
             recruitmentStatus != null && !recruitmentStatus.isBlank(),
             Club::getRecruitmentStatus,
             recruitmentStatus);
-    return selectList(wrapper);
+    return wrapper;
   }
 
   /** 按编码查社团（用于唯一性检查） */

@@ -27,6 +27,8 @@ public interface BlogArticleMapper extends BaseMapper<BlogArticle> {
       boolean publicOnly) {
     LambdaQueryWrapper<BlogArticle> wrapper = new LambdaQueryWrapper<>();
     if (publicOnly) {
+      // 编辑、审核和详情仍需要正文，公开卡片只取摘要。
+      wrapper.select(BlogArticle.class, column -> !"contentMarkdown".equals(column.getProperty()));
       wrapper.eq(BlogArticle::getStatus, "published");
     } else {
       wrapper.eq(status != null && !status.isBlank(), BlogArticle::getStatus, status);

@@ -1,5 +1,6 @@
 package edu.jmi.openatom.server.openatomsystem.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import cn.dev33.satoken.stp.StpUtil;
 import edu.jmi.openatom.server.openatomsystem.common.Result;
 import edu.jmi.openatom.server.openatomsystem.common.FormSchemaFields;
@@ -56,7 +57,7 @@ public class SiteServiceImpl implements SiteService {
 
   @Override
   @RedisCached(
-      cacheName = "site",
+      cacheName = "home",
       key = "'club-home:v2:' + (#p0 == null || #p0.isBlank() ? 'default' : #p0)",
       ttlSeconds = 600)
   public Result<ResponseClubHomeVO> getClubHome(String clubCode) {
@@ -64,17 +65,20 @@ public class SiteServiceImpl implements SiteService {
     if (club == null) {
       return Result.error(404, "默认社团不存在");
     }
-    List<ClubMembership> memberships = clubMembershipMapper.selectByClubIdOrdered(club.getId());
+    long activeMembers = clubMembershipMapper.selectCount(ClubMembershipMapper.currentForHome(club.getId()));
+    List<ClubMembership> memberships = clubMembershipMapper.selectList(
+        ClubMembershipMapper.currentForHome(club.getId()).eq(ClubMembership::getFeatured, true));
     List<ClubMembership> formerManagers = clubMembershipMapper.selectFormerManagersByClubId(club.getId());
-    List<RecruitmentCampaign> campaigns =
-        recruitmentCampaignMapper.selectByClubIdOrderedByApplyStart(club.getId());
+    long openCampaigns = recruitmentCampaignMapper.selectCount(new LambdaQueryWrapper<RecruitmentCampaign>()
+        .eq(RecruitmentCampaign::getClubId, club.getId())
+        .in(RecruitmentCampaign::getStatus, "open", "published"));
     List<ClubDepartment> departments = clubDepartmentMapper.selectByClubIdOrdered(club.getId());
     List<ClubActivity> activities = clubActivityMapper.selectPublishedByClubId(club.getId(), 6);
     List<ClubAward> awards = clubAwardMapper.selectByClubIdOrdered(club.getId());
     return Result.success(
         ResponseClubHomeVO.builder()
             .club(toClubProfile(club))
-            .metrics(buildMetrics(memberships, campaigns, activities, awards))
+            .metrics(buildMetrics(activeMembers, openCampaigns, activities, awards))
             .focusAreas(buildFocusAreas(departments))
             .activities(activities.stream().map(this::toActivity).toList())
             .people(buildPeople(memberships, club, departments))
@@ -326,13 +330,11 @@ public class SiteServiceImpl implements SiteService {
   }
 
   @Override
-  @RedisCached(cacheName = "site", key = "'register-enabled'", ttlSeconds = 600)
   public Result<Boolean> getRegisterEnabled() {
     return Result.success(registrationSettingService.isRegisterEnabled());
   }
 
   @Override
-  @RedisCached(cacheName = "site", key = "'activation-enabled'", ttlSeconds = 600)
   public Result<Boolean> getActivationEnabled() {
     return Result.success(registrationSettingService.isActivationEnabled());
   }
@@ -413,19 +415,7 @@ public class SiteServiceImpl implements SiteService {
   }
 
   private List<ResponseClubHomeVO.Metric> buildMetrics(
-      List<ClubMembership> memberships,
-      List<RecruitmentCampaign> campaigns,
-      List<ClubActivity> activities,
-      List<ClubAward> awards) {
-    long activeMembers =
-        memberships.stream().filter(m -> !"left".equalsIgnoreCase(m.getStatus())).count();
-    long openCampaigns =
-        campaigns.stream()
-            .filter(
-                c ->
-                    "open".equalsIgnoreCase(c.getStatus())
-                        || "published".equalsIgnoreCase(c.getStatus()))
-            .count();
+      long activeMembers, long openCampaigns, List<ClubActivity> activities, List<ClubAward> awards) {
     return List.of(
         metric("在册成员", activeMembers, "来自成员关系表"),
         metric("年度活动", activities.size(), "来自社团活动表"),

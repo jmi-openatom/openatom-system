@@ -16,10 +16,12 @@ public interface CommentInteractionMapper extends BaseMapper<CommentInteraction>
         .eq(CommentInteraction::getUserId, userId));
   }
 
-  default List<CommentInteraction> selectByComments(String targetType, Collection<Long> commentIds) {
+  default List<CommentInteraction> selectByComments(String targetType, Integer userId, Collection<Long> commentIds) {
     if (commentIds == null || commentIds.isEmpty()) return List.of();
     return selectList(new LambdaQueryWrapper<CommentInteraction>()
         .eq(CommentInteraction::getTargetType, targetType)
+        .select(CommentInteraction::getCommentId)
+        .eq(CommentInteraction::getUserId, userId)
         .in(CommentInteraction::getCommentId, commentIds));
   }
 }

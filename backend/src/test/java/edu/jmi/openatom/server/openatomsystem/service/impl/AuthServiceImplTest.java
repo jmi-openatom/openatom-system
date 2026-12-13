@@ -134,7 +134,6 @@ class AuthServiceImplTest {
         null,
         null,
         null,
-        null,
         null);
   }
 

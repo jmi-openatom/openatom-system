@@ -61,6 +61,13 @@ public interface ClubMembershipMapper extends BaseMapper<ClubMembership> {
     return selectList(wrapper);
   }
 
+  static LambdaQueryWrapper<ClubMembership> currentForHome(Integer clubId) {
+    return new LambdaQueryWrapper<ClubMembership>()
+        .eq(ClubMembership::getClubId, clubId)
+        .isNull(ClubMembership::getLeftAt)
+        .and(q -> q.isNull(ClubMembership::getStatus).or().ne(ClubMembership::getStatus, "left"));
+  }
+
   /** 按 clubId 查成员列表（含排序：featured desc, sortOrder asc, joinedAt desc） */
   default List<ClubMembership> selectByClubIdOrdered(Integer clubId) {
     return selectList(
@@ -154,20 +161,37 @@ public interface ClubMembershipMapper extends BaseMapper<ClubMembership> {
             .orderByDesc(ClubMembership::getLeftAt));
   }
 
+  static LambdaQueryWrapper<ClubMembership> pageConditions(
+      Integer clubId, Integer departmentId, Integer positionId, String status, String keyword,
+      boolean formerManagersOnly) {
+    LambdaQueryWrapper<ClubMembership> wrapper = conditions(clubId, departmentId, positionId, status);
+    if (formerManagersOnly) {
+      wrapper.in(ClubMembership::getStatus, "left", "graduated")
+          .inSql(ClubMembership::getPositionId, "SELECT id FROM club_position WHERE name <> ''");
+    }
+    if (keyword != null && !keyword.isBlank()) {
+      wrapper.apply("user_id IN (SELECT id FROM tb_user WHERE user_name LIKE {0} "
+          + "OR real_name LIKE {0} OR student_id LIKE {0})", "%" + keyword + "%");
+    }
+    return wrapper;
+  }
+
   /** 按条件查询成员列表 */
   default List<ClubMembership> selectByConditions(
       Integer clubId, Integer departmentId, Integer positionId, String status,
       List<Integer> userIds) {
-    LambdaQueryWrapper<ClubMembership> wrapper = new LambdaQueryWrapper<>();
-    wrapper
+    LambdaQueryWrapper<ClubMembership> wrapper = conditions(clubId, departmentId, positionId, status);
+    if (userIds != null) wrapper.in(ClubMembership::getUserId, userIds);
+    return selectList(wrapper);
+  }
+
+  static LambdaQueryWrapper<ClubMembership> conditions(
+      Integer clubId, Integer departmentId, Integer positionId, String status) {
+    return new LambdaQueryWrapper<ClubMembership>()
         .eq(clubId != null, ClubMembership::getClubId, clubId)
         .eq(departmentId != null, ClubMembership::getDepartmentId, departmentId)
         .eq(positionId != null, ClubMembership::getPositionId, positionId)
         .eq(status != null && !status.isBlank(), ClubMembership::getStatus, status)
         .orderByDesc(ClubMembership::getId);
-    if (userIds != null) {
-      wrapper.in(ClubMembership::getUserId, userIds);
-    }
-    return selectList(wrapper);
   }
 }

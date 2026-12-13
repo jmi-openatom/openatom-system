@@ -1,5 +1,6 @@
 package edu.jmi.openatom.server.openatomsystem.mapper;
 
+import java.util.List;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -25,6 +26,14 @@ public interface BlogArticleInteractionMapper extends BaseMapper<BlogArticleInte
             interactionType)
         .orderByDesc(BlogArticleInteraction::getId);
     return selectPage(page, wrapper);
+  }
+
+  default List<BlogArticleInteraction> selectUserFlags(Integer userId, List<Integer> ids) {
+    return selectList(new LambdaQueryWrapper<BlogArticleInteraction>()
+        .select(BlogArticleInteraction::getArticleId, BlogArticleInteraction::getInteractionType)
+        .eq(BlogArticleInteraction::getUserId, userId)
+        .in(BlogArticleInteraction::getInteractionType, "like", "favorite")
+        .in(BlogArticleInteraction::getArticleId, ids));
   }
 
   default BlogArticleInteraction selectLatestByArticleUserType(

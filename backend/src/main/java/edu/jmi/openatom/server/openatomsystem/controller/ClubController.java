@@ -42,11 +42,17 @@ public class ClubController {
    */
   @GetMapping("/clubs")
   @SaCheckPermission("club:list")
-  public Result<List<Club>> getClubs(
+  public Result<?> getClubs(
       @RequestParam(required = false) String keyword,
       @RequestParam(required = false) String category,
       @RequestParam(required = false) String status,
-      @RequestParam(required = false) String recruitmentStatus) {
+      @RequestParam(required = false) String recruitmentStatus,
+      @RequestParam(required = false) Long page,
+      @RequestParam(required = false) Long pageSize) {
+    // 不带分页参数的选择器及旧客户端仍使用完整数组。
+    if (page != null || pageSize != null) {
+      return clubService.page(keyword, category, status, recruitmentStatus, page, pageSize);
+    }
     return clubService.getClubs(keyword, category, status, recruitmentStatus);
   }
 

@@ -124,7 +124,7 @@ public class RoleServiceImpl implements RoleService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"auth"})
+  @RedisCacheEvict(cacheNames = {"auth"}, scope = "#p0")
   public Result<String> assignUserRoles(Integer userId, List<Integer> roleIds) {
     if (userId == null) return Result.error(400, "userId不能为空");
     if (roleIds == null) return Result.error(400, "roleIds不能为空");
@@ -143,7 +143,7 @@ public class RoleServiceImpl implements RoleService {
   }
 
   @Override
-  @RedisCached(cacheName = "auth", key = "'user-roles:' + #p0", ttlSeconds = 600)
+  @RedisCached(cacheName = "auth", scope = "#p0", key = "'user-roles:' + #p0", ttlSeconds = 600)
   public Result<List<Role>> getUserRoles(Integer userId) {
     if (userId == null) return Result.error(400, "userId不能为空");
     List<UserRole> userRoles = userRoleMapper.selectByUserId(userId);

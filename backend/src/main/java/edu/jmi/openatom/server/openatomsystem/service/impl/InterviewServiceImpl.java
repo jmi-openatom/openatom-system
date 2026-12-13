@@ -1,5 +1,8 @@
 package edu.jmi.openatom.server.openatomsystem.service.impl;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import edu.jmi.openatom.server.openatomsystem.common.web.PageRequests;
+import edu.jmi.openatom.server.openatomsystem.vo.PageDataVO;
 import cn.dev33.satoken.stp.StpUtil;
 import edu.jmi.openatom.server.openatomsystem.common.Jsons;
 import edu.jmi.openatom.server.openatomsystem.common.Times;
@@ -52,20 +55,21 @@ public class InterviewServiceImpl implements InterviewService {
   private final MailBroadcastPlanner mailBroadcastPlanner;
 
   @Override
+  public Result<PageDataVO<Interview>> page(
+      Integer campaignId, Integer applicationId, Integer interviewerId, String status,
+      Long page, Long pageSize) {
+    Page<Interview> result = interviewMapper.selectPage(
+        new Page<>(PageRequests.page(page), PageRequests.pageSize(pageSize)),
+        InterviewMapper.conditions(campaignId, applicationId, interviewerId, status));
+    return Result.success(PageDataVO.<Interview>builder()
+        .list(result.getRecords()).page(result.getCurrent())
+        .pageSize(result.getSize()).total(result.getTotal()).build());
+  }
+
+  @Override
   public Result<List<Interview>> list(Integer campaignId, Integer applicationId, Integer interviewerId, String status) {
-    List<Integer> applicationIds = null;
-    if (campaignId != null) {
-      applicationIds = applicationMapper.selectByCampaignId(campaignId).stream()
-          .map(MembershipApplication::getId).toList();
-      if (applicationIds.isEmpty()) return Result.success(List.of());
-    }
-    List<Integer> interviewIds = null;
-    if (interviewerId != null) {
-      interviewIds = interviewInterviewerMapper.selectByInterviewerId(interviewerId).stream()
-          .map(InterviewInterviewer::getInterviewId).toList();
-      if (interviewIds.isEmpty()) return Result.success(List.of());
-    }
-    return Result.success(interviewMapper.selectByConditions(applicationId, status, applicationIds, interviewIds));
+    return Result.success(interviewMapper.selectList(
+        InterviewMapper.conditions(campaignId, applicationId, interviewerId, status)));
   }
 
   @Override

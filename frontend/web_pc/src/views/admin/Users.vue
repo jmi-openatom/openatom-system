@@ -495,7 +495,7 @@ async function fetchList() {
 }
 
 async function fetchClubs() {
-  const result = await clubApi.list({ page: 1, pageSize: 100 })
+  const result = await clubApi.list()
   clubs.value = result?.list || result || []
   if (!batchJoinForm.value.clubId && clubs.value.length) {
     batchJoinForm.value.clubId = clubs.value[0].id

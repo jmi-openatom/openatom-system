@@ -7,13 +7,13 @@
           clearable
           placeholder="搜索姓名"
           style="width: 200px"
-          @keyup.enter="fetchList"
+          @keyup.enter="search"
         />
         <el-select v-model="query.status" clearable placeholder="状态" style="width: 130px">
           <el-option label="退出" value="left" />
           <el-option label="毕业" value="graduated" />
         </el-select>
-        <el-button type="primary" :icon="Search" @click="fetchList">查询</el-button>
+        <el-button type="primary" :icon="Search" @click="search">查询</el-button>
       </div>
       <div class="toolbar__actions">
         <el-button :icon="Files" @click="$router.push('/admin/groups?type=alumni')">分组管理</el-button>
@@ -64,6 +64,14 @@
         </template>
       </el-table-column>
     </el-table>
+    <el-pagination
+      v-model:current-page="query.page"
+      v-model:page-size="query.pageSize"
+      :total="total"
+      :page-sizes="[10, 20, 50, 100]"
+      layout="total, prev, pager, next, sizes"
+      @change="fetchList"
+    />
 
     <!-- 新增对话框 -->
     <el-dialog v-model="dialogVisible" title="新增往届管理人员" width="520px">
@@ -201,7 +209,8 @@ const positions = ref<any[]>([])
 
 const currentClubId = ref<number | undefined>(undefined)
 
-const query = ref({ keyword: '', status: '' })
+const total = ref(0)
+const query = ref({ keyword: '', status: '', page: 1, pageSize: 20 })
 
 const dialogVisible = ref(false)
 
@@ -231,23 +240,38 @@ const editForm = ref({
 
 const alumniGroups = ref<string[]>([])
 
+function search() {
+  // 页码变化会触发分页器的 change 事件，只在第一页主动查询。
+  if (query.value.page !== 1) query.value.page = 1
+  else void fetchList()
+}
+
+let listRequest = 0
 async function fetchList() {
+  if (!currentClubId.value) return
+  const requestId = ++listRequest
   loading.value = true
   try {
-    const params: Record<string, unknown> = { clubId: currentClubId.value }
-    if (query.value.keyword) params.keyword = query.value.keyword
-    if (query.value.status) params.status = query.value.status
-    const result = await membershipApi.list(params)
-    const allRows = result?.list || result || []
-    // 只显示有岗位且状态为 left/graduated 的成员
-    rows.value = allRows.filter(
-      (r: any) =>
-        r.positionName &&
-        (r.status === 'left' || r.status === 'graduated'),
-    )
-    await loadAlumniGroups()
+    const result = await membershipApi.list({
+      ...query.value,
+      clubId: currentClubId.value,
+      formerManagersOnly: true,
+    })
+    if (requestId !== listRequest) return
+    // 旧版接口返回完整数组，保留相同的岗位与状态筛选。
+    if (Array.isArray(result)) {
+      const matches = result.filter((row) =>
+        row.positionName && (row.status === 'left' || row.status === 'graduated'),
+      )
+      const { page, pageSize } = query.value
+      rows.value = matches.slice((page - 1) * pageSize, page * pageSize)
+      total.value = matches.length
+    } else {
+      rows.value = result.list
+      total.value = result.total
+    }
   } finally {
-    loading.value = false
+    if (requestId === listRequest) loading.value = false
   }
 }
 
@@ -267,8 +291,13 @@ async function loadOptions() {
   const defaultClub = clubs.value.find((item) => item.code === 'JMI-OPENATOM') || clubs.value[0]
   currentClubId.value = defaultClub?.id
   if (!currentClubId.value) return
-  departments.value = await clubApi.departments(currentClubId.value)
-  positions.value = await clubApi.positions(currentClubId.value)
+  const id = currentClubId.value
+  await Promise.allSettled([
+    fetchList(),
+    loadAlumniGroups(),
+    clubApi.departments(id).then((data) => (departments.value = data)),
+    clubApi.positions(id).then((data) => (positions.value = data)),
+  ])
 }
 
 function openDialog() {
@@ -336,7 +365,8 @@ async function removeAlumni(row: any) {
   )
   await membershipApi.remove(row.id)
   ElMessage.success('已删除')
-  fetchList()
+  if (rows.value.length === 1 && query.value.page > 1) query.value.page--
+  else await fetchList()
 }
 
 async function toggleFeatured(row: any) {
@@ -364,8 +394,5 @@ function formatDate(dateStr: string) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-onMounted(async () => {
-  await loadOptions()
-  fetchList()
-})
+onMounted(loadOptions)
 </script>

@@ -44,7 +44,7 @@ public class RecruitmentCampaignServiceImpl implements RecruitmentCampaignServic
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> create(Integer clubId, RequestCreateRecruitmentCampaignDTO request) {
     if (clubId == null) return Result.error(400, "clubId不能为空");
     Club club = clubMapper.selectById(clubId);
@@ -72,7 +72,7 @@ public class RecruitmentCampaignServiceImpl implements RecruitmentCampaignServic
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> update(Integer campaignId, RequestUpdateRecruitmentCampaignDTO request) {
     RecruitmentCampaign campaign = findCampaign(campaignId);
     if (campaign == null) return Result.error(404, "招新计划不存在");
@@ -97,11 +97,11 @@ public class RecruitmentCampaignServiceImpl implements RecruitmentCampaignServic
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> publish(Integer campaignId) { return updateStatus(campaignId, "open", "招新计划发布成功"); }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> close(Integer campaignId) { return updateStatus(campaignId, "closed", "招新计划关闭成功"); }
 
   private Result<String> updateStatus(Integer campaignId, String status, String message) {

@@ -1,62 +1,35 @@
--- =============================================================================
--- openatom-system 数据库性能检查脚本
---
--- 用法（服务器上执行，需 MySQL 管理员权限）：
---   mysql -u root -p < performance-check.sql
---
--- 启用慢查询（一次性，重启 MySQL 后失效；持久化需写入 my.cnf）：
---   SET GLOBAL slow_query_log = ON;
---   SET GLOBAL long_query_time = 1;
---   SET GLOBAL slow_query_log_file = '/www/server/data/slow.log';
---
--- my.cnf 持久化建议（[mysqld] 段）：
---   slow_query_log = ON
---   long_query_time = 1
---   innodb_buffer_pool_size = 1G          # 物理内存的 50-70%
---   innodb_flush_log_at_trx_commit = 2    # 高并发场景降级为 1 会显著提升写入吞吐
---   max_connections = 300
--- =============================================================================
-
--- 1. 慢查询统计（按执行次数排序，看哪些 SQL 值得优化）
-SELECT DB_NAME, query, ROUND(AVG(query_time), 3) AS avg_ms,
-       COUNT_STAR, SUM_ROWS_EXAMINED, SUM_ROWS_SENT
+-- 在目标 MySQL 8 数据库上执行，只读。例：mysql -u monitor -p openatom-db < performance-check.sql
+-- performance_schema 的时间单位为皮秒，重启或重置后的累计值不能代替接口 P95。
+SELECT SCHEMA_NAME, LEFT(DIGEST_TEXT, 240) AS statement_template, COUNT_STAR,
+       ROUND(SUM_TIMER_WAIT / 1e12, 3) AS total_seconds,
+       ROUND(AVG_TIMER_WAIT / 1e9, 3) AS average_ms,
+       ROUND(MAX_TIMER_WAIT / 1e9, 3) AS max_ms,
+       SUM_ROWS_EXAMINED, SUM_ROWS_SENT, SUM_NO_INDEX_USED
 FROM performance_schema.events_statements_summary_by_digest
-WHERE SCHEMA_NAME = 'openatom-db' AND SUM_ROWS_EXAMINED > 0
-ORDER BY SUM_ROWS_EXAMINED DESC
+WHERE SCHEMA_NAME = DATABASE() AND DIGEST_TEXT IS NOT NULL
+ORDER BY SUM_TIMER_WAIT DESC
 LIMIT 20;
 
--- 2. 当前正在运行的长事务/慢查询
-SELECT id, user, db, command, time, state, LEFT(info, 120) AS sql_text
+SELECT ID, USER, DB, COMMAND, TIME, STATE
 FROM information_schema.processlist
-WHERE command <> 'Sleep' AND time > 5
-ORDER BY time DESC;
+WHERE DB = DATABASE() AND COMMAND <> 'Sleep' AND TIME > 5
+ORDER BY TIME DESC;
 
--- 3. 大表扫描情况：全表扫描次数高的表（explain 里出现 ALL 的表）
-SELECT table_name, rows_read, rows_sent, rows_examined_scan
-FROM performance_schema.table_io_waits_summary_by_table
-WHERE object_schema = 'openatom-db'
-ORDER BY rows_examined_scan DESC
-LIMIT 15;
+SELECT OBJECT_NAME, COUNT_FETCH, ROUND(SUM_TIMER_FETCH / 1e9, 2) AS fetch_ms
+FROM performance_schema.table_io_waits_summary_by_index_usage
+WHERE OBJECT_SCHEMA = DATABASE() AND INDEX_NAME IS NULL AND COUNT_FETCH > 0
+ORDER BY COUNT_FETCH DESC LIMIT 15;
 
--- 4. 缺失索引提示（MySQL 8 自带 advisor，给出建议建索引的语句）
-SELECT table_schema, table_name, column_name, index_name, cardinality
+SELECT TABLE_NAME, INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS indexed_columns
 FROM information_schema.statistics
-WHERE table_schema = 'openatom-db'
-  AND index_name = 'PRIMARY'
-  AND cardinality > 0
-LIMIT 0;
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN
+    ('notification_receiver', 'club_membership', 'blog_article', 'blog_comment',
+     'member_profile_comment', 'interview', 'membership_application', 'operation_log')
+GROUP BY TABLE_NAME, INDEX_NAME ORDER BY TABLE_NAME, INDEX_NAME;
 
--- 5. 常用热点查询的索引核对（如缺失会显示全表扫描/无可用索引）
---    tb_login_log：登录日志按 user_id/时间查询
-SHOW INDEX FROM tb_login_log;
-SHOW INDEX FROM tb_user;
-SHOW INDEX FROM tb_notification;
-SHOW INDEX FROM tb_blog_article;
-SHOW INDEX FROM tb_activity;
-
--- 若 tb_login_log 缺少 user_id 索引，执行：
---   ALTER TABLE tb_login_log ADD INDEX idx_login_user_time (user_id, create_time);
--- 若 tb_notification 缺少 receiver 索引，执行：
---   ALTER TABLE tb_notification ADD INDEX idx_notif_receiver (receiver_user_id, create_time);
--- 若 tb_blog_article 缺少状态索引，执行：
---   ALTER TABLE tb_blog_article ADD INDEX idx_blog_status_time (status, create_time);
+-- 用典型的社团和用户 ID 复核分页、未读数和公开文章列表的执行计划。
+EXPLAIN SELECT id FROM club_membership WHERE club_id = 1 AND status = 'active'
+ORDER BY id DESC LIMIT 20;
+EXPLAIN SELECT COUNT(*) FROM notification_receiver WHERE receiver_user_id = 1 AND read_flag = 0;
+EXPLAIN SELECT id, title, summary FROM blog_article WHERE status = 'published'
+ORDER BY featured DESC, published_at DESC, id DESC LIMIT 10;

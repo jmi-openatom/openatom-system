@@ -1,5 +1,11 @@
 package edu.jmi.openatom.server.openatomsystem.cache;
 
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
+import org.springframework.expression.Expression;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.jmi.openatom.server.openatomsystem.common.Result;
@@ -8,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
@@ -22,10 +27,6 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
-import org.springframework.data.redis.connection.RedisConnection;
-import org.springframework.data.redis.core.Cursor;
-import org.springframework.data.redis.core.RedisCallback;
-import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
@@ -43,6 +44,9 @@ public class RedisCacheAspect {
   private final StringRedisTemplate redisTemplate;
   private final ObjectMapper objectMapper;
   private final RedisCacheProperties properties;
+  private final ConcurrentHashMap<String, Expression> expressions = new ConcurrentHashMap<>();
+  private final ReentrantLock[] loaders = java.util.stream.Stream.generate(ReentrantLock::new)
+      .limit(256).toArray(ReentrantLock[]::new);
   private final ExpressionParser expressionParser = new SpelExpressionParser();
   private final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
 
@@ -52,18 +56,25 @@ public class RedisCacheAspect {
       return joinPoint.proceed();
     }
 
-    String key = fullKey(redisCached.cacheName(), resolveKey(joinPoint, redisCached.key()));
+    String scope = redisCached.scope().isBlank() ? "" : resolveKey(joinPoint, redisCached.scope());
+    String key = versionedKey(redisCached.cacheName(), scope, resolveKey(joinPoint, redisCached.key()));
+    if (key == null) return joinPoint.proceed();
     Method method = specificMethod(joinPoint);
     Object cachedValue = readCache(key, method);
-    if (cachedValue != null) {
-      return cachedValue;
-    }
+    if (cachedValue != null) return cachedValue;
 
-    Object result = joinPoint.proceed();
-    if (shouldCache(result, redisCached)) {
-      writeCache(key, result, ttl(redisCached));
+    // 有界的进程内互斥，避免热点过期时同时回源。嵌套加载或慢请求不会无限等待。
+    ReentrantLock lock = loaders[Math.floorMod(key.hashCode(), loaders.length)];
+    if (!lock.tryLock(500, TimeUnit.MILLISECONDS)) return joinPoint.proceed();
+    try {
+      cachedValue = readCache(key, method);
+      if (cachedValue != null) return cachedValue;
+      Object result = joinPoint.proceed();
+      if (shouldCache(result, redisCached)) writeCache(key, result, ttl(redisCached));
+      return result;
+    } finally {
+      lock.unlock();
     }
-    return result;
   }
 
   @Around("@annotation(redisCacheEvict)")
@@ -107,71 +118,54 @@ public class RedisCacheAspect {
     }
   }
 
-  private void runEviction(ProceedingJoinPoint joinPoint, RedisCacheEvict redisCacheEvict) {
-    for (String cacheName : redisCacheEvict.cacheNames()) {
-      if (cacheName == null || cacheName.isBlank()) {
-        continue;
-      }
-      if (redisCacheEvict.allEntries() || redisCacheEvict.key().isBlank()) {
-        evictByPattern(cacheName.trim());
-      } else {
-        String key = fullKey(cacheName.trim(), resolveKey(joinPoint, redisCacheEvict.key()));
-        deleteKey(key);
-      }
-    }
-  }
-
-  private void deleteKey(String key) {
-    try {
-      redisTemplate.delete(key);
-    } catch (RuntimeException e) {
-      log.warn("Redis cache delete failed, key={}", key, e);
-    }
-  }
-
-  private void evictByPattern(String cacheName) {
-    String pattern = fullKey(cacheName, "*");
-    try {
-      redisTemplate.execute(
-          (RedisCallback<Void>)
-              connection -> {
-                scanAndDelete(connection, pattern);
-                return null;
-              });
-    } catch (RuntimeException e) {
-      log.warn("Redis cache evict failed, pattern={}", pattern, e);
-    }
-  }
-
-  private void scanAndDelete(RedisConnection connection, String pattern) {
-    ScanOptions options =
-        ScanOptions.scanOptions()
-            .match(pattern)
-            .count(properties.normalizedScanBatchSize())
-            .build();
-    List<byte[]> batch = new ArrayList<>(properties.normalizedScanBatchSize());
-    try (Cursor<byte[]> cursor = connection.scan(options)) {
-      while (cursor.hasNext()) {
-        batch.add(cursor.next());
-        if (batch.size() >= properties.normalizedScanBatchSize()) {
-          unlinkBatch(connection, batch);
+  private void runEviction(ProceedingJoinPoint joinPoint, RedisCacheEvict eviction) {
+    for (String name : eviction.cacheNames()) {
+      if (name.isBlank()) continue;
+      String scope = eviction.scope().isBlank() ? "" : resolveKey(joinPoint, eviction.scope());
+      try {
+        if (!eviction.allEntries() && !eviction.key().isBlank()) {
+          String key = versionedKey(name, scope, resolveKey(joinPoint, eviction.key()));
+          if (key != null) redisTemplate.delete(key);
+        } else {
+          // 旧版本数据由 TTL 回收。并发中的旧查询只会写入旧版本。
+          redisTemplate.opsForValue().set(versionKey(name, scope), UUID.randomUUID().toString(),
+              Duration.ofDays(1));
         }
+      } catch (RuntimeException e) {
+        log.warn("Redis cache eviction failed, domain={}", name, e);
       }
-      unlinkBatch(connection, batch);
     }
   }
 
-  private void unlinkBatch(RedisConnection connection, List<byte[]> keys) {
-    if (keys.isEmpty()) {
-      return;
-    }
-    byte[][] keyArray = keys.toArray(byte[][]::new);
+  private String versionKey(String name, String scope) {
+    return properties.normalizedKeyPrefix() + ":version:" + name + (scope.isEmpty() ? "" : ":" + scope);
+  }
+
+  private String versionedKey(String name, String scope, String key) {
+    String domain = versionKey(name, "");
+    List<String> keys = scope.isEmpty() ? List.of(domain) : List.of(domain, versionKey(name, scope));
     try {
-      connection.unlink(keyArray);
+      var ops = redisTemplate.opsForValue();
+      List<String> versions = ops.multiGet(keys);
+      if (versions == null) return null;
+      StringBuilder prefix = new StringBuilder(properties.normalizedKeyPrefix()).append(':').append(name);
+      for (int i = 0; i < keys.size(); i++) {
+        String version = versions.get(i);
+        if (version == null) {
+          // 版本键被淘汰后也不能重新命中历史权限。
+          version = UUID.randomUUID().toString();
+          if (!Boolean.TRUE.equals(ops.setIfAbsent(keys.get(i), version, Duration.ofDays(1)))) {
+            version = ops.get(keys.get(i));
+            if (version == null) return null;
+          }
+        }
+        prefix.append(':').append(version);
+      }
+      return prefix.append(':').append(key).toString();
     } catch (RuntimeException e) {
-      connection.del(keyArray);
+      log.warn("Redis cache version unavailable, domain={}", name, e);
+      return null;
     }
-    keys.clear();
   }
 
   private boolean shouldCache(Object value, RedisCached redisCached) {
@@ -193,18 +187,17 @@ public class RedisCacheAspect {
   }
 
   private Duration ttl(RedisCached redisCached) {
-    return redisCached.ttlSeconds() > 0
+    Duration max = redisCached.ttlSeconds() > 0
         ? Duration.ofSeconds(redisCached.ttlSeconds())
         : properties.normalizedDefaultTtl();
-  }
-
-  private String fullKey(String cacheName, String key) {
-    return properties.normalizedKeyPrefix() + ":" + cacheName + ":" + key;
+    // 只缩短，不延长权限和配置允许的最大缓存时间。
+    return max.minusMillis(ThreadLocalRandom.current().nextLong(max.toMillis() / 10 + 1));
   }
 
   private String resolveKey(ProceedingJoinPoint joinPoint, String expression) {
     if (expression != null && !expression.isBlank()) {
-      Object value = expressionParser.parseExpression(expression).getValue(context(joinPoint));
+      Object value = expressions.computeIfAbsent(expression, expressionParser::parseExpression)
+          .getValue(context(joinPoint));
       return value == null ? "null" : String.valueOf(value);
     }
     MethodSignature signature = (MethodSignature) joinPoint.getSignature();

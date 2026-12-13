@@ -36,7 +36,7 @@ public class AwardServiceImpl implements AwardService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> create(RequestCreateAwardDTO request) {
     Club club = defaultClub();
     if (club == null) return Result.error(404, "默认社团不存在");
@@ -49,7 +49,7 @@ public class AwardServiceImpl implements AwardService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> update(Integer awardId, RequestUpdateAwardDTO request) {
     ClubAward award = findAward(awardId);
     if (award == null) return Result.error(404, "获奖经历不存在");
@@ -65,7 +65,7 @@ public class AwardServiceImpl implements AwardService {
   }
 
   @Override
-  @RedisCacheEvict(cacheNames = {"site"})
+  @RedisCacheEvict(cacheNames = {"site", "home"})
   public Result<String> delete(Integer awardId) {
     ClubAward award = findAward(awardId);
     if (award == null) return Result.error(404, "获奖经历不存在");

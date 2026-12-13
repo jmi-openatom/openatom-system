@@ -14,7 +14,7 @@
 
     <div v-if="hasDashboardSections" class="dashboard-grid">
       <el-card v-if="canViewApplications" shadow="never">
-        <template #header>待处理申请</template>
+        <template #header>最新申请</template>
         <el-table :data="applications" height="360">
           <el-table-column label="编号" prop="id" width="80" />
           <el-table-column label="申请人" min-width="120" prop="applicantName" />
@@ -33,15 +33,15 @@
         <template #header>近期面试</template>
         <el-table :data="interviews" height="360">
           <el-table-column label="编号" prop="id" width="80" />
-          <el-table-column label="候选人" min-width="120" prop="candidateName" />
+          <el-table-column label="申请编号" min-width="120" prop="applicationId" />
           <el-table-column label="状态" prop="status" width="110">
             <template #default="{ row }">
               <el-tag :type="statusType(row.status)">{{ interviewStatusText(row.status) }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="时间" min-width="160" prop="scheduledAt">
+          <el-table-column label="时间" min-width="160" prop="scheduledStartAt">
             <template #default="{ row }"
-              >{{ formatDateTime(row.scheduledAt || row.interviewTime) }}
+              >{{ formatDateTime(row.scheduledStartAt) }}
             </template>
           </el-table-column>
         </el-table>
@@ -53,6 +53,7 @@
         <div style="display: flex; align-items: center; justify-content: space-between">
           <span>前端用户注册功能</span>
           <el-switch
+            :disabled="!settingsReady"
             v-model="registerEnabled"
             :loading="switchLoading"
             active-text="开启注册"
@@ -71,6 +72,7 @@
             </p>
           </div>
           <el-switch
+            :disabled="!settingsReady"
             v-model="activationEnabled"
             :loading="activationSwitchLoading"
             active-text="已启用"
@@ -89,15 +91,7 @@
 import ViewPage from '@/components/common/ViewPage.vue'
 import { DocumentChecked, OfficeBuilding, User, UserFilled } from '@element-plus/icons-vue'
 import { computed, markRaw, onMounted, ref, type Component } from 'vue'
-import {
-  applicationApi,
-  authApi,
-  clubApi,
-  interviewApi,
-  membershipApi,
-  siteApi,
-  userApi,
-} from '@/api'
+import { authApi, dashboardApi } from '@/api'
 import {
   applicationStatusText,
   formatDateTime,
@@ -141,7 +135,7 @@ const stats = ref<DashboardStat[]>([
   },
   {
     key: 'applications',
-    label: '待审核申请',
+    label: '申请总数',
     value: '--',
     icon: markRaw(DocumentChecked),
     permissions: ['application:list'],
@@ -171,7 +165,7 @@ const canViewInterviews = computed(() => {
 })
 
 const canManageRegistration = computed(() => {
-  return hasRole('super_admin') || hasRole('club_admin')
+  return hasRole('super_admin')
 })
 
 const hasDashboardSections = computed(() => {
@@ -182,71 +176,22 @@ const showEmptyState = computed(() => {
   return !visibleStats.value.length && !hasDashboardSections.value
 })
 
-function ensureList(result: any) {
-  if (Array.isArray(result)) {
-    return result
-  }
-  if (Array.isArray(result?.list)) {
-    return result.list
-  }
-  return []
-}
-
-function countValue(result: any) {
-  if (result == null) {
-    return '--'
-  }
-  if (typeof result?.total === 'number') {
-    return result.total
-  }
-  return ensureList(result).length
-}
-
-function setStatValue(key: DashboardStatKey, value: number | string) {
-  const target = stats.value.find((item) => item.key === key)
-  if (target) {
-    target.value = value
-  }
-}
+const settingsReady = ref(false)
 
 async function loadDashboard() {
+  if (showEmptyState.value) return
   try {
-    const [users, clubs, applicationResult, memberships, interviewResult] = await Promise.all([
-      hasAnyPermission(['user:list'])
-        ? userApi.list({ page: 1, pageSize: 1 })
-        : Promise.resolve(null),
-      hasAnyPermission(['club:list'])
-        ? clubApi.list({ page: 1, pageSize: 1 })
-        : Promise.resolve(null),
-      canViewApplications.value
-        ? applicationApi.list({ page: 1, pageSize: 8 })
-        : Promise.resolve(null),
-      hasAnyPermission(['membership:list'])
-        ? membershipApi.list({
-            page: 1,
-            pageSize: 1,
-          })
-        : Promise.resolve(null),
-      canViewInterviews.value ? interviewApi.list({ page: 1, pageSize: 8 }) : Promise.resolve(null),
-    ])
-    setStatValue('users', countValue(users))
-    setStatValue('clubs', countValue(clubs))
-    setStatValue('applications', countValue(applicationResult))
-    setStatValue('memberships', countValue(memberships))
-    applications.value = ensureList(applicationResult)
-    interviews.value = ensureList(interviewResult)
+    const data = await dashboardApi.overview()
+    for (const stat of stats.value) stat.value = data.stats[stat.key] ?? '--'
+    applications.value = data.recentApplications ?? []
+    interviews.value = data.recentInterviews ?? []
+    if (typeof data.registerEnabled === 'boolean' && typeof data.activationEnabled === 'boolean') {
+      registerEnabled.value = data.registerEnabled
+      activationEnabled.value = data.activationEnabled
+      settingsReady.value = true
+    }
   } catch (error) {
     console.error('加载概览数据失败', error)
-    applications.value = []
-    interviews.value = []
-  }
-}
-
-async function fetchRegisterEnabled() {
-  try {
-    registerEnabled.value = Boolean(await siteApi.registerEnabled())
-  } catch (e) {
-    console.error('获取注册状态失败', e)
   }
 }
 
@@ -264,14 +209,6 @@ async function handleRegisterSwitch(value: any) {
   }
 }
 
-async function fetchActivationEnabled() {
-  try {
-    activationEnabled.value = Boolean(await siteApi.activationEnabled())
-  } catch (e) {
-    console.error('获取激活页状态失败', e)
-  }
-}
-
 async function handleActivationSwitch(value: any) {
   activationSwitchLoading.value = true
   try {
@@ -285,13 +222,7 @@ async function handleActivationSwitch(value: any) {
   }
 }
 
-onMounted(() => {
-  loadDashboard()
-  if (canManageRegistration.value) {
-    fetchRegisterEnabled()
-    fetchActivationEnabled()
-  }
-})
+onMounted(loadDashboard)
 </script>
 
 <style scoped>

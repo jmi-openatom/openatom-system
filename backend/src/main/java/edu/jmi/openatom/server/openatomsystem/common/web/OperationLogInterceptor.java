@@ -1,5 +1,8 @@
 package edu.jmi.openatom.server.openatomsystem.common.web;
 
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.beans.factory.annotation.Value;
 import cn.dev33.satoken.stp.StpUtil;
 import edu.jmi.openatom.server.openatomsystem.entity.OperationLog;
 import edu.jmi.openatom.server.openatomsystem.mapper.OperationLogMapper;
@@ -22,6 +25,18 @@ import org.springframework.web.servlet.HandlerMapping;
 @Component
 @RequiredArgsConstructor
 public class OperationLogInterceptor implements HandlerInterceptor {
+  public static final String SUCCESS_ATTRIBUTE = OperationLogInterceptor.class.getName() + ".success";
+  // 仅这些高频 GET 成功时允许抽样。认证、下载、财务、审批、写操作和异常均全量审计。
+  private static final Set<String> SAMPLED_READS = Set.of(
+      "/site/club-home", "/site/clubs", "/site/activities", "/site/activities/{activityId}",
+      "/site/recruitment", "/site/recruitment/{campaignId}", "/site/forms/{formId}",
+      "/site/register-enabled", "/site/activation-enabled", "/site/partner-clubs",
+      "/site/blog/articles", "/site/blog/articles/{articleId}/comments",
+      "/notifications/unread-count");
+
+  @Value("${app.audit.read-sample-percent:5}")
+  private int readSamplePercent = 5;
+
   private static final String START_TIME_ATTRIBUTE = "operationLogStartTime";
   private static final int MODULE_MAX_LENGTH = 50;
   private static final int ACTION_MAX_LENGTH = 120;
@@ -40,6 +55,12 @@ public class OperationLogInterceptor implements HandlerInterceptor {
   @Override
   public void afterCompletion(
       HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
+    if (ex == null && response.getStatus() == 200 && "GET".equals(request.getMethod())
+        && Boolean.TRUE.equals(request.getAttribute(SUCCESS_ATTRIBUTE))
+        && SAMPLED_READS.contains(String.valueOf(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE)))
+        && ThreadLocalRandom.current().nextInt(100) >= readSamplePercent) {
+      return;
+    }
     try {
       operationLogMapper.insert(
           OperationLog.builder()

@@ -288,12 +288,10 @@ public class MemberProfileServiceImpl implements MemberProfileService {
         new Page<>(PageRequests.page(page), PageRequests.pageSize(pageSize)),
         target.user().getId(), normalizedSort);
     List<Long> rootIds = roots.getRecords().stream().map(MemberProfileComment::getId).toList();
-    List<MemberProfileComment> replies = rootIds.stream()
-        .flatMap(rootId -> memberProfileCommentMapper
-            .selectVisibleReplyPreview(rootId, COMMENT_PREVIEW_SIZE).stream())
-        .toList();
-    Map<Long, Long> replyCounts = rootIds.stream().collect(
-        Collectors.toMap(Function.identity(), memberProfileCommentMapper::countVisibleReplies));
+    List<MemberProfileComment> replies = rootIds.isEmpty() ? List.of()
+        : memberProfileCommentMapper.selectReplyPreviews(target.user().getId(), rootIds, COMMENT_PREVIEW_SIZE);
+    Map<Long, Long> replyCounts = replies.stream().collect(
+        Collectors.toMap(MemberProfileComment::getRootId, MemberProfileComment::getThreadReplyCount, (first, ignored) -> first));
     return Result.success(PageDataVO.<ResponseMemberProfileCommentVO>builder()
         .list(toCommentThreads(roots.getRecords(), replies, target.user().getId(), replyCounts))
         .page(roots.getCurrent()).pageSize(roots.getSize()).total(roots.getTotal()).build());
@@ -1018,9 +1016,8 @@ public class MemberProfileServiceImpl implements MemberProfileService {
     commentUsers.putAll(users(parentUserIds));
     Integer currentUserId = StpUtil.isLogin() ? StpUtil.getLoginIdAsInt() : null;
     Set<Long> likedIds = currentUserId == null ? Set.of() : commentInteractionMapper
-        .selectByComments(COMMENT_TARGET, comments.stream().map(MemberProfileComment::getId).toList())
-        .stream().filter(item -> Objects.equals(item.getUserId(), currentUserId))
-        .map(CommentInteraction::getCommentId).collect(Collectors.toSet());
+        .selectByComments(COMMENT_TARGET, currentUserId, comments.stream().map(MemberProfileComment::getId).toList())
+        .stream().map(CommentInteraction::getCommentId).collect(Collectors.toSet());
     return comments.stream().map(comment -> {
       User user = commentUsers.get(comment.getUserId());
       MemberProfileComment parent =

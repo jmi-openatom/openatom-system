@@ -47,7 +47,7 @@ public class PositionServiceImpl implements PositionService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"lookup:position", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:position", "site", "home"})
   public Result<String> createPosition(Integer clubId, RequestCreatePositionDTO dto) {
     if (clubId == null) return Result.error(400, "clubId不能为空");
     if (dto == null) return Result.error("请求参数为空");
@@ -76,7 +76,7 @@ public class PositionServiceImpl implements PositionService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"lookup:position", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:position", "site", "home"})
   public Result<String> updatePosition(Integer positionId, RequestUpdatePositionDTO dto) {
     if (positionId == null) return Result.error(400, "positionId不能为空");
     if (dto == null) return Result.error("请求参数为空");
@@ -100,7 +100,7 @@ public class PositionServiceImpl implements PositionService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"lookup:position", "site"})
+  @RedisCacheEvict(cacheNames = {"lookup:position", "site", "home"})
   public Result<String> deletePosition(Integer positionId) {
     if (positionId == null) return Result.error(400, "positionId不能为空");
     ClubPosition position = clubPositionMapper.selectById(positionId);

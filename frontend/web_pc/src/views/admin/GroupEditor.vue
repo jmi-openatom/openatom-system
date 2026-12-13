@@ -298,7 +298,7 @@ function statusTagType(status: string) {
 }
 
 async function loadClubs() {
-  clubs.value = normalizeList(await clubApi.list({ page: 1, pageSize: 100 }))
+  clubs.value = normalizeList(await clubApi.list())
   if (!form.clubId && clubs.value.length) {
     const requestedId = Number(route.query.clubId)
     const defaultClub = clubs.value.find((item) => item.id === requestedId)

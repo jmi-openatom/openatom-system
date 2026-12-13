@@ -40,6 +40,12 @@ public class UserController {
   private final RoleService roleService;
   private final UserService userService;
 
+  @GetMapping("/summaries")
+  @SaCheckPermission("user:info")
+  public Result<List<UserService.Summary>> summaries(@RequestParam List<Integer> ids) {
+    return userService.summaries(ids);
+  }
+
   /**
    * 分页查询用户列表
    *

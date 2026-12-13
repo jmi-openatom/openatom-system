@@ -1,5 +1,6 @@
 package edu.jmi.openatom.server.openatomsystem.service;
 
+import edu.jmi.openatom.server.openatomsystem.vo.PageDataVO;
 import edu.jmi.openatom.server.openatomsystem.common.Result;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestCreateInterviewDTO;
 import edu.jmi.openatom.server.openatomsystem.dto.RequestInterviewFeedbackDTO;
@@ -15,6 +16,10 @@ import java.util.List;
  * <p>定义面试的列表查询, 创建, 查看详情, 更新, 确认, 提交反馈, 完成以及查看反馈列表等业务操作
  */
 public interface InterviewService {
+  Result<PageDataVO<Interview>> page(
+      Integer campaignId, Integer applicationId, Integer interviewerId, String status,
+      Long page, Long pageSize);
+
   Result<List<Interview>> list(
       Integer campaignId, Integer applicationId, Integer interviewerId, String status);
 

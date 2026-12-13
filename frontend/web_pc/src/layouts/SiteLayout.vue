@@ -333,12 +333,18 @@ const isMoreRouteActive = computed(() => {
 
 useSiteShellMotion(siteShellRef, siteMainRef, isHomeRoute)
 
+let unreadPending = false
 async function fetchUnreadCount() {
+  if (unreadPending || document.hidden || !navigator.onLine || !isLoggedIn.value) return
+  const token = sessionToken.value
+  unreadPending = true
   try {
     const count = await notificationApi.unreadCount()
-    unreadCount.value = typeof count === 'number' ? count : 0
-  } catch (e) {
-    // ignore
+    if (token === sessionToken.value) unreadCount.value = typeof count === 'number' ? count : 0
+  } catch {
+    // 下次轮询时重试。
+  } finally {
+    unreadPending = false
   }
 }
 
@@ -359,10 +365,6 @@ async function handleNavCommand(command: string) {
       clearSession()
       sessionToken.value = null
       unreadCount.value = 0
-      if (unreadTimer.value) {
-        clearInterval(unreadTimer.value)
-        unreadTimer.value = undefined
-      }
       router.replace('/')
     }
     return
@@ -373,10 +375,10 @@ async function handleNavCommand(command: string) {
 onMounted(() => {
   updateHeaderState()
   window.addEventListener('scroll', updateHeaderState, { passive: true })
-  if (isLoggedIn.value) {
-    fetchUnreadCount()
-    unreadTimer.value = setInterval(fetchUnreadCount, 30000)
-  }
+  void fetchUnreadCount()
+  unreadTimer.value = window.setInterval(fetchUnreadCount, 30000)
+  document.addEventListener('visibilitychange', fetchUnreadCount)
+  window.addEventListener('online', fetchUnreadCount)
 })
 
 watch(
@@ -390,6 +392,8 @@ watch(
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateHeaderState)
+  document.removeEventListener('visibilitychange', fetchUnreadCount)
+  window.removeEventListener('online', fetchUnreadCount)
   if (unreadTimer.value) clearInterval(unreadTimer.value)
   routeTransition.kill()
 })

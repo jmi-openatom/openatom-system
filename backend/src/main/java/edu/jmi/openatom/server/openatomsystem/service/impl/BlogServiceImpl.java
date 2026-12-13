@@ -126,12 +126,10 @@ public class BlogServiceImpl implements BlogService {
     Page<BlogComment> roots = blogCommentMapper.selectVisibleRootPage(
         new Page<>(PageRequests.page(page), PageRequests.pageSize(pageSize)), articleId, normalizedSort);
     List<Integer> rootIds = roots.getRecords().stream().map(BlogComment::getId).toList();
-    List<BlogComment> replies = rootIds.stream()
-        .flatMap(rootId -> blogCommentMapper
-            .selectVisibleReplyPreview(rootId, COMMENT_PREVIEW_SIZE).stream())
-        .toList();
-    Map<Integer, Long> replyCounts = rootIds.stream().collect(
-        Collectors.toMap(Function.identity(), blogCommentMapper::countVisibleReplies));
+    List<BlogComment> replies = rootIds.isEmpty() ? List.of()
+        : blogCommentMapper.selectReplyPreviews(articleId, rootIds, COMMENT_PREVIEW_SIZE);
+    Map<Integer, Long> replyCounts = replies.stream().collect(
+        Collectors.toMap(BlogComment::getRootId, BlogComment::getThreadReplyCount, (first, ignored) -> first));
     return Result.success(PageDataVO.<ResponseBlogCommentVO>builder()
         .list(toCommentThreads(roots.getRecords(), replies, replyCounts))
         .page(roots.getCurrent()).pageSize(roots.getSize()).total(roots.getTotal()).build());
@@ -684,8 +682,21 @@ public class BlogServiceImpl implements BlogService {
   private List<ResponseBlogArticleVO> toResponseList(List<BlogArticle> articles) {
     if (articles == null || articles.isEmpty()) return List.of();
     Map<Integer, User> users = userMap(articles);
+    List<Integer> ids = articles.stream().map(BlogArticle::getId).toList();
+    Map<Integer, Long> counts = blogCommentMapper.countVisibleByArticles(ids).stream()
+        .collect(Collectors.toMap(BlogCommentMapper.ArticleCount::articleId, BlogCommentMapper.ArticleCount::total));
+    Integer userId = currentUserIdOrNull();
+    Set<Integer> liked = new HashSet<>();
+    Set<Integer> favorites = new HashSet<>();
+    if (userId != null) {
+      for (BlogArticleInteraction flag : blogArticleInteractionMapper.selectUserFlags(userId, ids)) {
+        if ("like".equals(flag.getInteractionType())) liked.add(flag.getArticleId());
+        if ("favorite".equals(flag.getInteractionType())) favorites.add(flag.getArticleId());
+      }
+    }
     return articles.stream()
-        .map(article -> toResponse(article, users, commentCount(article.getId())))
+        .map(article -> toResponse(article, users, counts.getOrDefault(article.getId(), 0L),
+            liked.contains(article.getId()), favorites.contains(article.getId())))
         .toList();
   }
 
@@ -757,9 +768,16 @@ public class BlogServiceImpl implements BlogService {
 
   private ResponseBlogArticleVO toResponse(
       BlogArticle article, Map<Integer, User> users, Long commentCount) {
+    Integer userId = currentUserIdOrNull();
+    return toResponse(article, users, commentCount,
+        userId != null && hasInteraction(article.getId(), userId, "like"),
+        userId != null && hasInteraction(article.getId(), userId, "favorite"));
+  }
+
+  private ResponseBlogArticleVO toResponse(
+      BlogArticle article, Map<Integer, User> users, Long commentCount, boolean liked, boolean favorited) {
     User author = article.getAuthorId() == null ? null : users.get(article.getAuthorId());
     User reviewer = article.getReviewedBy() == null ? null : users.get(article.getReviewedBy());
-    Integer currentUserId = currentUserIdOrNull();
     return ResponseBlogArticleVO.builder()
         .id(article.getId())
         .clubId(article.getClubId())
@@ -780,9 +798,8 @@ public class BlogServiceImpl implements BlogService {
         .favoriteCount(article.getFavoriteCount() == null ? 0 : article.getFavoriteCount())
         .shareCount(article.getShareCount() == null ? 0 : article.getShareCount())
         .commentCount(commentCount)
-        .liked(currentUserId != null && hasInteraction(article.getId(), currentUserId, "like"))
-        .favorited(
-            currentUserId != null && hasInteraction(article.getId(), currentUserId, "favorite"))
+        .liked(liked)
+        .favorited(favorited)
         .rejectReason(article.getRejectReason())
         .reviewedBy(article.getReviewedBy())
         .reviewerName(displayName(reviewer))
@@ -821,9 +838,8 @@ public class BlogServiceImpl implements BlogService {
         .stream().collect(Collectors.toMap(BlogArticle::getId, Function.identity()));
     Integer currentUserId = currentUserIdOrNull();
     Set<Long> likedIds = currentUserId == null ? Set.of() : commentInteractionMapper
-        .selectByComments(COMMENT_TARGET, comments.stream().map(comment -> comment.getId().longValue()).toList())
-        .stream().filter(item -> Objects.equals(item.getUserId(), currentUserId))
-        .map(CommentInteraction::getCommentId).collect(Collectors.toSet());
+        .selectByComments(COMMENT_TARGET, currentUserId, comments.stream().map(comment -> comment.getId().longValue()).toList())
+        .stream().map(CommentInteraction::getCommentId).collect(Collectors.toSet());
     return comments.stream().map(comment -> toCommentResponse(
         comment, users, parentMap, articles, likedIds, currentUserId)).toList();
   }

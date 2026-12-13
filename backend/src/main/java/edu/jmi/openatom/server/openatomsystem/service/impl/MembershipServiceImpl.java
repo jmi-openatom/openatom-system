@@ -1,5 +1,8 @@
 package edu.jmi.openatom.server.openatomsystem.service.impl;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import edu.jmi.openatom.server.openatomsystem.common.web.PageRequests;
+import edu.jmi.openatom.server.openatomsystem.vo.PageDataVO;
 import edu.jmi.openatom.server.openatomsystem.common.Times;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -59,8 +62,20 @@ public class MembershipServiceImpl implements MembershipService {
   private final UnifiedGroupProjectionService unifiedGroupProjectionService;
 
   @Override
+  public Result<PageDataVO<ResponseMembershipVO>> page(
+      Integer clubId, Integer departmentId, Integer positionId, String status, String keyword,
+      boolean formerManagersOnly, Long page, Long pageSize) {
+    Page<ClubMembership> result = membershipMapper.selectPage(
+        new Page<>(PageRequests.page(page), PageRequests.pageSize(pageSize)),
+        ClubMembershipMapper.pageConditions(clubId, departmentId, positionId, status, keyword, formerManagersOnly));
+    return Result.success(PageDataVO.<ResponseMembershipVO>builder()
+        .list(toResponseList(result.getRecords())).page(result.getCurrent())
+        .pageSize(result.getSize()).total(result.getTotal()).build());
+  }
+
+  @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home", "auth"})
   public Result<String> finalDecision(Integer applicationId, RequestFinalDecisionDTO request) {
     MembershipApplication application = applicationId == null ? null : applicationMapper.selectById(applicationId);
     if (application == null) return Result.error(404, "申请不存在");
@@ -201,7 +216,7 @@ public class MembershipServiceImpl implements MembershipService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home", "auth"})
   public Result<String> create(RequestCreateMembershipDTO request) {
     Result<String> v = validateMembershipRefs(request.getUserId(), request.getClubId(), request.getDepartmentId(), request.getPositionId());
     if (v != null) return v;
@@ -217,7 +232,7 @@ public class MembershipServiceImpl implements MembershipService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home", "auth"})
   public Result<String> update(Integer membershipId, RequestUpdateMembershipDTO request) {
     ClubMembership m = findMembership(membershipId);
     if (m == null) return Result.error(404, "成员不存在");
@@ -244,7 +259,7 @@ public class MembershipServiceImpl implements MembershipService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home"})
   public Result<String> assignPosition(Integer membershipId, RequestAssignPositionDTO request) {
     ClubMembership m = findMembership(membershipId);
     if (m == null) return Result.error(404, "成员不存在");
@@ -258,7 +273,7 @@ public class MembershipServiceImpl implements MembershipService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home", "auth"})
   public Result<String> changeStatus(Integer membershipId, RequestChangeMembershipStatusDTO request) {
     if (!STATUSES.contains(request.getStatus())) return Result.error(400, "成员状态不合法");
     ClubMembership m = findMembership(membershipId);
@@ -273,7 +288,7 @@ public class MembershipServiceImpl implements MembershipService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home", "auth"})
   public Result<String> batchChangeStatus(RequestBatchChangeMembershipStatusDTO request) {
     if (!STATUSES.contains(request.getStatus())) return Result.error(400, "成员状态不合法");
     int count = 0;
@@ -292,7 +307,7 @@ public class MembershipServiceImpl implements MembershipService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home", "auth"})
   public Result<String> batchCreate(RequestBatchCreateMembershipDTO request) {
     int count = 0;
     for (RequestBatchCreateMembershipDTO.MembershipItem item : request.getMemberships()) {
@@ -308,7 +323,7 @@ public class MembershipServiceImpl implements MembershipService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home", "auth"})
   public Result<String> forceExit(Integer membershipId, String reason) {
     ClubMembership m = findMembership(membershipId);
     if (m == null) return Result.error(404, "成员不存在");
@@ -326,7 +341,7 @@ public class MembershipServiceImpl implements MembershipService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  @RedisCacheEvict(cacheNames = {"site", "auth"})
+  @RedisCacheEvict(cacheNames = {"home", "auth"})
   public Result<String> delete(Integer membershipId) {
     ClubMembership m = findMembership(membershipId);
     if (m == null) return Result.error(404, "成员不存在");

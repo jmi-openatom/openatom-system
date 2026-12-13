@@ -42,6 +42,8 @@
 }
 ```
 
+列表接口 `GET /clubs`、`GET /memberships` 和 `GET /interviews` 传入 `page` 或 `pageSize` 时使用上述分页格式。默认第 1 页，每页 10 条，每页最多 100 条。两个参数都省略且未启用往届管理人员筛选时，`data` 仍为完整数组，供旧客户端和下拉选项使用。
+
 ### 通用错误码建议
 
 | code  | 含义            |
@@ -117,6 +119,10 @@
 
 获取当前登录用户信息与权限
 
+### GET `/admin/dashboard/overview`
+
+获取当前账号可见的后台概览。按各模块的列表权限返回 `stats` 中的用户、社团、申请和成员总数，以及最多各 8 条的 `recentApplications` 和 `recentInterviews`。没有权限的字段会省略。仅超级管理员可获取 `registerEnabled` 和 `activationEnabled`。没有任何可见内容时返回业务码 403。
+
 ## 3. 用户模块
 
 ### GET `/users`
@@ -134,6 +140,10 @@
 ### POST `/users`
 
 后台创建用户
+
+### GET `/users/summaries`
+
+凭 `user:info` 权限批量查询负责人。参数 `ids` 用逗号分隔，每次最多 100 个，例如 `/users/summaries?ids=2,3`。每条结果只包含 `id`、`userName`、`realName` 和 `avatar`。按 `id` 匹配结果，不依赖返回顺序。
 
 ### GET `/users/{userId}`
 
@@ -411,7 +421,7 @@
 
 ### GET `/interviews`
 
-分页查询面试列表
+查询面试列表。未指定状态时排除草稿。
 
 参数：
 
@@ -499,7 +509,7 @@
 
 ### GET `/memberships`
 
-分页查询成员列表
+分页查询成员列表。传入 `formerManagersOnly=true` 时启用分页，仅返回状态为 `left` 或 `graduated` 且关联岗位名称非空的记录。可叠加状态与关键词筛选。
 
 参数：
 

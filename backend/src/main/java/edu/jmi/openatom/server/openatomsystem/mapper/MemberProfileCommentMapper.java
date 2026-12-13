@@ -1,5 +1,7 @@
 package edu.jmi.openatom.server.openatomsystem.mapper;
 
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -21,21 +23,23 @@ public interface MemberProfileCommentMapper extends BaseMapper<MemberProfileComm
     return selectPage(page, wrapper);
   }
 
-  default List<MemberProfileComment> selectVisibleReplyPreview(Long rootId, int limit) {
-    return selectList(
-        new LambdaQueryWrapper<MemberProfileComment>()
-            .eq(MemberProfileComment::getRootId, rootId)
-            .eq(MemberProfileComment::getStatus, "visible")
-            .orderByAsc(MemberProfileComment::getId)
-            .last("LIMIT " + Math.max(1, Math.min(limit, 20))));
-  }
-
-  default Long countVisibleReplies(Long rootId) {
-    return selectCount(
-        new LambdaQueryWrapper<MemberProfileComment>()
-            .eq(MemberProfileComment::getRootId, rootId)
-            .eq(MemberProfileComment::getStatus, "visible"));
-  }
+  // 先对索引字段排序和计数，再按主键取每组前几条正文。
+  @Select("""
+      <script>
+      SELECT c.*, ranked.thread_reply_count
+      FROM (
+        SELECT id, ROW_NUMBER() OVER (PARTITION BY root_id ORDER BY id) AS row_num,
+               COUNT(*) OVER (PARTITION BY root_id) AS thread_reply_count
+        FROM member_profile_comment
+        WHERE profile_user_id = #{ownerId} AND status = 'visible' AND root_id IN
+        <foreach collection="roots" item="root" open="(" separator="," close=")">#{root}</foreach>
+      ) ranked JOIN member_profile_comment c ON c.id = ranked.id
+      WHERE ranked.row_num &lt;= #{previewSize}
+      ORDER BY c.root_id, c.id
+      </script>
+      """)
+  List<MemberProfileComment> selectReplyPreviews(@Param("ownerId") Integer ownerId,
+      @Param("roots") List<Long> roots, @Param("previewSize") int previewSize);
 
   default Page<MemberProfileComment> selectVisibleReplyPage(
       Page<MemberProfileComment> page, Integer profileUserId, Long rootId) {

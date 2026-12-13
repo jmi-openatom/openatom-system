@@ -7,7 +7,7 @@
           clearable
           placeholder="搜索成员/社团"
           style="width: 220px"
-          @keyup.enter="fetchList"
+          @keyup.enter="search"
         />
         <el-select v-model="query.status" clearable placeholder="成员状态" style="width: 150px">
           <el-option label="在会" value="active" />
@@ -16,7 +16,7 @@
           <el-option label="退出" value="left" />
           <el-option label="毕业" value="graduated" />
         </el-select>
-        <el-button type="primary" :icon="Search" @click="fetchList">查询</el-button>
+        <el-button type="primary" :icon="Search" @click="search">查询</el-button>
       </div>
       <div class="toolbar__actions">
         <el-button type="info" :loading="exporting" :disabled="!currentClubId" @click="exportExcel"
@@ -82,6 +82,14 @@
         </template>
       </el-table-column>
     </el-table>
+    <el-pagination
+      v-model:current-page="query.page"
+      v-model:page-size="query.pageSize"
+      :total="total"
+      :page-sizes="[10, 20, 50, 100]"
+      layout="total, prev, pager, next, sizes"
+      @change="fetchList"
+    />
 
     <el-dialog v-model="dialogVisible" title="新增成员" width="520px">
       <el-form :model="form" label-width="90px">
@@ -185,6 +193,7 @@ const loading = ref(false)
 
 const exporting = ref(false)
 
+const total = ref(0)
 const rows = ref<any[]>([])
 
 const selection = ref<any[]>([])
@@ -195,7 +204,7 @@ const departments = ref<any[]>([])
 
 const positions = ref<any[]>([])
 
-const currentClubId = ref(undefined)
+const currentClubId = ref<number>()
 
 const currentClubName = ref('')
 
@@ -207,11 +216,12 @@ const assignVisible = ref(false)
 
 const form = ref({
   userId: undefined,
-  clubId: undefined,
+  clubId: undefined as number | undefined,
   departmentId: undefined,
   positionId: undefined,
   featured: false,
   sortOrder: 0,
+  status: 'probation',
 })
 
 const assignForm = ref({
@@ -225,13 +235,23 @@ const canForceExit = computed(() => {
   return hasPermission('membership:force-exit')
 })
 
+function search() {
+  // 页码变化会触发分页器的 change 事件，只在第一页主动查询。
+  if (query.value.page !== 1) query.value.page = 1
+  else void fetchList()
+}
+
+let listRequest = 0
 async function fetchList() {
+  const requestId = ++listRequest
   loading.value = true
   try {
     const result = await membershipApi.list({ ...query.value, clubId: currentClubId.value })
+    if (requestId !== listRequest) return
     rows.value = result?.list || result || []
+    total.value = result?.total ?? rows.value.length
   } finally {
-    loading.value = false
+    if (requestId === listRequest) loading.value = false
   }
 }
 
@@ -270,8 +290,12 @@ async function loadOptions() {
   currentClubId.value = defaultClub?.id
   currentClubName.value = defaultClub?.name || '默认社团'
   if (!currentClubId.value) return
-  departments.value = await clubApi.departments(currentClubId.value)
-  positions.value = await clubApi.positions(currentClubId.value)
+  const id = currentClubId.value
+  await Promise.allSettled([
+    fetchList(),
+    clubApi.departments(id).then((data) => (departments.value = data)),
+    clubApi.positions(id).then((data) => (positions.value = data)),
+  ])
 }
 
 function openDialog() {
@@ -364,8 +388,5 @@ function positionLabel(position: any) {
   return department ? `${department.name} / ${position.name}` : position.name
 }
 
-onMounted(async () => {
-  await loadOptions()
-  fetchList()
-})
+onMounted(loadOptions)
 </script>

@@ -34,7 +34,8 @@ public class PrivateResponseCacheControlFilter extends OncePerRequestFilter {
     if (path == null) {
       return true;
     }
-    return !(path.startsWith("/site/") || path.startsWith("/public/"));
+    return !(path.startsWith("/site/") || path.startsWith("/public/")
+        || path.equals("/admin/dashboard/overview") || path.equals("/users/summaries"));
   }
 
   /**

@@ -155,7 +155,7 @@ const rules = ref({
 const formRef = ref<any>()
 
 async function loadClubs() {
-  const result = await clubApi.list({ page: 1, pageSize: 100 })
+  const result = await clubApi.list()
   clubs.value = result?.list || result || []
   if (!selectedClubId.value && clubs.value.length) {
     selectedClubId.value = clubs.value[0].id
@@ -168,9 +168,8 @@ async function loadRoles() {
 }
 
 async function handleClubChange(clubId: any) {
-  await loadDepartments(clubId)
   query.value.departmentId = undefined
-  await fetchList()
+  await Promise.all([loadDepartments(clubId), fetchList()])
 }
 
 async function loadDepartments(clubId: any) {
@@ -180,12 +179,12 @@ async function loadDepartments(clubId: any) {
     return
   }
   const result = await clubApi.departments(clubId)
-  const departments = result?.list || result || []
+  const options = result?.list || result || []
   if (clubId === selectedClubId.value) {
-    departments.value = departments
+    departments.value = options
   }
   if (clubId === form.value.clubId || clubId === selectedClubId.value) {
-    dialogDepartments.value = departments
+    dialogDepartments.value = options
   }
 }
 
@@ -199,14 +198,14 @@ async function fetchList() {
     const result = await clubApi.positions(selectedClubId.value)
     const list = result?.list || result || []
     rows.value = query.value.departmentId
-      ? list.filter((item) => item.departmentId === query.value.departmentId)
+      ? list.filter((item: any) => item.departmentId === query.value.departmentId)
       : list
   } finally {
     loading.value = false
   }
 }
 
-function openDialog(row: any) {
+function openDialog(row?: any) {
   form.value = row
     ? {
         ...row,
@@ -222,12 +221,12 @@ function openDialog(row: any) {
         roleIds: [],
       }
   dialogDepartments.value = form.value.clubId === selectedClubId.value ? departments.value : []
-  loadDepartments(form.value.clubId)
+  if (form.value.clubId !== selectedClubId.value) void loadDepartments(form.value.clubId)
   dialogVisible.value = true
 }
 
 async function save() {
-  formRef.value.validate(async (valid) => {
+  formRef.value.validate(async (valid: boolean) => {
     if (!valid) return
     saving.value = true
     try {
@@ -264,14 +263,14 @@ function departmentName(departmentId: any) {
 
 function roleNames(roleIds: any) {
   return (roleIds || [])
-    .map((roleId) => roles.value.find((item) => item.id === roleId)?.name)
+    .map((roleId: number) => roles.value.find((item) => item.id === roleId)?.name)
     .filter(Boolean)
 }
 
 onMounted(async () => {
-  await Promise.all([loadClubs(), loadRoles()])
-  if (selectedClubId.value) {
-    await handleClubChange(selectedClubId.value)
-  }
+  await Promise.allSettled([
+    loadRoles(),
+    loadClubs().then(() => handleClubChange(selectedClubId.value)),
+  ])
 })
 </script>

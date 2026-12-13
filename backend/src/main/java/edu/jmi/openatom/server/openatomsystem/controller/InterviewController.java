@@ -41,11 +41,17 @@ public class InterviewController {
    */
   @GetMapping("/interviews")
   @SaCheckPermission("interview:list")
-  public Result<List<Interview>> list(
+  public Result<?> list(
       @RequestParam(required = false) Integer campaignId,
       @RequestParam(required = false) Integer applicationId,
       @RequestParam(required = false) Integer interviewerId,
-      @RequestParam(required = false) String status) {
+      @RequestParam(required = false) String status,
+      @RequestParam(required = false) Long page,
+      @RequestParam(required = false) Long pageSize) {
+    // 不带分页参数的选择器及旧客户端仍使用完整数组。
+    if (page != null || pageSize != null) {
+      return interviewService.page(campaignId, applicationId, interviewerId, status, page, pageSize);
+    }
     return interviewService.list(campaignId, applicationId, interviewerId, status);
   }
 

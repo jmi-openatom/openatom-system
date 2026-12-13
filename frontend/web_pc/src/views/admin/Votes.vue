@@ -333,7 +333,7 @@ function createOption(source: Record<string, any> = {}): OptionDraft {
 }
 
 async function loadClubs() {
-  const result = await clubApi.list({ page: 1, pageSize: 100 })
+  const result = await clubApi.list()
   clubs.value = result?.list || result || []
   if (!selectedClubId.value && clubs.value.length) selectedClubId.value = clubs.value[0].id
   await fetchList()
