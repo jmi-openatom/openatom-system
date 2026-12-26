@@ -1,0 +1,77 @@
+<Slide style={{ width: 1280, height: 720, background: '#0E3F8C', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ flexDirection: 'row', height: 648 }}>
+    <Box style={{ width: 740, height: 648, padding: '52px 40px 38px 72px', justifyContent: 'space-between' }}>
+      <Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+          <Text style={{ fontSize: 15, color: '#8FB0DC', letterSpacing: 5 }}>CHAPTER 04</Text>
+          <Text style={{ fontSize: 13, color: '#4A83D6', letterSpacing: 2 }}>STAY ON COURSE</Text>
+        </Box>
+        <Text style={{ fontSize: 62, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.2, marginBottom: 6 }}>行动与评估</Text>
+        <Text style={{ fontSize: 27, color: '#B9CBE8', marginBottom: 20 }}>怎么不跑偏</Text>
+        <Box style={{ width: 72, height: 4, background: '#3D7BD9', marginBottom: 22 }} />
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>风险要预判</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>六类风险逐条配应对动作，按可能性乘影响排序。</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>进度要核对</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>月、季、年三级复盘，用可验证的标志代替感觉。</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>路线要能改</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>五条红灯信号，信号一响就调整。</Text>
+          </Box>
+        </Box>
+      </Box>
+      <Box style={{ borderLeft: '3px solid #FFC107', paddingLeft: 16 }}>
+        <Text style={{ fontSize: 15, color: '#9FB8DC', lineHeight: 1.75 }}>计划的价值不在写得漂亮，而在于跑偏的时候能第一时间发现，并且知道先改哪一步。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ flex: 1, height: 648, background: '#16407F', padding: '40px 40px 34px 40px' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18 }}>
+        <Box>
+          <Text style={{ fontSize: 92, fontWeight: 'bold', color: '#4A83D6', lineHeight: 1 }}>04</Text>
+          <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 2, marginTop: 4 }}>本章 3 页 ／ 3 道闸门</Text>
+        </Box>
+        <Box style={{ alignItems: 'flex-end' }}>
+          <Box style={{ background: '#1A4A8F', padding: '5px 12px', marginBottom: 10 }}>
+            <Text style={{ fontSize: 12, color: '#8FB0DC', letterSpacing: 2 }}>CHAPTER 04</Text>
+          </Box>
+          <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 2 }}>PAGE</Text>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#FFFFFF' }}>13 — 15</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, gap: 12 }}>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>① 风险先摆上桌</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>按可能性乘影响排序，每条都配一个动作。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 14 · 六类风险清单</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>② 复核对账</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>用可验证的标志代替感觉良好。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 14 · 五条红灯信号</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>③ 允许改路线</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>信号一响就调整，不硬扛也不拖延。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 15 · 结语与下一步</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 72, background: '#0A2F6B', borderTop: '1px solid #1E4FA8', padding: '0 64px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#7B9CCB', letterSpacing: 3 }}>第四幕 · 守住节奏</Text>
+    <Text style={{ fontSize: 14, color: '#7B9CCB', letterSpacing: 1 }}>13 — 15 ／ 共 15 页　·　软件设计专业职业生涯规划</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,77 @@
+<Slide style={{ width: 1280, height: 720, background: '#0E3F8C', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ flexDirection: 'row', height: 648 }}>
+    <Box style={{ width: 740, height: 648, padding: '52px 40px 38px 72px', justifyContent: 'space-between' }}>
+      <Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+          <Text style={{ fontSize: 15, color: '#8FB0DC', letterSpacing: 5 }}>CHAPTER 01</Text>
+          <Text style={{ fontSize: 13, color: '#4A83D6', letterSpacing: 2 }}>KNOW YOURSELF</Text>
+        </Box>
+        <Text style={{ fontSize: 62, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.2, marginBottom: 6 }}>自我认知</Text>
+        <Text style={{ fontSize: 27, color: '#B9CBE8', marginBottom: 20 }}>我手上有什么牌</Text>
+        <Box style={{ width: 72, height: 4, background: '#3D7BD9', marginBottom: 22 }} />
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>技术栈四层闭环</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>前端、后端、数据库、部署，一个人能从头做到上线。</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>能力有真短板</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>八维自评里系统设计与沟通表达最低，都只有 2.5 分。</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>性格适合深耕</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>研究型加常规型，耐得住调试，不走纯商务路线。</Text>
+          </Box>
+        </Box>
+      </Box>
+      <Box style={{ borderLeft: '3px solid #FFC107', paddingLeft: 16 }}>
+        <Text style={{ fontSize: 15, color: '#9FB8DC', lineHeight: 1.75 }}>先把自己盘清楚，再谈去哪。这一章给出的三个结论，后面所有判断都从这里长出来。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ flex: 1, height: 648, background: '#16407F', padding: '40px 40px 34px 40px' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18 }}>
+        <Box>
+          <Text style={{ fontSize: 92, fontWeight: 'bold', color: '#4A83D6', lineHeight: 1 }}>01</Text>
+          <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 2, marginTop: 4 }}>本章 4 页 ／ 3 条结论</Text>
+        </Box>
+        <Box style={{ alignItems: 'flex-end' }}>
+          <Box style={{ background: '#1A4A8F', padding: '5px 12px', marginBottom: 10 }}>
+            <Text style={{ fontSize: 12, color: '#8FB0DC', letterSpacing: 2 }}>CHAPTER 01</Text>
+          </Box>
+          <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 2 }}>PAGE</Text>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#FFFFFF' }}>03 — 06</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, gap: 12 }}>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>① 手上有牌</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>全栈闭环，一个人能从需求一直走到上线。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 04 · 技术栈与三个项目</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>② 也有短板</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>深度不足，理论与表达是两块硬缺口。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 05 · 八维能力雷达</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>③ 适合深耕</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>耐得住调试，但不适合纯商务谈判路线。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 06 · SWOT 交叉策略</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 72, background: '#0A2F6B', borderTop: '1px solid #1E4FA8', padding: '0 64px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#7B9CCB', letterSpacing: 3 }}>第一幕 · 认知自我</Text>
+    <Text style={{ fontSize: 14, color: '#7B9CCB', letterSpacing: 1 }}>03 — 06 ／ 共 15 页　·　软件设计专业职业生涯规划</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,104 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ height: 84, background: '#0E3F8C', padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 15, color: '#FFFFFF', letterSpacing: 1 }}>03　目标与路径 · 怎么走</Text>
+    <Text style={{ fontSize: 14, color: '#8FB0DC', letterSpacing: 1 }}>软件设计专业职业生涯规划</Text>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', height: 592 }}>
+    <Box style={{ width: 320, background: '#0E3F8C', padding: '40px 32px', justifyContent: 'space-between' }}>
+      <Box>
+        <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 3, marginBottom: 16 }}>TEN-YEAR ROADMAP</Text>
+        <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35 }}>
+          十年<br />三段
+        </Text>
+        <Box style={{ width: 56, height: 4, background: '#3D7BD9', marginTop: 22 }} />
+      </Box>
+      <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.8 }}>
+        每个阶段都写一条可以验证的标志。目标如果不带验证条件，就只是愿望。
+      </Text>
+      <Box style={{ borderTop: '1px solid #2A559B', paddingTop: 14 }}>
+        <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#FFFFFF' }}>5 个节点</Text>
+        <Text style={{ fontSize: 14, color: '#8FB0DC', marginTop: 4 }}>从在校到技术负责人</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ flex: 1, padding: '32px 44px 24px 44px' }}>
+      <Box style={{ flex: 1 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, borderBottom: '2px solid #1E4FA8', paddingBottom: 10, marginBottom: 8 }}>
+          <Box style={{ width: 118 }}>
+            <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>时间轴</Text>
+          </Box>
+          <Box style={{ width: 14 }} />
+          <Box style={{ flex: 1, paddingLeft: 6, flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>角色目标</Text>
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>每段都有可验证标志</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, flex: 1, borderBottom: '1px solid #E5E7EB' }}>
+          <Box style={{ width: 118, alignItems: 'flex-end' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1E4FA8' }}>0 — 1 年</Text>
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>短期</Text>
+          </Box>
+          <Box style={{ width: 14, height: 14, borderRadius: 7, background: '#0E3F8C' }} />
+          <Box style={{ flex: 1, paddingLeft: 6 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1A2230', marginBottom: 4 }}>初级全栈 · 站稳脚跟</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568' }}>验证标志：转正，独立交付不少于 2 个业务模块</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, flex: 1, borderBottom: '1px solid #E5E7EB' }}>
+          <Box style={{ width: 118, alignItems: 'flex-end' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1E4FA8' }}>1 — 2 年</Text>
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>短期</Text>
+          </Box>
+          <Box style={{ width: 14, height: 14, borderRadius: 7, background: '#1E4FA8' }} />
+          <Box style={{ flex: 1, paddingLeft: 6 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1A2230', marginBottom: 4 }}>团队里可信赖的开发</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568' }}>验证标志：独立负责 1 个子系统，参与过一次线上故障复盘</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, flex: 1, borderBottom: '1px solid #E5E7EB' }}>
+          <Box style={{ width: 118, alignItems: 'flex-end' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1E4FA8' }}>2 — 3 年</Text>
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>中期</Text>
+          </Box>
+          <Box style={{ width: 14, height: 14, borderRadius: 7, background: '#3D7BD9' }} />
+          <Box style={{ flex: 1, paddingLeft: 6 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1A2230', marginBottom: 4 }}>全栈骨干 / 小组技术负责人</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568' }}>验证标志：主导一次技术方案评审，带教的新人转正</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, flex: 1, borderBottom: '1px solid #E5E7EB' }}>
+          <Box style={{ width: 118, alignItems: 'flex-end' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1E4FA8' }}>3 — 5 年</Text>
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>中期</Text>
+          </Box>
+          <Box style={{ width: 14, height: 14, borderRadius: 7, background: '#3D7BD9' }} />
+          <Box style={{ flex: 1, paddingLeft: 6 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1A2230', marginBottom: 4 }}>技术负责人 / 高级开发</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568' }}>验证标志：独立负责一个 0 到 1 的项目，薪资达同城中位以上</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, flex: 1 }}>
+          <Box style={{ width: 118, alignItems: 'flex-end' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1E4FA8' }}>5 — 10 年</Text>
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>长期</Text>
+          </Box>
+          <Box style={{ width: 14, height: 14, borderRadius: 7, background: '#8B97A8' }} />
+          <Box style={{ flex: 1, paddingLeft: 6 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1A2230', marginBottom: 4 }}>技术经理 或 独立开发者</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568' }}>验证标志：带 3—5 人团队交付，或独立产品有稳定收入</Text>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 44, padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>软件设计专业 · 职业生涯规划答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>11 / 15</Text>
+  </Box>
+</Slide>

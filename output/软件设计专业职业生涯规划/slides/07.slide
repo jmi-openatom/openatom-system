@@ -1,0 +1,77 @@
+<Slide style={{ width: 1280, height: 720, background: '#0E3F8C', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ flexDirection: 'row', height: 648 }}>
+    <Box style={{ width: 740, height: 648, padding: '52px 40px 38px 72px', justifyContent: 'space-between' }}>
+      <Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+          <Text style={{ fontSize: 15, color: '#8FB0DC', letterSpacing: 5 }}>CHAPTER 02</Text>
+          <Text style={{ fontSize: 13, color: '#4A83D6', letterSpacing: 2 }}>READ THE TABLE</Text>
+        </Box>
+        <Text style={{ fontSize: 62, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.2, marginBottom: 6 }}>环境分析</Text>
+        <Text style={{ fontSize: 27, color: '#B9CBE8', marginBottom: 20 }}>外面的牌桌</Text>
+        <Box style={{ width: 72, height: 4, background: '#3D7BD9', marginBottom: 22 }} />
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>写代码在贬值</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>AI 压缩的是只会写代码的那一档，不是所有技术岗。</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>全栈仍是刚需</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>中小团队要一人多能，这正是我的入口。</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>学历是标签不是结论</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>三道门、两条路，可以绕，也可以补。</Text>
+          </Box>
+        </Box>
+      </Box>
+      <Box style={{ borderLeft: '3px solid #FFC107', paddingLeft: 16 }}>
+        <Text style={{ fontSize: 15, color: '#9FB8DC', lineHeight: 1.75 }}>牌桌不由我定，但可以选坐哪一桌，也可以决定自己用什么牌型去打。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ flex: 1, height: 648, background: '#16407F', padding: '40px 40px 34px 40px' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18 }}>
+        <Box>
+          <Text style={{ fontSize: 92, fontWeight: 'bold', color: '#4A83D6', lineHeight: 1 }}>02</Text>
+          <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 2, marginTop: 4 }}>本章 3 页 ／ 3 条判断</Text>
+        </Box>
+        <Box style={{ alignItems: 'flex-end' }}>
+          <Box style={{ background: '#1A4A8F', padding: '5px 12px', marginBottom: 10 }}>
+            <Text style={{ fontSize: 12, color: '#8FB0DC', letterSpacing: 2 }}>CHAPTER 02</Text>
+          </Box>
+          <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 2 }}>PAGE</Text>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#FFFFFF' }}>07 — 09</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, gap: 12 }}>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>① 岗位在收缩</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>收缩的是只会写代码的那一档，不是所有技术岗。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 08 · 行业的四个判断</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>② 能力在咬合</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>我的结构与中小团队一人多能的需求高度匹配。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 09 · 岗位要求对账</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>③ 学历与作品</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>学历决定我从哪扇门进，作品决定进去后走多远。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 09 · 学历的三道门</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 72, background: '#0A2F6B', borderTop: '1px solid #1E4FA8', padding: '0 64px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#7B9CCB', letterSpacing: 3 }}>第二幕 · 看清牌桌</Text>
+    <Text style={{ fontSize: 14, color: '#7B9CCB', letterSpacing: 1 }}>07 — 09 ／ 共 15 页　·　软件设计专业职业生涯规划</Text>
+  </Box>
+</Slide>

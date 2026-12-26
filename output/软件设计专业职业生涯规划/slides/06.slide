@@ -1,0 +1,95 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ height: 84, background: '#0E3F8C', padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 15, color: '#FFFFFF', letterSpacing: 1 }}>01　自我认知 · 我手上有什么牌</Text>
+    <Text style={{ fontSize: 14, color: '#8FB0DC', letterSpacing: 1 }}>软件设计专业职业生涯规划</Text>
+  </Box>
+
+  <Box style={{ flex: 1, padding: '26px 40px 0 40px' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 8 }}>
+      <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#0E3F8C' }}>SWOT：交叉出动作，不是列清单</Text>
+      <Box style={{ alignItems: 'flex-end', paddingBottom: 4 }}>
+        <Text style={{ fontSize: 15, color: '#8B97A8' }}>S / W 是内部条件，O / T 是外部条件</Text>
+        <Text style={{ fontSize: 15, color: '#8B97A8', marginTop: 4 }}>两边交叉配对，才产出可执行策略</Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 1200, height: 3, background: '#1E4FA8', marginBottom: 20 }} />
+
+    <Box style={{ flexDirection: 'row', gap: 30, height: 470 }}>
+      {/* 左：2×2 矩阵 */}
+      <Box style={{ width: 660, gap: 10 }}>
+        <Box style={{ flexDirection: 'row', gap: 10, height: 192 }}>
+          <Box style={{ flex: 1, background: '#E8EFF8', borderTop: '4px solid #0E3F8C', padding: '14px 16px' }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#0E3F8C' }}>S</Text>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230' }}>优势</Text>
+            </Box>
+            <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.7 }}>
+              全栈闭环，一人可交付完整系统；自学快，上手新技术周期短；有真实上线项目；耐得住调试。
+            </Text>
+          </Box>
+          <Box style={{ flex: 1, background: '#F7F9FC', borderTop: '4px solid #8B97A8', padding: '14px 16px' }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#8B97A8' }}>W</Text>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230' }}>劣势</Text>
+            </Box>
+            <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.7 }}>
+              专科学历，校招简历关吃亏；广度有余深度不足；算法与理论基础薄弱；商务沟通能力弱。
+            </Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', gap: 10, height: 192 }}>
+          <Box style={{ flex: 1, background: '#F7F9FC', borderTop: '4px solid #3D7BD9', padding: '14px 16px' }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#3D7BD9' }}>O</Text>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230' }}>机会</Text>
+            </Box>
+            <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.7 }}>
+              中小团队与外包对"一人多能"需求稳定；AI 降低个体交付成本；专升本通道仍在；开源让作品可被看见。
+            </Text>
+          </Box>
+          <Box style={{ flex: 1, background: '#F7F9FC', borderTop: '4px solid #D9534F', padding: '14px 16px' }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#D9534F' }}>T</Text>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230' }}>威胁</Text>
+            </Box>
+            <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.7 }}>
+              AI 压缩初级编码岗；本科生下沉抢同一批岗位；技术栈迭代快；招聘收紧时学历筛选更严。
+            </Text>
+          </Box>
+        </Box>
+
+        <Box style={{ background: '#0E3F8C', padding: '12px 14px' }}>
+          <Text style={{ fontSize: 16, color: '#FFFFFF', lineHeight: 1.55, fontWeight: 'bold' }}>
+            判断：四象限只回答"我有什么"，不回答"我该做什么"——所以右边必须落地成动作。
+          </Text>
+        </Box>
+      </Box>
+
+      {/* 右：四条交叉策略 */}
+      <Box style={{ flex: 1, gap: 10 }}>
+        <Box style={{ background: '#F7F9FC', borderLeft: '4px solid #0E3F8C', padding: '12px 14px', height: 110 }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>SO　用优势吃机会</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.55 }}>以"一个人能交付完整系统"主攻中小团队与外包：这类雇主最缺能顶两个人的角色。</Text>
+        </Box>
+        <Box style={{ background: '#F7F9FC', borderLeft: '4px solid #1E4FA8', padding: '12px 14px', height: 110 }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 4 }}>ST　用优势挡威胁</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.55 }}>把 AI 当初级程序员用，我负责定义问题、审查结果、兜住质量——这个位置短期拿不走。</Text>
+        </Box>
+        <Box style={{ background: '#F7F9FC', borderLeft: '4px solid #3D7BD9', padding: '12px 14px', height: 110 }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#3D7BD9', marginBottom: 4 }}>WO　补短板抓机会</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.55 }}>专升本优先、自考兜底，再用证书与竞赛给学历加一层可验证背书。</Text>
+        </Box>
+        <Box style={{ background: '#F7F9FC', borderLeft: '4px solid #8B97A8', padding: '12px 14px', height: 110 }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#4A5568', marginBottom: 4 }}>WT　留退路降风险</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.55 }}>不押注"进大厂"，保留技术骨干与独立接单两条侧翼，降低单点失败风险。</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 44, padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>软件设计专业 · 职业生涯规划答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>06 / 15</Text>
+  </Box>
+</Slide>

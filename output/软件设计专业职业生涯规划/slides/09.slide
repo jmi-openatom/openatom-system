@@ -1,0 +1,102 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ height: 84, background: '#0E3F8C', padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 15, color: '#FFFFFF', letterSpacing: 1 }}>02　环境分析 · 外面的牌桌</Text>
+    <Text style={{ fontSize: 14, color: '#8FB0DC', letterSpacing: 1 }}>软件设计专业职业生涯规划</Text>
+  </Box>
+
+  <Box style={{ flex: 1, padding: '24px 40px 0 40px' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 8 }}>
+      <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#0E3F8C' }}>岗位要求 vs 我的现状：差距在哪</Text>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 6 }}>
+        <Box style={{ background: '#E8EFF8', padding: '6px 12px' }}>
+          <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>6 项对账</Text>
+        </Box>
+        <Box style={{ background: '#E8EFF8', padding: '6px 12px' }}>
+          <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>2 项达标</Text>
+        </Box>
+        <Box style={{ background: '#FDF3E3', padding: '6px 12px' }}>
+          <Text style={{ fontSize: 14, color: '#C77700', fontWeight: 'bold' }}>2 项部分达标</Text>
+        </Box>
+        <Box style={{ background: '#FBEDEB', padding: '6px 12px' }}>
+          <Text style={{ fontSize: 14, color: '#D9534F', fontWeight: 'bold' }}>2 项缺口明显</Text>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ width: 1200, height: 3, background: '#1E4FA8', marginBottom: 18 }} />
+
+    <Table
+      style={{ width: '100%', height: 380 }}
+      defaultTextStyle={{ fontSize: 17, textAlign: 'left', color: '#1A2230' }}
+      defaultCellStyle={{
+        border: {
+          left: { width: 1, color: '#D6DCE5' },
+          right: { width: 1, color: '#D6DCE5' },
+          top: { width: 1, color: '#D6DCE5' },
+          bottom: { width: 1, color: '#D6DCE5' },
+        },
+      }}
+      cells={[
+        [
+          { text: '要求类别', textStyle: { bold: true, color: '#FFFFFF', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+          { text: '招聘描述里的具体要求', textStyle: { bold: true, color: '#FFFFFF', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+          { text: '我的现状', textStyle: { bold: true, color: '#FFFFFF', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+          { text: '判定', textStyle: { bold: true, color: '#FFFFFF', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+        ],
+        [
+          { text: '硬技能 · 前端', textStyle: { bold: true } },
+          'Vue / React 之一精通，能独立完成中后台系统',
+          'Vue 2/3 熟练，能搭中后台',
+          { text: '达标', textStyle: { bold: true, color: '#0E3F8C' } },
+        ],
+        [
+          { text: '硬技能 · 后端', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '熟悉 Spring 生态，能设计 RESTful 接口', cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: 'Spring Boot 熟练，能分层设计', cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '达标', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#F7F9FC' } } },
+        ],
+        [
+          { text: '硬技能 · 数据', textStyle: { bold: true } },
+          'MySQL 优化、Redis 缓存、消息队列',
+          '会建表会缓存，消息队列未上手',
+          { text: '部分达标', textStyle: { bold: true, color: '#C77700' } },
+        ],
+        [
+          { text: '硬技能 · 工程', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: 'Git、Linux、Docker、CI/CD', cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '能部署上线，CI/CD 仅入门', cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '部分达标', textStyle: { bold: true, color: '#C77700' }, cellStyle: { background: { color: '#F7F9FC' } } },
+        ],
+        [
+          { text: '软技能', textStyle: { bold: true } },
+          '需求理解、跨角色沟通、文档能力',
+          '技术讲得清，业务讲不清',
+          { text: '明显不足', textStyle: { bold: true, color: '#D9534F' } },
+        ],
+        [
+          { text: '加分项', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '开源贡献、技术博客、竞赛奖项、云认证', cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '基本空白，只有代码仓库', cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '缺口明显', textStyle: { bold: true, color: '#D9534F' }, cellStyle: { background: { color: '#F7F9FC' } } },
+        ],
+      ]}
+    />
+
+    <Box style={{ flexDirection: 'row', gap: 16, marginTop: 18 }}>
+      <Box style={{ flex: 1, background: '#0E3F8C', padding: '14px 18px' }}>
+        <Text style={{ fontSize: 17, color: '#FFFFFF', lineHeight: 1.6, fontWeight: 'bold' }}>
+          判断：清单上"会不会"只是入场券，真正的分水岭是"有没有独立扛过一个模块从设计到上线"。
+        </Text>
+      </Box>
+      <Box style={{ width: 340, background: '#E8EFF8', padding: '14px 18px' }}>
+        <Text style={{ fontSize: 16, color: '#1E4FA8', lineHeight: 1.6 }}>
+          这一项我已有雏形，但还没把它讲成一个有说服力的故事。
+        </Text>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 44, padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>软件设计专业 · 职业生涯规划答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>09 / 15</Text>
+  </Box>
+</Slide>

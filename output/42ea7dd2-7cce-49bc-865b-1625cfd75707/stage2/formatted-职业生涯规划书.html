@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>软件设计专业职业生涯规划书</title>
+<style>
+/* 页面规则：正文页脚居中页码，封面无页码 */
+@page {
+  @bottom-center { content: counter(page); }
+}
+@page cover {
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+
+:root {
+  --ff-body: "宋体", SimSun, serif;
+  --ff-heading: "黑体", SimHei, sans-serif;
+  --fs-body: 12pt;
+  --fs-small: 10.5pt;
+  --fs-caption: 10pt;
+  --fs-h1: 15pt;
+  --fs-h2: 13pt;
+  --fs-h3: 11.5pt;
+  --fs-cover-tag: 12pt;
+  --fs-cover-en: 10.5pt;
+  --fs-cover-title: 30pt;
+  --fs-cover-sub: 13pt;
+  --fs-cover-meta: 12pt;
+  --fs-toc-title: 18pt;
+  --fs-toc-1: 12pt;
+  --fs-toc-2: 10.5pt;
+  --color-primary: #1565C0;
+  --color-deep: #0D47A1;
+  --color-text: #212121;
+  --color-muted: #546E7A;
+  --color-white: #FFFFFF;
+  --color-th-bg: #E8F0FA;
+  --color-border: #B9CCE3;
+  --color-surface: #F2F6FC;
+  --spacing-0: 0;
+  --spacing-2: 2pt;
+  --spacing-4: 4pt;
+  --spacing-5: 5pt;
+  --spacing-6: 6pt;
+  --spacing-8: 8pt;
+  --spacing-10: 10pt;
+  --spacing-12: 12pt;
+  --spacing-14: 14pt;
+  --spacing-16: 16pt;
+  --spacing-18: 18pt;
+  --spacing-20: 20pt;
+  --spacing-24: 24pt;
+  --spacing-60: 60pt;
+  --spacing-90: 90pt;
+  --spacing-110: 110pt;
+  --spacing-list: 1.8em;
+  --spacing-toc-indent: 1.6em;
+  --page-content-width: 15.6cm;
+}
+
+body {
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  color: var(--color-text);
+}
+
+/* 封面 */
+.cover-tag {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-tag);
+  letter-spacing: 0.35em;
+  color: var(--color-primary);
+  text-indent: var(--spacing-0);
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-6) var(--spacing-0);
+}
+.cover-en {
+  font-family: var(--ff-body);
+  font-size: var(--fs-cover-en);
+  color: var(--color-muted);
+  text-indent: var(--spacing-0);
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-90) var(--spacing-0);
+}
+.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-title);
+  font-weight: bold;
+  color: var(--color-deep);
+  text-indent: var(--spacing-0);
+  line-height: 1.4;
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-14) var(--spacing-0);
+}
+.cover-subtitle {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-sub);
+  color: var(--color-muted);
+  text-indent: var(--spacing-0);
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-110) var(--spacing-0);
+}
+.cover-meta {
+  font-family: var(--ff-body);
+  font-size: var(--fs-cover-meta);
+  color: var(--color-text);
+  text-indent: var(--spacing-0);
+  line-height: 2;
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-4) var(--spacing-0);
+}
+.cover-date {
+  font-family: var(--ff-body);
+  font-size: var(--fs-cover-meta);
+  color: var(--color-text);
+  text-indent: var(--spacing-0);
+  margin: var(--spacing-60) var(--spacing-0) var(--spacing-0) var(--spacing-0);
+}
+
+/* 目录 */
+.toc-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-toc-title);
+  font-weight: bold;
+  color: var(--color-deep);
+  letter-spacing: 0.4em;
+  text-indent: var(--spacing-0);
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-18) var(--spacing-0);
+}
+.toc-list, .toc-list ol { list-style: none; list-style-type: none; padding-left: var(--spacing-0); margin: var(--spacing-0); }
+.toc-list > li {
+  font-family: var(--ff-body);
+  font-size: var(--fs-toc-1);
+  line-height: 1.9;
+  text-indent: var(--spacing-0);
+  margin-bottom: var(--spacing-2);
+  color: var(--color-text);
+}
+.toc-list ol { padding-left: var(--spacing-toc-indent); }
+.toc-list ol li {
+  font-family: var(--ff-body);
+  font-size: var(--fs-toc-2);
+  line-height: 1.7;
+  text-indent: var(--spacing-0);
+  color: var(--color-muted);
+}
+.toc-list a { color: var(--color-text); text-decoration: none; }
+
+/* 章节标题 */
+h1.section-header {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: bold;
+  color: var(--color-white);
+  background-color: var(--color-primary);
+  text-align: left;
+  text-indent: var(--spacing-0);
+  line-height: 1.5;
+  padding: var(--spacing-6) var(--spacing-10);
+  margin: var(--spacing-20) var(--spacing-0) var(--spacing-12) var(--spacing-0);
+}
+h2 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: bold;
+  color: var(--color-deep);
+  border-left: 4pt solid var(--color-primary);
+  padding-left: var(--spacing-8);
+  text-align: left;
+  text-indent: var(--spacing-0);
+  line-height: 1.5;
+  margin: var(--spacing-16) var(--spacing-0) var(--spacing-8) var(--spacing-0);
+}
+h3 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h3);
+  font-weight: bold;
+  color: var(--color-primary);
+  text-align: left;
+  text-indent: var(--spacing-0);
+  line-height: 1.5;
+  margin: var(--spacing-12) var(--spacing-0) var(--spacing-6) var(--spacing-0);
+}
+
+/* 正文 */
+p {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: 1.75;
+  text-indent: 2em;
+  text-align: justify;
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-8) var(--spacing-0);
+  color: var(--color-text);
+}
+p.lead {
+  background-color: var(--color-surface);
+  border-left: 3pt solid var(--color-primary);
+  padding: var(--spacing-8) var(--spacing-10);
+  text-indent: 2em;
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-10) var(--spacing-0);
+}
+
+/* 执行摘要 */
+.executive-summary {
+  border-top: 2pt solid var(--color-primary);
+  border-bottom: 0.5pt solid var(--color-border);
+  padding: var(--spacing-10) var(--spacing-0);
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-18) var(--spacing-0);
+}
+p.es-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: bold;
+  color: var(--color-deep);
+  text-indent: var(--spacing-0);
+  margin: var(--spacing-0) var(--spacing-0) var(--spacing-6) var(--spacing-0);
+}
+
+/* 列表 */
+ul, ol { margin: var(--spacing-0) var(--spacing-0) var(--spacing-10) var(--spacing-0); padding-left: var(--spacing-list); }
+li {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  text-indent: var(--spacing-0);
+  margin-bottom: var(--spacing-5);
+  color: var(--color-text);
+}
+
+/* 表格 */
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--spacing-8) var(--spacing-0) var(--spacing-12) var(--spacing-0);
+}
+table.data-table th {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-small);
+  font-weight: bold;
+  color: var(--color-deep);
+  background-color: var(--color-th-bg);
+  border: 0.5pt solid var(--color-border);
+  text-align: center;
+  text-indent: var(--spacing-0);
+  padding: var(--spacing-5) var(--spacing-5);
+  line-height: 1.4;
+}
+table.data-table td {
+  font-family: var(--ff-body);
+  font-size: var(--fs-small);
+  color: var(--color-text);
+  border: 0.5pt solid var(--color-border);
+  text-align: left;
+  text-indent: var(--spacing-0);
+  padding: var(--spacing-5) var(--spacing-5);
+  line-height: 1.5;
+  vertical-align: top;
+}
+table.data-table td.c { text-align: center; }
+table.data-table td.b { font-family: var(--ff-heading); font-size: var(--fs-small); font-weight: bold; color: var(--color-deep); }
+p.sign {
+  text-align: right;
+  text-indent: var(--spacing-0);
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  margin: var(--spacing-18) var(--spacing-0) var(--spacing-0) var(--spacing-0);
+}
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-tag" style="text-align:center">大学生职业生涯规划</p>
+  <p class="cover-en" style="text-align:center">CAREER PLANNING FOR HIGHER VOCATIONAL STUDENTS</p>
+  <p class="cover-title" style="text-align:center">软件设计专业<br>职业生涯规划书</p>
+  <p class="cover-subtitle" style="text-align:center">—— 以全栈开发工程师为职业锚点的十年路径设计</p>
+  <p class="cover-meta" style="text-align:center">专　　业：软件设计　　方向：Web 全栈开发</p>
+  <p class="cover-meta" style="text-align:center">姓　　名：＿＿＿＿＿＿　　学　　号：＿＿＿＿＿＿</p>
+  <p class="cover-meta" style="text-align:center">指导教师：＿＿＿＿＿＿</p>
+  <p class="cover-date" style="text-align:center">二〇二六年十一月</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title" style="text-align:center">目　录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、写在前面：为什么是现在</a></li>
+    <li><a href="#section-2">二、自我认知：我手上有什么牌</a>
+      <ol>
+        <li><a href="#section-2-1">2.1　基本情况</a></li>
+        <li><a href="#section-2-2">2.2　技术栈盘点</a></li>
+        <li><a href="#section-2-3">2.3　性格与职业兴趣</a></li>
+        <li><a href="#section-2-4">2.4　能力雷达自评</a></li>
+        <li><a href="#section-2-5">2.5　SWOT 分析</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-3">三、职业与环境分析：外面的牌桌</a>
+      <ol>
+        <li><a href="#section-3-1">3.1　行业趋势的四个判断</a></li>
+        <li><a href="#section-3-2">3.2　岗位画像：全栈开发工程师要什么</a></li>
+        <li><a href="#section-3-3">3.3　学历现实：三道门与两条路</a></li>
+        <li><a href="#section-3-4">3.4　环境分析</a></li>
+        <li><a href="#section-3-5">3.5　机会窗口：校招与实习的时间线</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-4">四、职业目标定位</a>
+      <ol>
+        <li><a href="#section-4-1">4.1　职业锚</a></li>
+        <li><a href="#section-4-2">4.2　总目标</a></li>
+        <li><a href="#section-4-3">4.3　分阶段目标</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-5">五、实施路径：把目标拆成动作</a>
+      <ol>
+        <li><a href="#section-5-1">5.1　三条能力建设线</a></li>
+        <li><a href="#section-5-2">5.2　分阶段行动计划</a></li>
+        <li><a href="#section-5-3">5.3　作品集策略</a></li>
+        <li><a href="#section-5-4">5.4　求职策略</a></li>
+        <li><a href="#section-5-5">5.5　学历提升方案对比</a></li>
+        <li><a href="#section-5-6">5.6　每周固定动作</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-6">六、风险预判与应对</a></li>
+    <li><a href="#section-7">七、评估与调整机制</a></li>
+    <li><a href="#section-8">八、结语</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<div class="executive-summary">
+  <p class="es-title">内容提要</p>
+  <p>本规划书以"软件设计专业专科在读、已具备全栈开发能力"为起点，回答三个问题：我手上有什么牌、外面的牌桌是什么样、接下来每一步落在哪里。</p>
+  <p>核心结论是：以<strong>中小团队全栈开发岗</strong>为主攻入口，以<strong>Java 后端与数据库</strong>为纵深方向，用"作品集穿透学历关"；毕业 1 年内独立交付业务模块，3 年内成长为全栈骨干，5 年成为能对结果负责的技术负责人；学历短板通过"统招专升本优先、自考本科兜底"在 3 年内补平。全文所有目标均附可验证标志，配套季度核对机制与三条备选路径。</p>
+</div>
+
+<h1 class="section-header" id="section-1">一、写在前面：为什么是现在</h1>
+
+<p class="lead">我叫不出什么响亮的名号，只是高职软件设计专业的一名学生。三年学制走到后半程，课表上的专业课已经所剩不多，简历上空着的那一栏却越来越刺眼——这意味着，我即将从"学生"这个身份里被推出去，落到一个真实的、按交付结果付费的市场里。</p>
+
+<p>我并不是没有准备。从大一下学期开始，我就在做完整的项目：前端画页面、后端写接口、数据库建表、服务器上部署，一个人从需求走到上线。Vue 和 Spring Boot 是我最熟的一套组合，Node.js 写脚本和小型服务也顺手，Docker、Nginx、Linux 命令行这些"课本上不太考、工作时天天用"的东西，我也踩过不少坑。用行业里的说法，这叫"会全栈"。</p>
+
+<p>但"会"和"值钱"之间隔着一段距离。这段时间我反复想清楚了三个绕不过去的问题。</p>
+
+<p><strong>第一，学历是标签，不是结论。</strong>大专学历在简历筛选环节会让我失去一部分机会，这是事实，不需要自我安慰，也不该成为自我设限的理由。我需要的是找到那些"看作品多于看文凭"的入口，而不是抱怨门太窄。</p>
+
+<p><strong>第二，全栈是宽度，不是深度。</strong>会写前后端，在十人以下的小团队里是稀缺的性价比；但在需要技术攻坚的岗位上，"什么都会一点"约等于"什么都不精"。我必须在宽度之上，尽快长出一根足够硬的深度支柱。</p>
+
+<p><strong>第三，选择比努力更早发生。</strong>同样的三年，走"直接就业—积累项目—技术纵深"和走"专升本—延迟入场—提高起点"，通向的是两条不同的曲线。这两条路没有绝对的对错，但必须尽早选定一条，并且为它准备 Plan B。</p>
+
+<p>所以这份规划书不是许愿清单，也不是交给老师的作业。它是一份<strong>契约</strong>：我把自己现在的牌摊开，把外面的牌桌看清楚，然后写清楚接下来每一步要落在哪里、怎么验证自己有没有走偏。写完之后，它会被贴在书桌前，每季度拿出来对一次账。</p>
+
+<h1 class="section-header" id="section-2">二、自我认知：我手上有什么牌</h1>
+
+<h2 id="section-2-1">2.1　基本情况</h2>
+
+<p>软件设计专业，三年制高职，目前处于在校学习的后段，已完成专业核心课程，具备独立完成中小型 Web 系统开发的能力。学习方式以项目驱动为主：先定一个想做出来的东西，再倒推需要学什么。这种方式让我比同学习惯了"查文档、读报错、翻源码、问 AI 再自己验证"的循环，也让我较早接触到真实的工程环境，而不是停留在课堂练习。</p>
+
+<h2 id="section-2-2">2.2　技术栈盘点</h2>
+
+<p>我不打算在简历上堆砌名词，只写我能在没有外部帮助的情况下独立完成的部分。</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:15%">分层</th>
+      <th style="width:32%">掌握内容</th>
+      <th style="width:11%">熟练度</th>
+      <th style="width:42%">能独立做到什么</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">前端基础</td><td>HTML5 / CSS3 / JavaScript(ES6+)</td><td class="c">熟练</td><td>手写响应式页面，不依赖框架也能完成交互</td></tr>
+    <tr><td class="b">前端框架</td><td>Vue 2/3、Vue Router、Pinia、Element Plus</td><td class="c">熟练</td><td>独立搭建中后台管理系统，封装可复用组件</td></tr>
+    <tr><td class="b">前端工程</td><td>Vite / Webpack、Axios 封装、路由权限</td><td class="c">掌握</td><td>配置多环境打包、按需加载、接口统一拦截</td></tr>
+    <tr><td class="b">后端框架</td><td>Java + Spring Boot、MyBatis-Plus</td><td class="c">熟练</td><td>设计 RESTful 接口、分层架构、统一异常与日志</td></tr>
+    <tr><td class="b">后端补充</td><td>Node.js + Express、Python 脚本</td><td class="c">掌握</td><td>写中间层服务、爬虫与自动化脚本</td></tr>
+    <tr><td class="b">数据库</td><td>MySQL 设计、索引、多表关联；Redis 缓存</td><td class="c">掌握</td><td>设计三范式表结构，做基础慢查询优化</td></tr>
+    <tr><td class="b">部署运维</td><td>Linux 常用命令、Nginx、Docker、云服务器</td><td class="c">掌握</td><td>从零把项目部署到公网，配 HTTPS 与反向代理</td></tr>
+    <tr><td class="b">工程协作</td><td>Git / GitHub、接口文档、代码规范</td><td class="c">掌握</td><td>分支管理、Code Review、撰写 README</td></tr>
+    <tr><td class="b">辅助能力</td><td>AI 编程工具（辅助编码、代码审查）</td><td class="c">熟练</td><td>用 AI 提效，但能判断它给的东西对不对</td></tr>
+  </tbody>
+</table>
+
+<p><strong>三个代表性作品</strong>（描述的是真实完成过的项目类型）：</p>
+
+<p>一是<strong>校园二手交易平台</strong>，前后端分离，包含用户认证、商品发布、图片上传、站内消息、订单状态流转。它让我第一次完整面对"并发下单怎么办""图片存哪里""接口被别人乱调怎么防"这类课堂不会考的问题。</p>
+
+<p>二是<strong>实验室设备预约系统</strong>，核心难点在时间冲突校验与权限分级。这个项目让我理解了"业务规则比技术选型更难点"，也让我学会了先画状态机再写代码。</p>
+
+<p>三是<strong>个人博客 + 自动化部署</strong>，用 Docker 打包、Nginx 反代、GitHub Actions 自动构建。它本身没什么技术含量，但它把我从"本地跑得起来"推进到了"线上稳定跑着"。</p>
+
+<h2 id="section-2-3">2.3　性格与职业兴趣</h2>
+
+<p>做过两次职业倾向测评，霍兰德代码落在 <strong>RIC（研究型—研究型—常规型）</strong>附近，MBTI 结果偏 <strong>ISTJ / INTJ</strong> 区间。测评只是参照，更值得信的是行为证据：</p>
+
+<ul>
+  <li>遇到跑不通的报错，我会一直查到根因为止，而不是换个写法绕过去——这是研究型特质的直接体现；</li>
+  <li>我喜欢把混乱的东西整理成结构：目录、命名、注释、文档，看到整齐的工程结构会有明显的舒适感——常规型特质；</li>
+  <li>我对"从零做出一个能被人使用的系统"有持续的兴奋感，这种兴奋感在我做兼职改别人代码时明显减弱——说明我更需要"创造"而不是"维护"；</li>
+  <li>我的短板同样明显：不擅长在陌生场合主动社交，公开表达会紧张，对纯商务谈判类工作缺乏耐心。</li>
+</ul>
+
+<p>结论：我适合<strong>技术深耕型</strong>路径，不适合纯销售、纯运营方向；我需要刻意训练的是表达与协作，而不是强迫自己变成一个外向的人。</p>
+
+<h2 id="section-2-4">2.4　能力雷达自评</h2>
+
+<p>以 5 分为满分，对照全栈开发岗位的实际要求自评：</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:19%">能力维度</th>
+      <th style="width:10%">自评</th>
+      <th style="width:51%">判断依据</th>
+      <th style="width:20%">优先级</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">编码实现</td><td class="c">4.0</td><td>能独立完成中等复杂度业务模块</td><td class="c">保持</td></tr>
+    <tr><td class="b">系统设计</td><td class="c">2.5</td><td>能分层，但缺少高并发、分布式经验</td><td class="c">重点补</td></tr>
+    <tr><td class="b">数据库能力</td><td class="c">3.0</td><td>会建表会写 SQL，优化经验薄弱</td><td class="c">重点补</td></tr>
+    <tr><td class="b">工程化与部署</td><td class="c">3.5</td><td>能部署上线，CI/CD 仅入门</td><td class="c">提升</td></tr>
+    <tr><td class="b">调试排错</td><td class="c">4.0</td><td>能读日志、能定位、能查源码</td><td class="c">保持</td></tr>
+    <tr><td class="b">沟通表达</td><td class="c">2.5</td><td>技术讲得清，业务讲不清</td><td class="c">重点补</td></tr>
+    <tr><td class="b">学习能力</td><td class="c">4.5</td><td>自学新框架周期短，能看英文文档</td><td class="c">优势</td></tr>
+    <tr><td class="b">抗压与自律</td><td class="c">4.0</td><td>长期保持学习节奏</td><td class="c">优势</td></tr>
+  </tbody>
+</table>
+
+<p>这张表里最扎眼的是"系统设计 2.5"和"沟通表达 2.5"。前者决定我三年后能不能从"写代码的人"变成"设计方案的人"，后者决定我的技术价值能不能被别人看见。这两个短板，是后续计划里必须被重点安排的部分。</p>
+
+<h2 id="section-2-5">2.5　SWOT 分析</h2>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:12%">维度</th>
+      <th style="width:44%">有利因素</th>
+      <th style="width:44%">不利因素</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="c">内部</td>
+      <td><strong>S 优势：</strong>全栈闭环能力，一个人能交付完整系统；自学能力强，上手新技术快；有真实上线项目，不是纯课程作业；对技术有持续兴趣，耐得住调试</td>
+      <td><strong>W 劣势：</strong>学历为专科，校招简历关劣势明显；技术广度有余深度不足，缺少高并发、分布式实战；算法与计算机基础理论薄弱；表达与商务沟通能力弱</td>
+    </tr>
+    <tr>
+      <td class="c">外部</td>
+      <td><strong>O 机会：</strong>中小企业与外包市场对"一人多能"的全栈需求稳定；AI 工具降低了个体交付成本，独立开发者空间变大；专升本、职业本科通道仍在扩招；开源社区让作品可以被看见</td>
+      <td><strong>T 威胁：</strong>AI 编程工具正在压缩初级编码岗位；本科及以上毕业生持续下沉抢占同一批岗位；技术栈迭代快，两年不学即落后；行业周期波动，招聘收紧时学历筛选更严</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>交叉策略</strong>（SWOT 的真正用法不是罗列，而是配对出动作）：</p>
+
+<ul>
+  <li><strong>SO 增长型：</strong>用"能独立交付完整系统"的优势，去打中小企业和外包市场——这类雇主最缺的就是一个人能顶两个人的角色；同时把项目开源，让作品替我说话。</li>
+  <li><strong>ST 防御型：</strong>用 AI 工具提效而不是被它替代——把 AI 当成初级程序员来用，我负责定义问题、审查结果、兜住质量，这个位置短期内拿不走。</li>
+  <li><strong>WO 扭转型：</strong>用专升本或在职学历提升，补掉"简历关"这块短板；用考取权威证书与竞赛奖项，给学历加一层可验证的背书。</li>
+  <li><strong>WT 保守型：</strong>不把全部希望押在"进大厂"这一条路上，同时准备"中小企业技术骨干"和"独立接单、远程协作"两条侧翼路径，降低单点失败的风险。</li>
+</ul>
+
+<h1 class="section-header" id="section-3">三、职业与环境分析：外面的牌桌</h1>
+
+<h2 id="section-3-1">3.1　行业趋势的四个判断</h2>
+
+<p><strong>判断一：写代码本身正在贬值，定义问题正在升值。</strong>AI 编码工具已经能完成大量模板化、增删改查型的编码工作。这意味着"会写增删改查"不再是竞争力，"能判断该做什么、做出来对不对、出了问题怎么兜"才是。对我这种以业务开发为主的技术路线，这是一次必须完成的角色迁移。</p>
+
+<p><strong>判断二：全栈在中小规模团队里依然是刚需。</strong>大厂分工细，前后端分离得很彻底；但大量中小企业、外包公司、创业团队只有几个技术人员，他们要的是"一个人能把一个项目从需求做到上线"。这恰好是我的能力结构最匹配的市场，也是我最现实的入口。</p>
+
+<p><strong>判断三：岗位在细分，但"能独立负责一个业务域"的人始终稀缺。</strong>前端工程化、后端业务开发、全栈交付，三条线都在往深处走。三年经验之后，市场不再看你"会几个框架"，而看你"独立扛过什么"。</p>
+
+<p><strong>判断四：技术迭代在加速，学习能力本身就是核心竞争力。</strong>框架会换，语言会换，但"快速把新东西学到能用"的能力不会过期。这是我自评 4.5 分的那一项，应该被当成真正的资产来经营。</p>
+
+<h2 id="section-3-2">3.2　岗位画像：全栈开发工程师要什么</h2>
+
+<p>把主流招聘平台的岗位描述拆开，反复出现的要素其实高度收敛：</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:18%">类别</th>
+      <th style="width:52%">具体要求</th>
+      <th style="width:30%">我的现状</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">硬技能·前端</td><td>Vue / React 之一精通，能独立完成中后台</td><td>达标（Vue 熟练）</td></tr>
+    <tr><td class="b">硬技能·后端</td><td>Java / Node / Go 之一，熟悉 Spring 生态或同等框架</td><td>达标（Spring Boot）</td></tr>
+    <tr><td class="b">硬技能·数据</td><td>MySQL 设计与优化，Redis 缓存，消息队列</td><td>部分达标（消息队列待补）</td></tr>
+    <tr><td class="b">硬技能·工程</td><td>Git、Linux、Docker、CI/CD、接口规范</td><td>基本达标（CI/CD 待补）</td></tr>
+    <tr><td class="b">软技能</td><td>需求理解、跨角色沟通、文档能力</td><td>不足，需重点训练</td></tr>
+    <tr><td class="b">加分项</td><td>开源贡献、技术博客、竞赛奖项、云平台认证</td><td>缺口明显</td></tr>
+  </tbody>
+</table>
+
+<p>一个残酷但有用的观察：招聘要求里的"精通"往往只是"能独立干活"的客气说法。真正的分水岭不在技能清单的长度，而在<strong>有没有独立负责过一个完整业务模块从设计到上线的全过程</strong>。这一点我已经有了雏形，但需要把它讲成一个有说服力的故事。</p>
+
+<h2 id="section-3-3">3.3　学历现实：三道门与两条路</h2>
+
+<p>必须诚实地承认学历带来的结构性影响：</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:24%">入口</th>
+      <th style="width:22%">学历影响程度</th>
+      <th style="width:54%">我的可行策略</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">大型互联网公司校招</td><td>高，简历关大概率被系统过滤</td><td>不作为主路径，作为碰运气项；若有内推可尝试</td></tr>
+    <tr><td class="b">中小型科技公司 / 创业团队</td><td>中，技术面权重高于学历</td><td>主攻方向：用作品集和项目讲述穿透简历关</td></tr>
+    <tr><td class="b">外包 / 乙方公司</td><td>低，看重能否立刻上手</td><td>可作为跳板：快速积累真实项目与交付经验，1—2 年后跳甲方</td></tr>
+    <tr><td class="b">国企 / 事业单位信息岗</td><td>高，学历与考试是硬门槛</td><td>需先解决学历问题，纳入长期备选</td></tr>
+    <tr><td class="b">独立开发者 / 远程协作</td><td>极低，只看交付结果</td><td>长期侧翼路径，需要作品与口碑积累</td></tr>
+  </tbody>
+</table>
+
+<p>因此现实路径只有两条，且必须现在决定：</p>
+
+<ul>
+  <li><strong>路径 A（就业优先）：</strong>毕业即入职中小企业做全栈，用 2 年时间把"独立负责模块"变成"独立负责项目"，同时用自考、成考补学历，走经验换空间的曲线。</li>
+  <li><strong>路径 B（学历优先）：</strong>先专升本，用 2 年换取本科身份与更完整的计算机基础，再以应届本科生身份参加校招，起点更高但晚两年入场。</li>
+</ul>
+
+<p>我倾向于<strong>以路径 A 为主线，同时保留路径 B 的窗口期</strong>（大三下学期参加专升本考试，考得上就走 B，考不上立即全力转 A，不浪费一年）。这样做的理由是：两条路的前期准备高度重叠——项目、基础、算法都要练，不存在"选了 A 就放弃 B"的沉没成本。</p>
+
+<h2 id="section-3-4">3.4　环境分析</h2>
+
+<ul>
+  <li><strong>学校环境：</strong>专业课程覆盖了开发基础，但工程实践、代码规范、团队协作的训练偏少。这意味着校内的"及格线"远低于市场的"合格线"，我必须自己补齐这段差距，不能以课程结束作为学习结束。</li>
+  <li><strong>家庭环境：</strong>家庭对我从事技术工作持支持态度，但经济上不宜长期依赖，这决定了我不能选择"毕业后再脱产准备一年"的方案，必须保持"边工作边提升"的节奏。</li>
+  <li><strong>城市环境：</strong>目标城市锁定在有软件产业集群的一线或新一线城市（如杭州、成都、武汉、南京、深圳）。选择逻辑不是"城市好听"，而是"岗位密度高、跳槽成本低、技术社区活跃"。</li>
+  <li><strong>经济环境：</strong>行业招聘存在周期性收紧。应对方式不是等待回暖，而是让自己在收缩期依然属于"性价比最高那一档"——能独立交付、要价不离谱、学习速度快。</li>
+</ul>
+
+<h2 id="section-3-5">3.5　机会窗口：校招与实习的时间线</h2>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:26%">时间节点</th>
+      <th style="width:50%">关键动作</th>
+      <th style="width:24%">备注</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>大三上学期（当前）</td><td>完成作品集第三个项目，补齐消息队列与 CI/CD，开始刷题</td><td>打地基阶段</td></tr>
+    <tr><td>大三上期末</td><td>简历定稿、项目讲述逐字稿、模拟面试</td><td>提前 3 个月准备</td></tr>
+    <tr><td>大三下 3—4 月</td><td>投递实习 + 春招补录 + 专升本考试</td><td>双线并行</td></tr>
+    <tr><td>大三下 5—6 月</td><td>入职实习，边做边学</td><td>实习转正是最优路径</td></tr>
+    <tr><td>毕业当年 9—11 月</td><td>若未落实，参加秋招社招混合投递</td><td>保底窗口</td></tr>
+  </tbody>
+</table>
+
+<h1 class="section-header" id="section-4">四、职业目标定位</h1>
+
+<h2 id="section-4-1">4.1　职业锚</h2>
+
+<p>我的职业锚是<strong>技术/职能型</strong>为主、<strong>服务型</strong>为辅：我希望靠"把复杂问题解决掉"获得认可，而不是靠管理头衔；我希望我写的东西真的有人在用，而不只是存在于代码仓库里。</p>
+
+<h2 id="section-4-2">4.2　总目标</h2>
+
+<p>十年之内，成为<strong>能够独立负责一套完整业务系统、并对结果负责的技术负责人</strong>——既能设计方案，也能带人落地，还能和业务方把需求谈清楚。</p>
+
+<p>这个目标可以拆成一句更好检验的话：<strong>当我 32 岁的时候，我希望有人愿意把一整个项目交给我，并且不需要再派一个人来盯着我。</strong></p>
+
+<h2 id="section-4-3">4.3　分阶段目标</h2>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:9%">阶段</th>
+      <th style="width:11%">时间</th>
+      <th style="width:24%">身份目标</th>
+      <th style="width:28%">能力目标</th>
+      <th style="width:28%">可验证的标志</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="c">短期</td><td class="c">0—1 年</td><td>入职中小企业或外包公司，任初级全栈开发</td><td>独立完成一个业务模块的设计、开发、上线；熟悉团队协作流程</td><td>转正；独立交付不少于 2 个模块；代码评审严重问题不超过 1 处/千行</td></tr>
+    <tr><td class="c">短期</td><td class="c">1—2 年</td><td>团队内可信赖的开发</td><td>能接需求、能估工时、能兜线上问题</td><td>独立负责 1 个子系统；参与过一次线上故障排查与复盘</td></tr>
+    <tr><td class="c">中期</td><td class="c">2—3 年</td><td>全栈骨干 / 小组技术负责人</td><td>掌握系统设计与性能优化；能带 1—2 名新人</td><td>主导一次技术方案评审；带教新人转正</td></tr>
+    <tr><td class="c">中期</td><td class="c">3—5 年</td><td>技术负责人 / 高级开发</td><td>具备架构权衡能力；能对业务目标负责</td><td>独立负责一个完整项目从 0 到 1；薪资达到同城同岗位中位以上</td></tr>
+    <tr><td class="c">长期</td><td class="c">5—8 年</td><td>技术经理 或 独立开发者</td><td>团队管理 或 独立商业闭环</td><td>带 3—5 人团队交付，或独立产品有稳定收入</td></tr>
+    <tr><td class="c">长期</td><td class="c">8—10 年</td><td>技术负责人 / 技术合伙人</td><td>技术判断力 + 业务理解力</td><td>在某一垂直领域被同行认可（技术分享、开源项目、行业口碑）</td></tr>
+  </tbody>
+</table>
+
+<p>需要强调的是，这张表的每一行都写了一个"可验证的标志"。目标如果不带验证条件，就只是愿望。</p>
+
+<h1 class="section-header" id="section-5">五、实施路径：把目标拆成动作</h1>
+
+<h2 id="section-5-1">5.1　三条能力建设线</h2>
+
+<p><strong>第一条线：技术深度线。</strong>全栈的宽度已经够用，现在需要选一根柱子往下打。我选择以 <strong>Java 后端 + 数据库</strong>为主柱，原因有三：Spring 生态在国内企业级开发中占比最高；后端能力决定我能不能从"做页面"走到"做系统"；数据库与并发是面试与实战的共同硬需求。具体补强顺序是：MySQL 索引与执行计划 → Redis 缓存设计与穿透、雪崩 → 消息队列（RabbitMQ / Kafka）→ 分布式基础（锁、事务、幂等）→ 微服务拆分与治理。</p>
+
+<p><strong>第二条线：工程素养线。</strong>这是"学生代码"和"生产代码"的分界线。包括：Git 分支规范与代码评审、单元测试、日志与监控、CI/CD 流水线、代码可读性与命名、接口文档与版本管理。这条线不需要天赋，只需要刻意练习，性价比最高。</p>
+
+<p><strong>第三条线：表达与协作线。</strong>我把它单独列出来，因为它是我的真实短板。具体训练方式不靠"多社交"这种空话，而是三个可执行动作：每周写一篇技术笔记（训练结构化表达）、每次项目结束后写复盘（训练归因能力）、主动在团队里做一次技术分享（训练当众表达）。技术人最容易被低估的地方，就是讲不清楚自己做了什么。</p>
+
+<h2 id="section-5-2">5.2　分阶段行动计划</h2>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:17%">时间</th>
+      <th style="width:14%">阶段主题</th>
+      <th style="width:40%">关键动作</th>
+      <th style="width:29%">验收标准</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>当前—大三上期末</td><td class="c">补齐短板</td><td>完成第三个项目（含消息队列 + CI/CD）；刷题 150 道；简历与项目讲述定稿</td><td>项目可演示；简历通过 3 位学长或从业者点评；模拟面试不少于 2 次</td></tr>
+    <tr><td>大三下 1—3 月</td><td class="c">求职冲刺</td><td>投递 50 个以上岗位；参加 10 场以上面试；同步备考专升本</td><td>拿到不少于 2 个录用通知，或专升本录取</td></tr>
+    <tr><td>大三下 4—6 月</td><td class="c">入职适应</td><td>快速熟悉代码库与业务；主动承接小需求</td><td>3 个月内独立交付首个模块</td></tr>
+    <tr><td>毕业后 0—1 年</td><td class="c">站稳脚跟</td><td>每季度精读 1 个开源项目源码；建立个人技术笔记库</td><td>转正；能独立排查线上问题</td></tr>
+    <tr><td>1—2 年</td><td class="c">建立标签</td><td>选定垂直业务域（如电商、教育、医疗信息化）深耕；输出 10 篇技术文章</td><td>在团队内成为该业务域的第一咨询对象</td></tr>
+    <tr><td>2—3 年</td><td class="c">纵深突破</td><td>主导一次技术方案设计；学习架构与性能优化；启动学历提升</td><td>方案落地并产生可量化收益；学历提升入学</td></tr>
+    <tr><td>3—5 年</td><td class="c">角色转型</td><td>带新人、做技术评审、参与需求与排期</td><td>完成从"执行者"到"负责人"的身份切换</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-5-3">5.3　作品集策略</h2>
+
+<p>面试官不会因为我"学过"什么录用我，只会因为我"做出来"什么录用我。所以作品集必须按"能证明什么"来设计，而不是按"我会什么"来堆砌：</p>
+
+<ul>
+  <li><strong>项目一：业务完整度。</strong>一个能真实跑起来的完整系统（校园二手交易平台），证明我能走完需求—设计—开发—部署全流程。重点讲清楚遇到的真实问题与取舍。</li>
+  <li><strong>项目二：技术亮点。</strong>在某个点上做深（例如给预约系统加上并发控制与缓存优化），证明我不只是会调用接口，还能想清楚为什么这么写。</li>
+  <li><strong>项目三：工程规范。</strong>一个有 README、有接口文档、有 Docker 一键启动、有 CI 自动构建的仓库，证明我写的是"给别人看的代码"而不是"给自己跑的代码"。</li>
+</ul>
+
+<p>三个项目都要上线可访问，都要有可讲的故事。项目讲述统一用 <strong>STAR 结构</strong>：背景是什么、我的任务是什么、我具体做了什么、结果如何量化（响应时间从多少降到多少、支持多少并发、减少了多少人工操作）。</p>
+
+<h2 id="section-5-4">5.4　求职策略</h2>
+
+<ul>
+  <li><strong>简历：</strong>一页，技术栈只写能独立完成的，项目按"问题—方案—结果"写，量化的数字优先于形容词。</li>
+  <li><strong>投递：</strong>主攻中小企业与外包（学历权重低），辅以大厂内推（碰机会），同时关注技术社区的远程岗位。</li>
+  <li><strong>技术面：</strong>Java 基础与集合、JVM 内存模型、MySQL 索引与事务、Redis 常见问题、Spring 原理、计算机网络与操作系统基础，配合手写代码题。</li>
+  <li><strong>项目面：</strong>提前准备 3 个"深挖点"，每个都能连着追问三层（为什么用这个方案、不用会怎样、如果数据量涨十倍怎么办）。</li>
+  <li><strong>心态：</strong>前期被拒是常态，把每一次面试当成一次免费的岗位需求调研，记录被问倒的问题，一周内补齐。</li>
+</ul>
+
+<h2 id="section-5-5">5.5　学历提升方案对比</h2>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:19%">方式</th>
+      <th style="width:17%">时间成本</th>
+      <th style="width:22%">难度</th>
+      <th style="width:23%">社会认可度</th>
+      <th style="width:19%">适合阶段</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">统招专升本</td><td>全日制 2 年</td><td>较高，需应试准备</td><td>最高（第一学历本科）</td><td>大三下，仅一次机会</td></tr>
+    <tr><td class="b">自考本科</td><td>1.5—3 年，业余</td><td>中，科目多需坚持</td><td>中（非全日制）</td><td>在职期间并行</td></tr>
+    <tr><td class="b">成人高考</td><td>2.5—3 年，业余</td><td>低</td><td>中低</td><td>保底选项</td></tr>
+    <tr><td class="b">在职硕士（专硕）</td><td>2—3 年</td><td>高，需本科学历</td><td>较高</td><td>5 年后，视发展需要</td></tr>
+  </tbody>
+</table>
+
+<p>我的选择是：<strong>优先争取统招专升本</strong>（一次性机会，成本最低收益最高），若失败则在入职后启动自考本科，把学历短板在 3 年内补平。</p>
+
+<h2 id="section-5-6">5.6　每周固定动作</h2>
+
+<p>规划最容易失败的地方，是写得很宏大，然后死在"没有具体到每周"。所以我给自己定了一组不看心情、只看日历的动作：</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:16%">频次</th>
+      <th style="width:64%">动作</th>
+      <th style="width:20%">时长</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="c">每天</td><td>代码练习或项目推进</td><td class="c">不少于 1.5 小时</td></tr>
+    <tr><td class="c">每天</td><td>算法题 1—2 道</td><td class="c">30 分钟</td></tr>
+    <tr><td class="c">每周</td><td>精读一篇高质量技术文章并做笔记</td><td class="c">1 小时</td></tr>
+    <tr><td class="c">每周</td><td>写一篇技术笔记（哪怕只有 300 字）</td><td class="c">1 小时</td></tr>
+    <tr><td class="c">每月</td><td>复盘：本月学了什么、产出什么、哪里卡住</td><td class="c">1 小时</td></tr>
+    <tr><td class="c">每季度</td><td>对照本规划书核对进度，必要时调整</td><td class="c">2 小时</td></tr>
+  </tbody>
+</table>
+
+<h1 class="section-header" id="section-6">六、风险预判与应对</h1>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:26%">风险</th>
+      <th style="width:10%">可能性</th>
+      <th style="width:10%">影响</th>
+      <th style="width:54%">应对措施</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">AI 工具替代初级编码岗位</td><td class="c">高</td><td class="c">高</td><td>主动把 AI 纳入工作流，把角色从"写代码"上移到"定义问题、审查质量、兜住风险"；同时向业务理解与系统设计方向加深</td></tr>
+    <tr><td class="b">学历天花板限制晋升</td><td class="c">高</td><td class="c">中</td><td>三年内完成学历补强；用项目成果与带人经验对冲学历权重</td></tr>
+    <tr><td class="b">技术路线选错或被淘汰</td><td class="c">中</td><td class="c">中</td><td>以"计算机基础 + 工程能力"为不变内核，框架作为可替换外壳；每年评估一次技术方向</td></tr>
+    <tr><td class="b">长期加班导致健康与学习双透支</td><td class="c">中</td><td class="c">高</td><td>优先选择加班强度可控的公司；把学习动作拆小到每天固定时段，避免依赖大块时间</td></tr>
+    <tr><td class="b">行业周期下行，招聘收缩</td><td class="c">中</td><td class="c">高</td><td>保持 6 个月生活费的应急储备；维护技术社区与同行人脉；保留远程、外包收入渠道</td></tr>
+    <tr><td class="b">规划本身流于形式</td><td class="c">高</td><td class="c">中</td><td>把季度核对写进日历并设提醒；用"可验证标志"代替"感觉良好"</td></tr>
+  </tbody>
+</table>
+
+<p><strong>备选方案 B（技术路线受阻）：</strong>转向技术支持、实施顾问、测试开发等相邻岗位，这些岗位对学历要求相对宽松，且能保留技术积累，作为二次起跳的平台。</p>
+
+<p><strong>备选方案 C（组织形态变化）：</strong>若就业市场持续恶化，转向独立开发或小型工作室模式，依托全栈能力承接中小项目。这条路收入不稳定，但抗周期性更强，需要提前积累客户资源与作品口碑。</p>
+
+<h1 class="section-header" id="section-7">七、评估与调整机制</h1>
+
+<p>规划不是刻在石头上的。它需要一套能自我纠错的机制，否则一年之后我只会发现"计划赶不上变化"，却说不清变在哪里。</p>
+
+<p><strong>评估周期与指标：</strong></p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:14%">周期</th>
+      <th style="width:52%">评估内容</th>
+      <th style="width:34%">达标线</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="c">每月</td><td>技术笔记数量、算法题数量、项目推进进度</td><td>笔记不少于 4 篇，算法不少于 40 题，项目有可演示进展</td></tr>
+    <tr><td class="c">每季度</td><td>技能雷达各维度是否提升、简历是否需要更新</td><td>至少 1 个维度提升 0.5 分</td></tr>
+    <tr><td class="c">每半年</td><td>目标岗位的招聘要求是否变化、我的匹配度</td><td>匹配度不低于 70%</td></tr>
+    <tr><td class="c">每年</td><td>阶段目标是否达成、路径是否需要切换</td><td>完成当年"可验证标志"中至少 2 项</td></tr>
+  </tbody>
+</table>
+
+<p><strong>红灯信号</strong>（触发即调整，不拖延）：</p>
+
+<ol>
+  <li>连续两个月没有任何可演示的产出——说明执行力出了问题，需要砍掉低价值动作；</li>
+  <li>面试连续 5 次卡在同一个技术点——说明知识结构有硬缺口，立即定向补强；</li>
+  <li>所在岗位连续半年只做重复性增删改查——说明成长停滞，启动内部转岗或外部机会评估；</li>
+  <li>身体出现持续疲劳、失眠等信号——立即降低强度，健康是所有规划的前提；</li>
+  <li>行业出现结构性变化（如某技术栈被明确淘汰）——启动方向评估，必要时切换主线。</li>
+</ol>
+
+<h1 class="section-header" id="section-8">八、结语</h1>
+
+<p>写这份规划书的过程中，我最大的收获不是那张十年的目标表，而是被迫承认了两件事：我的起点确实比一些人低，我的短板确实比我自己以为的多。</p>
+
+<p>但这两件事都不构成放弃的理由。学历决定了我从哪一扇门进去，作品和能力决定了我进去之后能走多远。全栈给了我一个不错的开局——一个人就能把想法变成能跑的东西，这在任何一个时代都是稀有的能力。真正的问题从来不是"我能不能"，而是"我愿不愿意用三年、五年的时间，把'会做'变成'做得比别人好'"。</p>
+
+<p>我愿意。</p>
+
+<p>这份规划从今天起生效。三个月后我会回来改它——不是因为写错了，而是因为那时候的我，应该已经走到更远的地方，看得见现在看不见的东西。</p>
+
+<p class="sign">规划人：＿＿＿＿＿＿　　　＿＿＿＿年＿＿月＿＿日</p>
+
+<h2>附：主要参考方向</h2>
+
+<ol>
+  <li>目标岗位招聘信息（主流招聘平台全栈、后端开发岗位描述，用于能力项拆解）</li>
+  <li>行业技术趋势公开报告与技术社区年度总结</li>
+  <li>霍兰德职业兴趣测评、MBTI 性格类型测评结果</li>
+  <li>所在院校专业培养方案与专升本政策文件</li>
+  <li>个人项目实践记录与技术复盘笔记</li>
+</ol>
+
+</section>
+
+</body>
+</html>

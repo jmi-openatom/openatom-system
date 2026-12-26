@@ -1,0 +1,35 @@
+[[data-source]]
+comment = ""
+database = "openatom-db"
+driver = "mysql"
+host = "localhost"
+id = "cfb07f0d-9949-4ae6-8f4c-a5c16026d5c1"
+name = "openatom-db@localhost"
+port = 3306
+properties = []
+readOnly = false
+savePassword = false
+ssl = "prefer"
+sslCaFile = ""
+sslCertFile = ""
+sslKeyFile = ""
+url = ""
+urlOnly = false
+user = "root"
+vendor = ""
+
+[data-source.introspection]
+allDatabases = true
+allSchemas = true
+databases = []
+objectFilter = ""
+schemas = []
+showSystem = false
+showTemplates = false
+
+[data-source.options]
+defaultSchema = ""
+singleDatabase = false
+startupScript = ""
+timeZone = ""
+transaction = "auto"

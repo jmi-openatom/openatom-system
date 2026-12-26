@@ -1,0 +1,77 @@
+<Slide style={{ width: 1280, height: 720, background: '#0E3F8C', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ flexDirection: 'row', height: 648 }}>
+    <Box style={{ width: 740, height: 648, padding: '52px 40px 38px 72px', justifyContent: 'space-between' }}>
+      <Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+          <Text style={{ fontSize: 15, color: '#8FB0DC', letterSpacing: 5 }}>CHAPTER 03</Text>
+          <Text style={{ fontSize: 13, color: '#4A83D6', letterSpacing: 2 }}>PLOT THE PATH</Text>
+        </Box>
+        <Text style={{ fontSize: 62, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.2, marginBottom: 6 }}>目标与路径</Text>
+        <Text style={{ fontSize: 27, color: '#B9CBE8', marginBottom: 20 }}>怎么走</Text>
+        <Box style={{ width: 72, height: 4, background: '#3D7BD9', marginBottom: 22 }} />
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>1 年站稳</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>独立交付模块并转正，标志是能独立接一个完整需求。</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>3 年骨干</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>主导方案评审、带 1—2 名新人，能对结果负责。</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+          <Box style={{ width: 8, height: 8, background: '#FFC107', marginTop: 12 }} />
+          <Box>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>5 年负责人</Text>
+            <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.6, marginTop: 4 }}>独立负责一个从 0 到 1 的项目与小组。</Text>
+          </Box>
+        </Box>
+      </Box>
+      <Box style={{ borderLeft: '3px solid #FFC107', paddingLeft: 16 }}>
+        <Text style={{ fontSize: 15, color: '#9FB8DC', lineHeight: 1.75 }}>目标不是许愿，是把未来拆成一个个别人可以替你验收的动作。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ flex: 1, height: 648, background: '#16407F', padding: '40px 40px 34px 40px' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18 }}>
+        <Box>
+          <Text style={{ fontSize: 92, fontWeight: 'bold', color: '#4A83D6', lineHeight: 1 }}>03</Text>
+          <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 2, marginTop: 4 }}>本章 3 页 ／ 3 个阶段</Text>
+        </Box>
+        <Box style={{ alignItems: 'flex-end' }}>
+          <Box style={{ background: '#1A4A8F', padding: '5px 12px', marginBottom: 10 }}>
+            <Text style={{ fontSize: 12, color: '#8FB0DC', letterSpacing: 2 }}>CHAPTER 03</Text>
+          </Box>
+          <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 2 }}>PAGE</Text>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#FFFFFF' }}>10 — 12</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, gap: 12 }}>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>① 目标带条件</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>每个阶段都写一条别人可以替你验证的标志。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 11 · 十年三段目标</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>② 三线并行</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>深度、工程、表达三条线同时推进，不偏科。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 12 · 三条能力线</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1A4A8F', borderLeft: '4px solid #3D7BD9', padding: '14px 20px', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35, marginBottom: 6 }}>③ 路径可切换</Text>
+          <Text style={{ fontSize: 16, color: '#CFE0F5', lineHeight: 1.55 }}>专升本与就业双线并行，不留沉没成本。</Text>
+          <Text style={{ fontSize: 13, color: '#6E93C7', marginTop: 8, letterSpacing: 1 }}>详见 12 · 双线并行的取舍</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 72, background: '#0A2F6B', borderTop: '1px solid #1E4FA8', padding: '0 64px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#7B9CCB', letterSpacing: 3 }}>第三幕 · 设计路径</Text>
+    <Text style={{ fontSize: 14, color: '#7B9CCB', letterSpacing: 1 }}>10 — 12 ／ 共 15 页　·　软件设计专业职业生涯规划</Text>
+  </Box>
+</Slide>

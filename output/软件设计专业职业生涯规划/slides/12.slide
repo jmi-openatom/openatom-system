@@ -1,0 +1,90 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ height: 84, background: '#0E3F8C', padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 15, color: '#FFFFFF', letterSpacing: 1 }}>03　目标与路径 · 怎么走</Text>
+    <Text style={{ fontSize: 14, color: '#8FB0DC', letterSpacing: 1 }}>软件设计专业职业生涯规划</Text>
+  </Box>
+
+  <Box style={{ flex: 1, padding: '26px 40px 0 40px' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 8 }}>
+      <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#0E3F8C' }}>三条线同时推进：深度、工程、表达</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8', paddingBottom: 6 }}>宽度已经够用，缺的是纵深</Text>
+    </Box>
+    <Box style={{ width: 1200, height: 3, background: '#1E4FA8', marginBottom: 22 }} />
+
+    <Box style={{ flexDirection: 'row', gap: 20, height: 400 }}>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderTop: '5px solid #0E3F8C', padding: '22px 20px', justifyContent: 'space-between' }}>
+        <Box>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <FAIcon name='layer-group' style={{ fill: '#0E3F8C', width: 30, height: 30 }} />
+            <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#0E3F8C' }}>技术深度线</Text>
+          </Box>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.7 }}>
+            全栈的宽度够用，需要选一根柱子往下打：以 Java 后端与数据库为主柱。后端能力决定我能不能从"做页面"走到"做系统"。
+          </Text>
+          <Box style={{ marginTop: 14, gap: 6 }}>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>① MySQL 索引与执行计划</Text>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>② Redis 缓存与穿透、雪崩</Text>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>③ 消息队列（RabbitMQ / Kafka）</Text>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>④ 分布式基础：锁、事务、幂等</Text>
+          </Box>
+        </Box>
+        <Box style={{ borderTop: '1px solid #D6DCE5', paddingTop: 10 }}>
+          <Text style={{ fontSize: 15, color: '#0E3F8C', fontWeight: 'bold' }}>决定我能走多深</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderTop: '5px solid #1E4FA8', padding: '22px 20px', justifyContent: 'space-between' }}>
+        <Box>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <FAIcon name='code-branch' style={{ fill: '#1E4FA8', width: 30, height: 30 }} />
+            <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#1E4FA8' }}>工程素养线</Text>
+          </Box>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.7 }}>
+            这是"学生代码"和"生产代码"的分界线。这条线不需要天赋，只需要刻意练习，性价比最高。
+          </Text>
+          <Box style={{ marginTop: 14, gap: 6 }}>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>① Git 分支规范与代码评审</Text>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>② 单元测试与日志监控</Text>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>③ CI/CD 流水线与自动构建</Text>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>④ 接口文档与版本管理</Text>
+          </Box>
+        </Box>
+        <Box style={{ borderTop: '1px solid #D6DCE5', paddingTop: 10 }}>
+          <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold' }}>决定我交付得靠不靠谱</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderTop: '5px solid #D9534F', padding: '22px 20px', justifyContent: 'space-between' }}>
+        <Box>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <FAIcon name='comment-dots' style={{ fill: '#D9534F', width: 30, height: 30 }} />
+            <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#D9534F' }}>表达协作线</Text>
+          </Box>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.7 }}>
+            这是我的真实短板，也是最容易被低估的一条。技术人最吃亏的地方，就是讲不清自己做了什么。
+          </Text>
+          <Box style={{ marginTop: 14, gap: 6 }}>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>① 每周一篇技术笔记</Text>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>② 每个项目写一次复盘</Text>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>③ 主动做一次技术分享</Text>
+            <Text style={{ fontSize: 15, color: '#1A2230' }}>④ 用 STAR 结构讲项目</Text>
+          </Box>
+        </Box>
+        <Box style={{ borderTop: '1px solid #D6DCE5', paddingTop: 10 }}>
+          <Text style={{ fontSize: 15, color: '#D9534F', fontWeight: 'bold' }}>决定别人看不看得见</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ marginTop: 16, background: '#0E3F8C', padding: '14px 18px' }}>
+      <Text style={{ fontSize: 17, color: '#FFFFFF', lineHeight: 1.6, fontWeight: 'bold' }}>
+        三条线不是并列的三件事：深度决定上限，工程决定可信度，表达决定这三年的努力会不会被看见。
+      </Text>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 44, padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>软件设计专业 · 职业生涯规划答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>12 / 15</Text>
+  </Box>
+</Slide>

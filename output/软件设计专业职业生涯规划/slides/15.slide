@@ -1,0 +1,48 @@
+<Slide style={{ width: 1280, height: 720, background: '#0E3F8C', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ flexDirection: 'row', height: 720 }}>
+    <Box style={{ width: 820, padding: '0 48px 0 76px', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 15, color: '#8FB0DC', letterSpacing: 5, marginBottom: 26 }}>结 语　/　CLOSING</Text>
+      <Text style={{ fontSize: 50, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.45 }}>
+        学历决定我<br />从哪扇门进去，<br />能力决定我<br />进去之后能走多远。
+      </Text>
+      <Box style={{ width: 80, height: 4, background: '#3D7BD9', marginTop: 30, marginBottom: 24 }} />
+      <Text style={{ fontSize: 19, color: '#B9CBE8', lineHeight: 1.8 }}>
+        真正的问题从来不是"我能不能"，而是"我愿不愿意用三年、五年，把'会做'变成'做得比别人好'"。
+      </Text>
+    </Box>
+
+    <Box style={{ flex: 1, background: '#16407F', padding: '56px 40px', justifyContent: 'space-between' }}>
+      <Box>
+        <Text style={{ fontSize: 15, color: '#8FB0DC', letterSpacing: 2, marginBottom: 18 }}>这份规划的三条底线</Text>
+        <Box style={{ gap: 14 }}>
+          <Box style={{ flexDirection: 'row', gap: 10 }}>
+            <Text style={{ fontSize: 17, color: '#4A83D6', fontWeight: 'bold' }}>01</Text>
+            <Text style={{ fontSize: 17, color: '#CFE0F5', lineHeight: 1.6 }}>目标必须带可验证的标志</Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', gap: 10 }}>
+            <Text style={{ fontSize: 17, color: '#4A83D6', fontWeight: 'bold' }}>02</Text>
+            <Text style={{ fontSize: 17, color: '#CFE0F5', lineHeight: 1.6 }}>每个季度必须回来对一次账</Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', gap: 10 }}>
+            <Text style={{ fontSize: 17, color: '#4A83D6', fontWeight: 'bold' }}>03</Text>
+            <Text style={{ fontSize: 17, color: '#CFE0F5', lineHeight: 1.6 }}>方向可以改，但不能不改也不动</Text>
+          </Box>
+        </Box>
+      </Box>
+
+      <Box>
+        <Text style={{ fontSize: 54, fontWeight: 'bold', color: '#4A83D6', lineHeight: 1.2, letterSpacing: 6 }}>谢 谢</Text>
+        <Text style={{ fontSize: 16, color: '#B9CBE8', marginTop: 14, lineHeight: 1.8 }}>
+          请老师提问，也欢迎指出这份规划里想得还不够清楚的地方。
+        </Text>
+      </Box>
+
+      <Box style={{ borderTop: '1px solid #2A559B', paddingTop: 18 }}>
+        <Text style={{ fontSize: 16, color: '#FFFFFF', lineHeight: 1.8, fontWeight: 'bold' }}>
+          汇报人：＿＿＿＿＿＿
+        </Text>
+        <Text style={{ fontSize: 15, color: '#8FB0DC', marginTop: 6 }}>软件设计专业 · 二〇二六年十一月</Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

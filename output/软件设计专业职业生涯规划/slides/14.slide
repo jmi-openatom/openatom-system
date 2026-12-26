@@ -1,0 +1,100 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ height: 84, background: '#0E3F8C', padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 15, color: '#FFFFFF', letterSpacing: 1 }}>04　行动与评估 · 怎么不跑偏</Text>
+    <Text style={{ fontSize: 14, color: '#8FB0DC', letterSpacing: 1 }}>软件设计专业职业生涯规划</Text>
+  </Box>
+
+  <Box style={{ flex: 1, padding: '24px 40px 0 40px' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 8 }}>
+      <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#0E3F8C' }}>风险预判与五条红灯信号</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8', paddingBottom: 6 }}>可能性 × 影响，先摆到桌面上</Text>
+    </Box>
+    <Box style={{ width: 1200, height: 3, background: '#1E4FA8', marginBottom: 18 }} />
+
+    <Table
+      style={{ width: '100%', height: 296 }}
+      defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+      defaultCellStyle={{
+        border: {
+          left: { width: 1, color: '#D6DCE5' },
+          right: { width: 1, color: '#D6DCE5' },
+          top: { width: 1, color: '#D6DCE5' },
+          bottom: { width: 1, color: '#D6DCE5' },
+        },
+      }}
+      cells={[
+        [
+          { text: '风险', textStyle: { bold: true, color: '#FFFFFF', fontSize: 16 }, cellStyle: { background: { color: '#0E3F8C' } } },
+          { text: '可能性', textStyle: { bold: true, color: '#FFFFFF', fontSize: 16 }, cellStyle: { background: { color: '#0E3F8C' } } },
+          { text: '影响', textStyle: { bold: true, color: '#FFFFFF', fontSize: 16 }, cellStyle: { background: { color: '#0E3F8C' } } },
+          { text: '具体应对', textStyle: { bold: true, color: '#FFFFFF', fontSize: 16 }, cellStyle: { background: { color: '#0E3F8C' } } },
+        ],
+        [
+          { text: 'AI 替代初级编码岗', textStyle: { bold: true } },
+          { text: '高', textStyle: { color: '#D9534F', bold: true } },
+          { text: '高', textStyle: { color: '#D9534F', bold: true } },
+          '把 AI 纳入工作流，角色上移到定义问题、审查质量、兜住风险',
+        ],
+        [
+          { text: '学历天花板限制晋升', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '高', textStyle: { color: '#D9534F', bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '中', cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '三年内补学历，用项目成果与带人经验对冲', cellStyle: { background: { color: '#F7F9FC' } } },
+        ],
+        [
+          { text: '技术路线选错', textStyle: { bold: true } },
+          { text: '中' },
+          { text: '中' },
+          '以基础与工程能力为不变内核，框架当可替换外壳，每年评估一次',
+        ],
+        [
+          { text: '加班透支健康与学习', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '中', cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '高', textStyle: { color: '#D9534F', bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '选加班可控的公司，学习拆到每天固定时段', cellStyle: { background: { color: '#F7F9FC' } } },
+        ],
+        [
+          { text: '行业周期下行', textStyle: { bold: true } },
+          { text: '中' },
+          { text: '高', textStyle: { color: '#D9534F', bold: true } },
+          '留 6 个月应急储备，维护同行人脉，保留远程与外包渠道',
+        ],
+        [
+          { text: '规划本身流于形式', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '高', textStyle: { color: '#D9534F', bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '中', cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '季度核对写进日历，用可验证标志代替感觉良好', cellStyle: { background: { color: '#F7F9FC' } } },
+        ],
+      ]}
+    />
+
+    <Box style={{ marginTop: 18 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+        <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#D9534F' }}>五条红灯信号</Text>
+        <Text style={{ fontSize: 15, color: '#8B97A8' }}>触发即调整，不拖延</Text>
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 12 }}>
+        <Box style={{ flex: 1, background: '#FDF2F2', borderLeft: '3px solid #D9534F', padding: '10px 12px' }}>
+          <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>连续两个月<br />没有可演示产出</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#FDF2F2', borderLeft: '3px solid #D9534F', padding: '10px 12px' }}>
+          <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>面试连续 5 次<br />卡在同一个技术点</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#FDF2F2', borderLeft: '3px solid #D9534F', padding: '10px 12px' }}>
+          <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>岗位连续半年<br />只做重复增删改查</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#FDF2F2', borderLeft: '3px solid #D9534F', padding: '10px 12px' }}>
+          <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>出现持续疲劳<br />与失眠等身体信号</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#FDF2F2', borderLeft: '3px solid #D9534F', padding: '10px 12px' }}>
+          <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>所在技术栈<br />被明确淘汰</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 44, padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>软件设计专业 · 职业生涯规划答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>14 / 15</Text>
+  </Box>
+</Slide>

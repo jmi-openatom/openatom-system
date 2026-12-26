@@ -1,0 +1,117 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ height: 84, background: '#0E3F8C', padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 15, color: '#FFFFFF', letterSpacing: 1 }}>01　自我认知 · 我手上有什么牌</Text>
+    <Text style={{ fontSize: 14, color: '#8FB0DC', letterSpacing: 1 }}>软件设计专业职业生涯规划</Text>
+  </Box>
+
+  <Box style={{ flex: 1, padding: '26px 40px 0 40px' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 8 }}>
+      <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#0E3F8C' }}>能力雷达：两个 2.5 分决定天花板</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8', paddingBottom: 6 }}>对照全栈岗位要求自评，5 分制</Text>
+    </Box>
+    <Box style={{ width: 1200, height: 3, background: '#1E4FA8', marginBottom: 24 }} />
+
+    <Box style={{ flexDirection: 'row', gap: 40, height: 478 }}>
+      {/* 左：巨型数字 */}
+      <Box style={{ width: 400, background: '#F0F5FC', borderTop: '5px solid #D9534F', padding: '22px 24px', justifyContent: 'space-between' }}>
+        <Box>
+          <Text style={{ fontSize: 15, color: '#D9534F', fontWeight: 'bold', letterSpacing: 2 }}>唯一的两个低分项</Text>
+          <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 6 }}>
+            <Text style={{ fontSize: 112, fontWeight: 'bold', color: '#D9534F', lineHeight: 1 }}>2.5</Text>
+            <Text style={{ fontSize: 22, color: '#4A5568', paddingBottom: 14 }}>/ 5.0</Text>
+          </Box>
+          <Text style={{ fontSize: 21, color: '#1A2230', fontWeight: 'bold', marginTop: 6 }}>系统设计　·　沟通表达</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.75 }}>
+            前者决定我三年后能不能从"写代码的人"变成"设计方案的人"；后者决定我的技术价值能不能被别人看见。
+          </Text>
+          <Box style={{ marginTop: 14, background: '#FFFFFF', borderLeft: '3px solid #D9534F', padding: '10px 12px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.6, fontWeight: 'bold' }}>
+              编码 4.0 只保证"有活干"，这两项才决定"能不能往上走"。
+            </Text>
+          </Box>
+        </Box>
+      </Box>
+
+      {/* 右：八维评分条 */}
+      <Box style={{ flex: 1, justifyContent: 'space-between' }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Text style={{ fontSize: 17, color: '#1A2230', width: 110 }}>编码实现</Text>
+          <Box style={{ flex: 1, height: 22, background: '#EDF1F7' }}>
+            <Box style={{ width: '80%', height: 22, background: '#1E4FA8' }} />
+          </Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E4FA8', width: 46, textAlign: 'right' }}>4.0</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Text style={{ fontSize: 17, color: '#1A2230', width: 110 }}>系统设计</Text>
+          <Box style={{ flex: 1, height: 22, background: '#EDF1F7' }}>
+            <Box style={{ width: '50%', height: 22, background: '#D9534F' }} />
+          </Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#D9534F', width: 46, textAlign: 'right' }}>2.5</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Text style={{ fontSize: 17, color: '#1A2230', width: 110 }}>数据库能力</Text>
+          <Box style={{ flex: 1, height: 22, background: '#EDF1F7' }}>
+            <Box style={{ width: '60%', height: 22, background: '#3D7BD9' }} />
+          </Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#3D7BD9', width: 46, textAlign: 'right' }}>3.0</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Text style={{ fontSize: 17, color: '#1A2230', width: 110 }}>工程化部署</Text>
+          <Box style={{ flex: 1, height: 22, background: '#EDF1F7' }}>
+            <Box style={{ width: '70%', height: 22, background: '#3D7BD9' }} />
+          </Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#3D7BD9', width: 46, textAlign: 'right' }}>3.5</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Text style={{ fontSize: 17, color: '#1A2230', width: 110 }}>调试排错</Text>
+          <Box style={{ flex: 1, height: 22, background: '#EDF1F7' }}>
+            <Box style={{ width: '80%', height: 22, background: '#1E4FA8' }} />
+          </Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E4FA8', width: 46, textAlign: 'right' }}>4.0</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Text style={{ fontSize: 17, color: '#1A2230', width: 110 }}>沟通表达</Text>
+          <Box style={{ flex: 1, height: 22, background: '#EDF1F7' }}>
+            <Box style={{ width: '50%', height: 22, background: '#D9534F' }} />
+          </Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#D9534F', width: 46, textAlign: 'right' }}>2.5</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Text style={{ fontSize: 17, color: '#1A2230', width: 110 }}>学习能力</Text>
+          <Box style={{ flex: 1, height: 22, background: '#EDF1F7' }}>
+            <Box style={{ width: '90%', height: 22, background: '#0E3F8C' }} />
+          </Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C', width: 46, textAlign: 'right' }}>4.5</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Text style={{ fontSize: 17, color: '#1A2230', width: 110 }}>抗压自律</Text>
+          <Box style={{ flex: 1, height: 22, background: '#EDF1F7' }}>
+            <Box style={{ width: '80%', height: 22, background: '#1E4FA8' }} />
+          </Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E4FA8', width: 46, textAlign: 'right' }}>4.0</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', gap: 22, marginTop: 6 }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Box style={{ width: 14, height: 14, background: '#0E3F8C' }} />
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>≥ 4.0 可依赖</Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Box style={{ width: 14, height: 14, background: '#3D7BD9' }} />
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>3.0–3.5 待补</Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Box style={{ width: 14, height: 14, background: '#D9534F' }} />
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>&lt; 3.0 短板</Text>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 44, padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>软件设计专业 · 职业生涯规划答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>05 / 15</Text>
+  </Box>
+</Slide>

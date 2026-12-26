@@ -1,0 +1,104 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'PingFang SC' }}>
+  {/* 母版 A3：深蓝顶条 */}
+  <Box style={{ height: 84, background: '#0E3F8C', padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 15, color: '#FFFFFF', letterSpacing: 1 }}>01　自我认知 · 我手上有什么牌</Text>
+    <Text style={{ fontSize: 14, color: '#8FB0DC', letterSpacing: 1 }}>软件设计专业职业生涯规划</Text>
+  </Box>
+
+  <Box style={{ flex: 1, padding: '26px 40px 0 40px' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 8 }}>
+      <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#0E3F8C' }}>技术栈：能独立交付的那部分</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8', paddingBottom: 6 }}>只写不需要外部帮助就能完成的能力</Text>
+    </Box>
+    <Box style={{ width: 1200, height: 3, background: '#1E4FA8', marginBottom: 22 }} />
+
+    <Box style={{ flexDirection: 'row', gap: 26, height: 470 }}>
+      {/* 左：四层能力分层 */}
+      <Box style={{ width: 690, gap: 12 }}>
+        <Box style={{ flexDirection: 'row', gap: 0, height: 106, background: '#E8EFF8', borderLeft: '5px solid #0E3F8C', padding: '14px 18px', alignItems: 'center' }}>
+          <Box style={{ width: 128 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>前端层</Text>
+            <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4 }}>界面与交互</Text>
+          </Box>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5 }}>HTML/CSS/ES6+　Vue 2/3　Pinia　Element Plus　Vite</Text>
+            <Text style={{ fontSize: 15, color: '#3D7BD9', marginTop: 6 }}>独立搭建中后台系统，封装可复用组件</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', gap: 0, height: 106, background: '#E8EFF8', borderLeft: '5px solid #1E4FA8', padding: '14px 18px', alignItems: 'center' }}>
+          <Box style={{ width: 128 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>服务层</Text>
+            <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4 }}>业务与接口</Text>
+          </Box>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5 }}>Java　Spring Boot　MyBatis-Plus　Node.js / Express</Text>
+            <Text style={{ fontSize: 15, color: '#3D7BD9', marginTop: 6 }}>RESTful 接口设计、分层架构、统一异常与日志</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', gap: 0, height: 106, background: '#E8EFF8', borderLeft: '5px solid #3D7BD9', padding: '14px 18px', alignItems: 'center' }}>
+          <Box style={{ width: 128 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>数据层</Text>
+            <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4 }}>存储与缓存</Text>
+          </Box>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5 }}>MySQL 索引与多表关联　Redis 缓存设计与失效策略</Text>
+            <Text style={{ fontSize: 15, color: '#3D7BD9', marginTop: 6 }}>三范式表结构设计、基础慢查询优化</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', gap: 0, height: 106, background: '#F0F5FC', borderLeft: '5px solid #8B97A8', padding: '14px 18px', alignItems: 'center' }}>
+          <Box style={{ width: 128 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>运行层</Text>
+            <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4 }}>部署与协作</Text>
+          </Box>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5 }}>Linux　Nginx 反向代理　Docker　Git 分支管理</Text>
+            <Text style={{ fontSize: 15, color: '#3D7BD9', marginTop: 6 }}>从零把项目部署到公网，配 HTTPS 与自动构建</Text>
+          </Box>
+        </Box>
+      </Box>
+
+      {/* 右：解读 */}
+      <Box style={{ flex: 1, justifyContent: 'space-between' }}>
+        <Box>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230', lineHeight: 1.45, marginBottom: 14 }}>
+            全栈的价值不在"会得多"，<br />而在"一个人能跑完整条链路"
+          </Text>
+          <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.75 }}>
+            十人以下的团队、外包交付、创业早期，最贵的是沟通成本，最便宜的是一个能自己把链路跑通的人。这三层四段的闭环，正是中小团队最缺的角色，也是我目前最现实的入口。
+          </Text>
+          <Box style={{ marginTop: 18, gap: 10 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderBottom: '1px solid #E5E7EB', paddingBottom: 8 }}>
+              <Text style={{ fontSize: 14, color: '#FFFFFF', background: '#1E4FA8', padding: '2px 8px' }}>项目 A</Text>
+              <Text style={{ fontSize: 16, color: '#1A2230' }}>校园二手交易平台</Text>
+              <Text style={{ fontSize: 14, color: '#8B97A8' }}>订单状态流转 / 图片上传</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderBottom: '1px solid #E5E7EB', paddingBottom: 8 }}>
+              <Text style={{ fontSize: 14, color: '#FFFFFF', background: '#3D7BD9', padding: '2px 8px' }}>项目 B</Text>
+              <Text style={{ fontSize: 16, color: '#1A2230' }}>实验室设备预约系统</Text>
+              <Text style={{ fontSize: 14, color: '#8B97A8' }}>时间冲突校验 / 权限分级</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Text style={{ fontSize: 14, color: '#FFFFFF', background: '#8B97A8', padding: '2px 8px' }}>项目 C</Text>
+              <Text style={{ fontSize: 16, color: '#1A2230' }}>博客 + 自动化部署</Text>
+              <Text style={{ fontSize: 14, color: '#8B97A8' }}>Docker / 反向代理</Text>
+            </Box>
+          </Box>
+        </Box>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #D6DCE5', borderTop: '4px solid #1E4FA8', padding: '16px 18px' }}>
+          <Text style={{ fontSize: 15, color: '#D9534F', fontWeight: 'bold', marginBottom: 8 }}>但要承认的前提</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.7 }}>
+            四层里最上面两层我熟练，下面两层只是"掌握"。宽度够用，深度不够——这正是后面要补的地方。
+          </Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 44, padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>软件设计专业 · 职业生涯规划答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>04 / 15</Text>
+  </Box>
+</Slide>

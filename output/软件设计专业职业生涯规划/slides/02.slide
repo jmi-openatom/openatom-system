@@ -1,0 +1,67 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ flexDirection: 'row', height: 676 }}>
+    {/* 左侧深蓝导航栏 */}
+    <Box style={{ width: 400, background: '#0E3F8C', padding: '56px 44px', justifyContent: 'space-between' }}>
+      <Box>
+        <Text style={{ fontSize: 14, color: '#8FB0DC', letterSpacing: 4, marginBottom: 18 }}>CONTENTS</Text>
+        <Text style={{ fontSize: 62, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.2 }}>目录</Text>
+        <Box style={{ width: 64, height: 4, background: '#3D7BD9', marginTop: 22 }} />
+      </Box>
+      <Box>
+        <Text style={{ fontSize: 20, color: '#FFFFFF', lineHeight: 1.8, fontWeight: 'bold' }}>
+          我是谁　→　外面怎样
+        </Text>
+        <Text style={{ fontSize: 20, color: '#FFFFFF', lineHeight: 1.8, fontWeight: 'bold' }}>
+          往哪走　→　怎么不跑偏
+        </Text>
+        <Text style={{ fontSize: 15, color: '#8FB0DC', marginTop: 20, lineHeight: 1.8 }}>
+          四章不是四个板块，而是一条推理链：先盘清手牌，再看清牌桌，才谈得上出牌，最后还得留一个能随时修正的开关。
+        </Text>
+      </Box>
+    </Box>
+
+    {/* 右侧章节列表 */}
+    <Box style={{ flex: 1, padding: '40px 56px 32px 56px', gap: 0 }}>
+      <Box style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 24, paddingTop: 14, paddingBottom: 14, borderBottom: '1px solid #D6DCE5' }}>
+        <Text style={{ fontSize: 42, fontWeight: 'bold', color: '#1E4FA8', width: 84 }}>01</Text>
+        <Box style={{ flex: 1 }}>
+          <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1A2230', marginBottom: 6 }}>自我认知 · 我手上有什么牌</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568' }}>技术栈四层闭环　/　八维能力自评　/　SWOT 交叉策略</Text>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#8B97A8' }}>P03</Text>
+      </Box>
+
+      <Box style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 24, paddingTop: 14, paddingBottom: 14, borderBottom: '1px solid #D6DCE5' }}>
+        <Text style={{ fontSize: 42, fontWeight: 'bold', color: '#1E4FA8', width: 84 }}>02</Text>
+        <Box style={{ flex: 1 }}>
+          <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1A2230', marginBottom: 6 }}>环境分析 · 外面的牌桌</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568' }}>行业四个判断　/　岗位要求对账　/　学历三道门</Text>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#8B97A8' }}>P07</Text>
+      </Box>
+
+      <Box style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 24, paddingTop: 14, paddingBottom: 14, borderBottom: '1px solid #D6DCE5' }}>
+        <Text style={{ fontSize: 42, fontWeight: 'bold', color: '#1E4FA8', width: 84 }}>03</Text>
+        <Box style={{ flex: 1 }}>
+          <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1A2230', marginBottom: 6 }}>目标与路径 · 怎么走</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568' }}>十年三段可验证目标　/　深度·工程·表达三条能力线</Text>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#8B97A8' }}>P10</Text>
+      </Box>
+
+      <Box style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 24, paddingTop: 14, paddingBottom: 14 }}>
+        <Text style={{ fontSize: 42, fontWeight: 'bold', color: '#1E4FA8', width: 84 }}>04</Text>
+        <Box style={{ flex: 1 }}>
+          <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1A2230', marginBottom: 6 }}>行动与评估 · 怎么不跑偏</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568' }}>六类风险预判　/　五条红灯信号　/　季度核对机制</Text>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#8B97A8' }}>P13</Text>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 44, background: '#F7F9FC', borderTop: '1px solid #D6DCE5', padding: '0 56px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>软件设计专业 · 职业生涯规划答辩</Text>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>共 4 章 · 15 页 · 全程约 8 分钟</Text>
+  </Box>
+</Slide>

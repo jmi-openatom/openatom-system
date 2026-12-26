@@ -1,0 +1,89 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'PingFang SC' }}>
+  <Box style={{ height: 84, background: '#0E3F8C', padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 15, color: '#FFFFFF', letterSpacing: 1 }}>02　环境分析 · 外面的牌桌</Text>
+    <Text style={{ fontSize: 14, color: '#8FB0DC', letterSpacing: 1 }}>软件设计专业职业生涯规划</Text>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', height: 592 }}>
+    {/* 左：色块标题栏 */}
+    <Box style={{ width: 320, background: '#0E3F8C', padding: '40px 32px', justifyContent: 'space-between' }}>
+      <Box>
+        <Text style={{ fontSize: 13, color: '#8FB0DC', letterSpacing: 3, marginBottom: 16 }}>KEY JUDGEMENTS</Text>
+        <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.35 }}>
+          四条<br />判断
+        </Text>
+        <Box style={{ width: 56, height: 4, background: '#3D7BD9', marginTop: 22 }} />
+      </Box>
+      <Text style={{ fontSize: 16, color: '#B9CBE8', lineHeight: 1.8 }}>
+        行业在变，但变的不是全部。真正要判断的是：哪一部分在被替代，哪一部分在被需要。
+      </Text>
+      <Box style={{ borderTop: '1px solid #2A559B', paddingTop: 14 }}>
+        <Text style={{ fontSize: 14, color: '#8FB0DC', lineHeight: 1.7 }}>
+          来源：个人对招聘信息的持续观察，非权威统计。
+        </Text>
+      </Box>
+    </Box>
+
+    {/* 右：四条判断 */}
+    <Box style={{ flex: 1, padding: '30px 44px 24px 44px' }}>
+      <Box style={{ flex: 1, gap: 0 }}>
+        <Box style={{ flex: 1, flexDirection: 'row', gap: 20, alignItems: 'center', borderBottom: '1px solid #D6DCE5' }}>
+          <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#3D7BD9', width: 54 }}>01</Text>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230', marginBottom: 6 }}>写代码在贬值，定义问题在升值</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.6 }}>
+              AI 已能完成大量模板化编码，所以"会写增删改查"不再是竞争力，"知道该写什么、结果对不对"才是。
+            </Text>
+          </Box>
+          <Box style={{ width: 210, background: '#E8EFF8', padding: '10px 12px' }}>
+            <Text style={{ fontSize: 14, color: '#1E4FA8', lineHeight: 1.55 }}>对我：角色必须上移一层</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flex: 1, flexDirection: 'row', gap: 20, alignItems: 'center', borderBottom: '1px solid #D6DCE5' }}>
+          <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#3D7BD9', width: 54 }}>02</Text>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230', marginBottom: 6 }}>全栈在中小团队仍是刚需</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.6 }}>
+              大厂分工细，但大量中小企业、外包与创业团队只有几个人，他们要的是"一个人从需求做到上线"。
+            </Text>
+          </Box>
+          <Box style={{ width: 210, background: '#E8EFF8', padding: '10px 12px' }}>
+            <Text style={{ fontSize: 14, color: '#1E4FA8', lineHeight: 1.55 }}>对我：这里是最咬合的入口</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flex: 1, flexDirection: 'row', gap: 20, alignItems: 'center', borderBottom: '1px solid #D6DCE5' }}>
+          <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#3D7BD9', width: 54 }}>03</Text>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230', marginBottom: 6 }}>能独立负责业务域的人始终稀缺</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.6 }}>
+              三年经验之后，市场不再问你"会几个框架"，只问"你独立扛过什么"。
+            </Text>
+          </Box>
+          <Box style={{ width: 210, background: '#E8EFF8', padding: '10px 12px' }}>
+            <Text style={{ fontSize: 14, color: '#1E4FA8', lineHeight: 1.55 }}>对我：尽早选定垂直业务域</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flex: 1, flexDirection: 'row', gap: 20, alignItems: 'center' }}>
+          <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#3D7BD9', width: 54 }}>04</Text>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230', marginBottom: 6 }}>技术迭代在加速，学习力本身就是资产</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.6 }}>
+              框架会换、语言会换，但"快速把新东西学到能用"的能力不会过期。
+            </Text>
+          </Box>
+          <Box style={{ width: 210, background: '#E8EFF8', padding: '10px 12px' }}>
+            <Text style={{ fontSize: 14, color: '#1E4FA8', lineHeight: 1.55 }}>对我：这是自评 4.5 的那一项</Text>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ height: 44, padding: '0 40px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 13, color: '#8B97A8' }}>软件设计专业 · 职业生涯规划答辩</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>08 / 15</Text>
+  </Box>
+</Slide>
