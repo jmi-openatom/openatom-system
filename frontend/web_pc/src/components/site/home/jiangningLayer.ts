@@ -9,13 +9,18 @@ import { LIGHTHOUSE_ID } from './campusLabels'
 
 export async function loadJiangning(): Promise<typeof campusLandmarkLayer> {
   const response = await fetch(modelUrl)
-  if (!response.ok) throw new Error('校园模型加载失败')
+  if (!response.ok) throw new Error(`校园模型加载失败，HTTP ${response.status}（${modelUrl}）`)
+  if (response.headers.get('content-type')?.includes('text/html'))
+    throw new Error(`校园模型地址返回了 HTML，请检查静态资源配置（${modelUrl}）`)
   let data = await response.arrayBuffer()
   // Some CDNs already send Content-Encoding: gzip.
-  if (new Uint8Array(data)[0] === 31)
+  const header = new Uint8Array(data)
+  if (header[0] === 0x1f && header[1] === 0x8b)
     data = await new Response(
       new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip')),
     ).arrayBuffer()
+  if (data.byteLength < 12 || new DataView(data).getUint32(0, true) !== 0x46546c67)
+    throw new Error(`校园模型缺少有效的 glTF 二进制文件头（${modelUrl}）`)
   const { scene: world } = await new GLTFLoader().parseAsync(data, '')
   const updateWindows = refineCampus(world)
   const materials = new Set<THREE.MeshStandardMaterial>()
