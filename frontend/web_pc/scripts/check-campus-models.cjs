@@ -181,3 +181,89 @@ for (const theme of ['light', 'dark']) {
   model.root.traverse((object) => object.geometry?.dispose())
   model.materials.forEach((material) => material.dispose())
 }
+
+// Verify the primary Mapbox layer separately from the procedural fallback.
+const { gunzipSync } = require('node:zlib')
+const glb = gunzipSync(readFileSync('src/assets/campus/jiangning.glb.gz'))
+assert.equal(glb.toString('ascii', 0, 4), 'glTF')
+assert.equal(glb.readUInt32LE(8), glb.length)
+const jsonEnd = 20 + glb.readUInt32LE(12)
+const gltf = JSON.parse(glb.toString('utf8', 20, jsonEnd))
+const tour = JSON.parse(readFileSync('src/components/site/home/jiangning.json', 'utf8'))
+assert.deepEqual(tour.boundary[0], tour.boundary.at(-1))
+assert.equal(gltf.nodes.filter((n) => n.extras.ground).length, 1)
+const nodeIds = new Set(gltf.nodes.map((node) => node.extras.sourceId))
+for (const place of tour.places) {
+  assert(nodeIds.has(place.id), 'Missing model: ' + place.name)
+  assert(place.pts.length >= 3 && place.pts.flat().every(Number.isFinite))
+}
+for (const f of source.features)
+  assert(
+    tour.places.some((p) => p.catalog === f.id),
+    'Missing catalog mapping: ' + f.properties.name,
+  )
+const ground = gltf.nodes.find((n) => n.extras.ground)
+const primitive = gltf.meshes[ground.mesh].primitives[0]
+const bounds = gltf.accessors[primitive.attributes.POSITION]
+assert.deepEqual(bounds.min.slice(0, 2), [-750, -750])
+assert.deepEqual(bounds.max.slice(0, 2), [750, 750])
+console.log({ tourPlaces: tour.places.length, nodes: gltf.nodes.length })
+
+// Build the photo-based additions on the actual flat-colour meshes without
+// requiring a browser or decoding any textures.
+buildSync({
+  entryPoints: ['src/components/site/home/campusFacades.ts'],
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  alias: { three: require.resolve('three') },
+  external: [require.resolve('three')],
+  outfile: join(outputDir, 'facades.cjs'),
+})
+const { refineCampus } = require(join(outputDir, 'facades.cjs'))
+const scene = new THREE.Group()
+for (const node of gltf.nodes) {
+  const primitive = gltf.meshes[node.mesh].primitives[0]
+  if (!node.extras.sourceId || primitive.attributes.COLOR_0 === undefined) continue
+  const geometry = new THREE.BufferGeometry()
+  for (const name of ['POSITION', 'COLOR_0']) {
+    const accessor = gltf.accessors[primitive.attributes[name]]
+    const view = gltf.bufferViews[accessor.bufferView]
+    const start = jsonEnd + 8 + view.byteOffset
+    const values = new Float32Array(
+      glb.buffer.slice(glb.byteOffset + start, glb.byteOffset + start + view.byteLength),
+    )
+    geometry.setAttribute(
+      name === 'POSITION' ? 'position' : 'color',
+      new THREE.BufferAttribute(values, 3),
+    )
+  }
+  const mesh = new THREE.Mesh(geometry)
+  mesh.userData = node.extras
+  scene.add(mesh)
+}
+const changeLight = refineCampus(scene)
+const frames = scene.getObjectByName('近景窗框')
+assert(frames?.count > 1000, 'Missing window trim')
+const lab = scene.children.find((m) => m.userData.sourceId === -10 && m.isInstancedMesh)
+assert(lab, 'Missing E207 plaque')
+lab.computeBoundingBox()
+assert(
+  lab.boundingBox.min.y > 7 && lab.boundingBox.max.y < 9,
+  'E207 should be above the second-floor windows',
+)
+for (const obj of scene.children)
+  if (obj.isInstancedMesh)
+    assert(obj.instanceMatrix.array.every(Number.isFinite), 'Invalid facade transform')
+const windows = scene.children.find(
+  (m) => m.userData.sourceId === -10 && m.geometry.attributes.color,
+).geometry.attributes.color
+const originalWindows = windows.array.slice()
+changeLight(true)
+assert(
+  windows.array.some((v, i) => v !== originalWindows[i]),
+  'No lit windows',
+)
+changeLight(false)
+assert.deepEqual(windows.array, originalWindows)
+console.log({ windowTrim: frames.count, lab: 'E207' })

@@ -15,6 +15,17 @@
         { 'is-loaded': mapLoaded, 'map-canvas--background': props.background },
       ]"
     ></div>
+    <button
+      v-if="props.interactive"
+      ref="labMarker"
+      class="lab-marker"
+      hidden
+      aria-label="定位至德楼二楼 E207 社团实验室"
+      @click="focusLab"
+    >
+      <b>{{ tour.clubLab.code }}</b
+      >{{ tour.clubLab.name }}
+    </button>
     <div aria-hidden="true" class="map-atmosphere"></div>
     <div aria-hidden="true" class="map-grain"></div>
     <div
@@ -40,6 +51,7 @@ import {
 import { CAMPUS_DETAILS } from './campusDetails'
 import type { MapMouseEvent } from 'mapbox-gl'
 import { CAMPUS_BUILDINGS, CAMPUS_LABELS, LIGHTHOUSE_ID } from './campusLabels'
+import * as tour from './jiangning'
 import type { campusLandmarkLayer } from './campusLandmark'
 
 type MapboxCameraOptions = Record<string, unknown>
@@ -64,10 +76,12 @@ const props = withDefaults(
 )
 
 const mapContainer = ref<HTMLElement>()
+const labMarker = ref<HTMLButtonElement>()
 const mapError = ref('')
 const mapLoaded = ref(false)
 const spacePanActive = ref(false)
 const emit = defineEmits<{ selectBuilding: [id: string | number | null] }>()
+let useTour = false
 let makeLandmark: typeof campusLandmarkLayer | undefined
 let landmark: ReturnType<typeof campusLandmarkLayer> | undefined
 let selectedBuilding: string | number | null = null
@@ -128,6 +142,22 @@ const campusCamera = {
 function getCampusCamera() {
   if (!map || !mapContainer.value) return campusCamera
   const { clientWidth: width, clientHeight: height } = mapContainer.value
+  if (useTour) {
+    // Match the tour’s 44° vertical field of view and 0.905 rad elevation.
+    const portrait = width < height
+    const distance =
+      width < height * 0.86
+        ? Math.min(1980, Math.max(1610, (850 * height) / width))
+        : Math.max(1360, (1270 * height) / width + 235)
+    const metresPerPixel = (2 * distance * Math.tan((22 * Math.PI) / 180)) / height
+    return {
+      center: tour.lngLat(portrait ? -38 : 3, portrait ? 143 : 226),
+      pitch: 38.15,
+      bearing: 0,
+      zoom: Math.max(14.1, Math.log2((360 * tour.eastScale) / (512 * metresPerPixel))),
+      padding: { top: 0, right: 0, bottom: 0, left: props.interactive && width >= 1050 ? 210 : 0 },
+    }
+  }
   const overview = map.cameraForBounds(CAMPUS_BOUNDS, {
     pitch: 52,
     bearing: -20,
@@ -220,7 +250,7 @@ function stylePalette(theme: ResolvedTheme) {
 }
 
 function addTerrain() {
-  if (!map || map.getSource('oa-terrain')) return
+  if (!map || useTour || map.getSource('oa-terrain')) return
 
   map.addSource('oa-terrain', {
     type: 'raster-dem',
@@ -271,8 +301,9 @@ function addCampusLandscape() {
     type: 'geojson',
     attribution:
       '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-    data: { type: 'Feature', properties: {}, geometry: CAMPUS_BOUNDARY },
+    data: { type: 'Feature', properties: {}, geometry: useTour ? tour.perimeter : CAMPUS_BOUNDARY },
   })
+  if (useTour) return
   map.addSource('oa-campus-landscape', { type: 'geojson', data: campusLandscape })
   map.addLayer(
     {
@@ -411,7 +442,7 @@ function add3dBuildings() {
         'source-layer': 'building',
         type: 'fill-extrusion',
         minzoom: 14,
-        filter: ['!', CAMPUS_BUILDING_FILTER],
+        filter: useTour ? ['>', ['distance', tour.extent], 0] : ['!', CAMPUS_BUILDING_FILTER],
         paint: {
           'fill-extrusion-color': [
             'interpolate',
@@ -455,7 +486,10 @@ function add3dBuildings() {
   const campusColors = campusPalette(resolvedTheme.value)
   // Local campus geometry remains available even when a basemap is missing
   // these buildings. Campus footprints are excluded from the surrounding layer.
-  map.addSource('oa-campus-buildings', { type: 'geojson', data: campusBuildings })
+  map.addSource('oa-campus-buildings', {
+    type: 'geojson',
+    data: useTour ? tour.footprints : campusBuildings,
+  })
   const buildingHeight = ['coalesce', ['get', 'height'], 18]
   const campusHeight = ['interpolate', ['linear'], ['zoom'], 14, 0, 15.2, buildingHeight]
   map.addLayer(
@@ -486,7 +520,7 @@ function add3dBuildings() {
           15.2,
           ['coalesce', ['get', 'min_height'], 0],
         ],
-        'fill-extrusion-opacity': ['step', ['zoom'], 1, ARCHITECTURE_MIN_ZOOM, 0],
+        'fill-extrusion-opacity': useTour ? 0 : ['step', ['zoom'], 1, ARCHITECTURE_MIN_ZOOM, 0],
         'fill-extrusion-cast-shadows': false,
         'fill-extrusion-vertical-gradient': true,
         'fill-extrusion-ambient-occlusion-intensity': 0.25,
@@ -525,7 +559,7 @@ function add3dBuildings() {
           ['+', buildingHeight, 0.6],
         ],
         'fill-extrusion-base': campusHeight,
-        'fill-extrusion-opacity': ['step', ['zoom'], 1, ARCHITECTURE_MIN_ZOOM, 0],
+        'fill-extrusion-opacity': useTour ? 0 : ['step', ['zoom'], 1, ARCHITECTURE_MIN_ZOOM, 0],
         'fill-extrusion-cast-shadows': false,
         'fill-extrusion-vertical-gradient': false,
       },
@@ -537,7 +571,10 @@ function add3dBuildings() {
 function addCampusLabels() {
   if (!map || map.getSource('oa-campus-labels')) return
   const dark = resolvedTheme.value === 'dark'
-  map.addSource('oa-campus-labels', { type: 'geojson', data: CAMPUS_LABELS })
+  map.addSource('oa-campus-labels', {
+    type: 'geojson',
+    data: useTour ? tour.labels : CAMPUS_LABELS,
+  })
   map.addLayer({
     id: 'oa-campus-labels',
     type: 'symbol',
@@ -563,7 +600,43 @@ function addCampusLabels() {
   })
 }
 
+function positionLabMarker() {
+  const marker = labMarker.value
+  if (!marker || !map || !useTour) return
+  const visible = props.showLabels && map.getZoom() >= 17.1 && Math.abs(map.getBearing()) < 78
+  marker.hidden = !visible
+  if (!visible) return
+  const p = map.project(tour.labLocation, tour.clubLab.y + 0.35)
+  marker.style.transform =
+    'translate(' + p.x + 'px,' + p.y + 'px) translate(-50%,calc(-100% - 29px))'
+}
+function focusLab() {
+  if (!map?.getSource('oa-campus-buildings')) {
+    pendingFocus = tour.clubLab.code
+    return
+  }
+  if (!useTour) {
+    focusBuilding(tour.clubLab.buildingId)
+    return
+  }
+  clearSelection()
+  emit('selectBuilding', null)
+  const narrow = (mapContainer.value?.clientWidth ?? 0) < 700
+  map.flyTo({
+    center: tour.labLocation,
+    zoom: narrow ? 19.45 : 19.75,
+    bearing: 0,
+    pitch: 66,
+    offset: narrow ? [0, 150] : [0, 60],
+    duration: 1050,
+    essential: false,
+  })
+}
 function focusBuilding(id: string | number) {
+  if (id === tour.clubLab.code) {
+    focusLab()
+    return
+  }
   const building = CAMPUS_BUILDINGS.find((item) => String(item.id) === String(id))
   if (!building) return
   if (!map?.getSource('oa-campus-buildings')) {
@@ -582,9 +655,14 @@ function focusBuilding(id: string | number) {
   else {
     map.setFeatureState({ source: 'oa-campus-buildings', id: building.id }, { selected: true })
     map.flyTo({
-      center: building.center,
-      zoom: 17.5,
-      pitch: 56,
+      center: (useTour && tour.targets.get(building.id)?.center) || building.center,
+      zoom: useTour
+        ? mapContainer.value && mapContainer.value.clientWidth < 650
+          ? 18
+          : 18.5
+        : 17.5,
+      pitch: useTour ? 66 : 56,
+      ...(useTour ? { bearing: tour.entranceBearing(building.id) } : {}),
       duration: 1000,
       essential: false,
       offset: focusOffset(),
@@ -624,7 +702,7 @@ function rotateView(degrees: number) {
 
 function focusLighthouse() {
   map?.flyTo({
-    center: [118.89995, 31.92185],
+    center: useTour ? tour.targets.get(LIGHTHOUSE_ID)!.center : [118.89995, 31.92185],
     zoom: 18,
     pitch: 60,
     bearing: -30,
@@ -796,7 +874,7 @@ function restoreStyleOverlays() {
   ])
   addCampusLandscape()
   add3dBuildings()
-  addCampusDetails()
+  if (!useTour) addCampusDetails()
   if (makeLandmark && !map.getLayer('oa-campus-landmark')) {
     landmark = makeLandmark(resolvedTheme.value)
     map.addLayer(landmark)
@@ -852,6 +930,7 @@ function releaseMap() {
   mapPausedForScroll = false
   campusMarker?.remove()
   campusMarker = null
+  if (labMarker.value) labMarker.value.hidden = true
   map?.remove()
   landmark = undefined
   map = null
@@ -1092,13 +1171,19 @@ async function initMap() {
 
   let mapboxgl: MapboxModule
   try {
-    const [mapboxModule, , landmarkModule] = await Promise.all([
+    const [mapboxModule, , factory] = await Promise.all([
       import('mapbox-gl'),
       import('mapbox-gl/dist/mapbox-gl.css'),
-      import('./campusLandmark'),
+      import('./jiangningLayer')
+        .then((module) => module.loadJiangning())
+        .catch(async (error) => {
+          console.warn('江宁模型不可用，使用原校园图层', error)
+          return null
+        }),
     ])
     mapboxgl = mapboxModule.default
-    makeLandmark = landmarkModule.campusLandmarkLayer
+    useTour = factory !== null
+    makeLandmark = factory ?? (await import('./campusLandmark')).campusLandmarkLayer
   } catch (error) {
     mapError.value = '地图资源加载失败。'
     return
@@ -1136,7 +1221,7 @@ async function initMap() {
     touchPitch: props.interactive,
     clickTolerance: 5,
     minZoom: props.interactive ? 13.5 : 0,
-    maxZoom: 19,
+    maxZoom: useTour ? 20.5 : 19,
     maxPitch: 70,
     maxTileCacheSize: props.background ? 48 : undefined,
     refreshExpiredTiles: !props.background,
@@ -1147,6 +1232,8 @@ async function initMap() {
   if (props.interactive) {
     map.getCanvas().setAttribute('aria-label', '校园地图：按住空格拖动平移，滚轮缩放，右键拖动旋转')
     map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), 'bottom-right')
+    map.on('move', positionLabMarker)
+    map.on('resize', positionLabMarker)
     map.on('click', (event: MapMouseEvent) => {
       if (spacePanActive.value) return
       if (!map?.getLayer('oa-campus-roofs')) return
@@ -1158,7 +1245,11 @@ async function initMap() {
       const feature = map.queryRenderedFeatures(event.point, {
         layers: ['oa-campus-labels', 'oa-campus-roofs', 'oa-campus-buildings'],
       })[0]
-      if (feature?.id !== undefined) focusBuilding(feature.id)
+      if (
+        feature?.id !== undefined &&
+        CAMPUS_BUILDINGS.some((b) => String(b.id) === String(feature.id))
+      )
+        focusBuilding(feature.id)
       else {
         clearSelection()
         emit('selectBuilding', null)
@@ -1258,6 +1349,7 @@ watch(mapboxStyle, () => {
 watch(
   () => props.showLabels,
   (show) => {
+    positionLabMarker()
     if (map?.getLayer('oa-campus-labels'))
       map.setLayoutProperty('oa-campus-labels', 'visibility', show ? 'visible' : 'none')
   },
@@ -1304,6 +1396,58 @@ onBeforeUnmount(() => {
   transition: opacity 420ms ease;
 }
 
+.lab-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  padding: 5px 11px 5px 5px;
+  border-radius: 9px;
+  border: 1px solid #ffffffd9;
+  background: #093d57;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 12px #09243555;
+}
+.lab-marker[hidden] {
+  display: none;
+}
+.lab-marker b {
+  background: #baf7ef;
+  color: #074b53;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.lab-marker::before,
+.lab-marker::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.lab-marker::before {
+  height: 29px;
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 2px #05354d;
+}
+.lab-marker::after {
+  margin-top: 24px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: #00aca8;
+  box-shadow: 0 0 0 4px #0a425766;
+}
 .map-canvas.is-loaded {
   opacity: 1;
 }

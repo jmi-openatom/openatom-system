@@ -22,7 +22,13 @@
       <p class="campus-panel__school">江苏海事职业技术学院</p>
       <label class="campus-search">
         <Search :size="16" aria-hidden="true" />
-        <input v-model="query" type="search" aria-label="搜索校园建筑" placeholder="找一栋楼…" />
+        <input
+          v-model="query"
+          type="search"
+          aria-label="搜索校园建筑"
+          placeholder="搜索楼名或 E207…"
+          @keydown.enter.prevent="selectFirstResult"
+        />
       </label>
       <ul v-if="query.trim()" class="campus-results" aria-label="建筑搜索结果">
         <li v-for="building in searchResults" :key="building.id">
@@ -97,7 +103,7 @@
       <p class="campus-caption__gesture">
         按住空格 + 拖动平移 · 滚轮缩放 · 右键旋转<span>触屏可双指缩放、旋转</span>
       </p>
-      <p>点击楼宇查看介绍与实拍图 · 部分建筑及小山按参考图示意</p>
+      <p>点击楼宇查看介绍与实拍图 · 建筑与景观为示意模型</p>
     </div>
   </main>
 </template>
@@ -122,6 +128,7 @@ import {
 import HomeMapSection from '@/components/site/home/HomeMapSection.vue'
 import CampusBuildingCard from '@/components/site/home/CampusBuildingCard.vue'
 import { CAMPUS_BUILDINGS } from '@/components/site/home/campusLabels'
+import { clubLab } from '@/components/site/home/jiangning'
 import { useTheme } from '@/composables/useTheme'
 
 const campusMap = ref<InstanceType<typeof HomeMapSection>>()
@@ -130,9 +137,21 @@ const showLabels = ref(true)
 const selectedId = ref('')
 const query = ref('')
 const { isDark, toggleTheme } = useTheme()
-const searchResults = computed(() =>
-  CAMPUS_BUILDINGS.filter((building) => building.name.includes(query.value.trim())),
-)
+const searchResults = computed(() => {
+  const term = query.value.trim().toUpperCase()
+  const matches = CAMPUS_BUILDINGS.filter((building) => building.name.includes(term)).map(
+    ({ id, name }) => ({ id, name }),
+  )
+  const name = '至德楼 ' + clubLab.code + ' · ' + clubLab.name
+  if (name.replaceAll(' ', '').includes(term.replaceAll(' ', '')))
+    matches.push({ id: clubLab.code, name })
+  return matches
+})
+function selectFirstResult(event: KeyboardEvent) {
+  if (event.isComposing || !query.value.trim()) return
+  const first = searchResults.value[0]
+  if (first) chooseBuilding(first.id)
+}
 const selectedBuilding = computed(() =>
   CAMPUS_BUILDINGS.find((building) => String(building.id) === selectedId.value),
 )
@@ -140,6 +159,12 @@ function onSelectBuilding(id: string | number | null) {
   selectedId.value = id === null ? '' : String(id)
 }
 function chooseBuilding(id: string | number) {
+  if (String(id).toUpperCase() === clubLab.code) {
+    query.value = ''
+    showLabels.value = true
+    campusMap.value?.focusBuilding(clubLab.code)
+    return
+  }
   if (id === '') {
     reset()
     return
