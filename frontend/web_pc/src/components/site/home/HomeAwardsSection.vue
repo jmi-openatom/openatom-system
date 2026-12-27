@@ -10,7 +10,7 @@
     </div>
 
     <div v-if="awards.length" class="award-exhibit" @pointerleave="resetFocus">
-      <div aria-hidden="true" class="award-exhibit__ghost-year">{{ activeAward?.year }}</div>
+      <div :key="activeAward?.year" aria-hidden="true" class="award-exhibit__ghost-year">{{ activeAward?.year }}</div>
       <div aria-hidden="true" class="award-exhibit__rail"></div>
       <div aria-hidden="true" class="award-exhibit__trace" :style="traceStyle"></div>
 

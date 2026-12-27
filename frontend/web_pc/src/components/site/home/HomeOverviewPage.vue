@@ -13,10 +13,10 @@
       </header>
       <div :aria-busy="loading">
         <el-skeleton v-if="loading" :rows="3" aria-label="正在加载社团统计数据" />
-        <dl v-else-if="metrics.length" class="community-metrics">
+        <dl ref="list" v-else-if="metrics.length" class="community-metrics">
           <div v-for="metric in metrics" :key="metric.label">
             <dt>{{ metric.label }}</dt>
-            <dd>{{ metric.value }}</dd>
+            <dd :aria-label="String(metric.value)">{{ displayValue(metric.value) }}</dd>
             <p>{{ metric.note }}</p>
           </div>
         </dl>
@@ -26,6 +26,34 @@
   </section>
 </template>
 <script lang="ts" setup>
+import { computed, ref, watch } from 'vue'
+import {
+  useElementVisibility,
+  usePreferredReducedMotion,
+  useTransition,
+  TransitionPresets,
+} from '@vueuse/core'
+
+const list = ref<HTMLElement>()
+const visible = useElementVisibility(list)
+const motion = usePreferredReducedMotion()
+const target = ref(0)
+const progress = useTransition(target, {
+  duration: 1150,
+  transition: TransitionPresets.easeOutQuart,
+  disabled: computed(() => motion.value === 'reduce'),
+})
+watch(visible, (inView) => {
+  if (inView) target.value = 1
+})
+
+function displayValue(value: string | number) {
+  const text = String(value)
+  if (progress.value >= 1 || motion.value === 'reduce') return text
+  return text.replace(/^(\d+)(?=\+?$|[人项次个篇])/, (digits) =>
+    String(Math.round(Number(digits) * progress.value)),
+  )
+}
 
 withDefaults(defineProps<{ metrics: any[]; techStack: string[]; loading?: boolean }>(), {
   loading: false,

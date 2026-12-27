@@ -1701,4 +1701,58 @@ onBeforeUnmount(() => {
     transform: none;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-page .hero__map {
+    animation: campus-settle 1.65s var(--ease-out) backwards;
+  }
+
+  .home-page .home-hero__title,
+  .home-page .hero__subtitle,
+  .home-page .hero__campus-link {
+    animation: home-arrive 920ms var(--ease-out) backwards;
+  }
+
+  .home-page .hero__subtitle {
+    animation-delay: 110ms;
+  }
+
+  .home-page .hero__campus-link {
+    animation-delay: 220ms;
+    transition: scale 360ms var(--ease-out);
+  }
+
+  .home-page .hero__campus-link:active {
+    scale: 0.96;
+  }
+
+  .home-page .hero__campus-link span {
+    transition: translate 420ms var(--ease-out);
+  }
+
+  .home-page .hero__campus-link:hover span {
+    translate: 2px -2px;
+  }
+
+  @supports (animation-timeline: view()) {
+    .home-page :is(.section-heading, .story-section-head, .event-gallery__heading, .people-stats, .home-partners__heading, .story-ending h2) {
+      animation: home-arrive linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry-crossing 20vh;
+    }
+  }
+}
+
+@keyframes campus-settle {
+  from {
+    scale: 1.055;
+  }
+}
+
+@keyframes home-arrive {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
 </style>

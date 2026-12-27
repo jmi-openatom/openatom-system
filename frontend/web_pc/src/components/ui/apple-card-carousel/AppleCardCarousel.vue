@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, provide, ref, watch } from "vue";
+import { provide, ref, watch } from "vue";
+import { usePreferredReducedMotion, useResizeObserver } from "@vueuse/core";
 import { ArrowLeft, ArrowRight } from "lucide-vue-next";
 import { CarouselKey } from "./AppleCarouselContext";
 
@@ -16,59 +17,46 @@ const canScrollLeft = ref(false);
 const canScrollRight = ref(true);
 const currentIndex = ref(0);
 
-onMounted(() => {
-  if (carouselRef.value) {
-    carouselRef.value.scrollLeft = props.initialScroll;
-    checkScrollability();
-  }
-});
+const row = ref<HTMLDivElement>();
+const motion = usePreferredReducedMotion();
+useResizeObserver(carouselRef, checkScrollability);
+useResizeObserver(row, checkScrollability);
 
 watch(
-  () => props.initialScroll,
-  (newVal) => {
+  () => [props.initialScroll, carouselRef.value] as const,
+  ([newVal]) => {
     if (carouselRef.value) {
       carouselRef.value.scrollLeft = newVal;
       checkScrollability();
     }
   },
+  { immediate: true, flush: "post" },
 );
 
 function checkScrollability() {
   if (carouselRef.value) {
     const { scrollLeft, scrollWidth, clientWidth } = carouselRef.value;
     canScrollLeft.value = scrollLeft > 0;
-    canScrollRight.value = scrollLeft < scrollWidth - clientWidth;
+    canScrollRight.value = scrollLeft < scrollWidth - clientWidth - 1;
   }
 }
 
-function scrollLeft() {
-  if (carouselRef.value) {
-    carouselRef.value.scrollBy({ left: -300, behavior: "smooth" });
-  }
-}
-
-function scrollRight() {
-  if (carouselRef.value) {
-    carouselRef.value.scrollBy({ left: 300, behavior: "smooth" });
-  }
+function move(direction: number) {
+  const el = carouselRef.value;
+  const first = row.value?.children[0];
+  const next = row.value?.children[1];
+  if (!el || !first || !next) return;
+  const step = next.getBoundingClientRect().left - first.getBoundingClientRect().left;
+  el.scrollBy({
+    left: direction * step,
+    behavior: motion.value === "reduce" ? "instant" : "smooth",
+  });
 }
 
 function handleCardClose(index: number) {
-  if (carouselRef.value) {
-    const cardWidth = isMobile.value ? 230 : 384; // (md:w-96)
-    const gap = isMobile.value ? 4 : 8;
-    const scrollPosition = (cardWidth + gap) * (index + 1);
-    carouselRef.value.scrollTo({
-      left: scrollPosition,
-      behavior: "smooth",
-    });
-    currentIndex.value = index;
-  }
+  // Keep the original card in place for the return animation.
+  currentIndex.value = index;
 }
-
-const isMobile = computed(() => {
-  return window && window.innerWidth < 768;
-});
 
 provide(CarouselKey, {
   onCardClose: handleCardClose,
@@ -85,7 +73,7 @@ provide(CarouselKey, {
     >
       <div class="absolute right-0 z-1000 h-auto w-[5%] overflow-hidden bg-gradient-to-l" />
 
-      <div class="mx-auto flex max-w-7xl flex-row justify-start gap-4 pl-4">
+      <div ref="row" class="mx-auto flex max-w-7xl flex-row justify-start gap-4 pl-4">
         <slot />
       </div>
     </div>
@@ -93,14 +81,16 @@ provide(CarouselKey, {
       <button
         class="relative z-40 flex size-10 items-center justify-center rounded-full bg-gray-100 disabled:opacity-50"
         :disabled="!canScrollLeft"
-        @click="scrollLeft"
+        aria-label="上一张部门卡片"
+        @click="move(-1)"
       >
         <ArrowLeft class="size-6 text-gray-500" />
       </button>
       <button
         class="relative z-40 flex size-10 items-center justify-center rounded-full bg-gray-100 disabled:opacity-50"
         :disabled="!canScrollRight"
-        @click="scrollRight"
+        aria-label="下一张部门卡片"
+        @click="move(1)"
       >
         <ArrowRight class="size-6 text-gray-500" />
       </button>

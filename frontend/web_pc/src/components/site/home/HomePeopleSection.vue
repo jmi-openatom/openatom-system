@@ -24,15 +24,32 @@
         </div>
       </div>
 
-      <div class="people-wall" role="region" aria-label="团队成员" tabindex="0">
-        <div class="people-wall__list" role="list">
+      <div
+        ref="wall"
+        class="people-wall"
+        role="region"
+        aria-label="团队成员"
+        tabindex="0"
+        @pointerenter="hovered = $event.pointerType === 'mouse'"
+        @pointerleave="hovered = false"
+        @focus="keyboardFocus = wall?.matches(':focus-visible') ?? false"
+        @keydown="keyboardFocus = true"
+        @blur="keyboardFocus = false"
+        @touchstart.passive="touching = true"
+        @touchend="touching = false"
+        @touchcancel="touching = false"
+      >
+        <div ref="list" class="people-wall__list" role="list">
           <article
-            v-for="(person, index) in mappedPeople"
-            :key="person.userId || person.name"
+            v-for="(person, index) in displayedPeople"
+            :key="index"
+            :aria-hidden="index >= mappedPeople.length || undefined"
             class="people-person"
             role="listitem"
           >
-            <span class="people-person__index">{{ formatMemberIndex(index) }}</span>
+            <span class="people-person__index">{{
+              formatMemberIndex(index % mappedPeople.length)
+            }}</span>
 
             <div class="people-person__portrait">
               <UserAvatar
@@ -56,7 +73,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import {
+  useDocumentVisibility,
+  useElementSize,
+  useElementVisibility,
+  usePreferredReducedMotion,
+  useRafFn,
+} from '@vueuse/core'
 import UserAvatar from '@/components/common/UserAvatar.vue'
 
 const props = defineProps<{
@@ -75,6 +99,71 @@ const mappedPeople = computed(() =>
   })),
 )
 
+const wall = ref<HTMLElement>()
+const list = ref<HTMLElement>()
+const hovered = ref(false)
+const keyboardFocus = ref(false)
+const touching = ref(false)
+const visible = useElementVisibility(wall)
+const tab = useDocumentVisibility()
+const motion = usePreferredReducedMotion()
+const { width: viewport } = useElementSize(wall)
+
+// A second copy keeps the seam outside the viewport. Measure a single run
+// independently of the duplicate so resizing cannot toggle the loop repeatedly.
+const { width: cardWidth } = useElementSize(
+  computed(() => list.value?.firstElementChild as HTMLElement | undefined),
+  { width: 0, height: 0 },
+  { box: 'border-box' },
+)
+const run = computed(() => cardWidth.value * mappedPeople.value.length)
+const loop = computed(
+  () => motion.value !== 'reduce' && viewport.value > 0 && run.value > viewport.value,
+)
+const displayedPeople = computed(() =>
+  loop.value ? mappedPeople.value.concat(mappedPeople.value) : mappedPeople.value,
+)
+const playing = computed(
+  () =>
+    loop.value &&
+    visible.value &&
+    tab.value === 'visible' &&
+    !hovered.value &&
+    !keyboardFocus.value &&
+    !touching.value,
+)
+
+// Native scroll keeps trackpad and touch navigation intact. Retain fractional
+// pixels across frames, and pick up manual scrolling from its actual position.
+let offset = 0
+let lastScroll = -1
+let resumeAt = 0
+const { pause, resume } = useRafFn(
+  ({ delta, timestamp }) => {
+    const el = wall.value
+    if (!el || !run.value) return
+    if (el.scrollLeft !== lastScroll) {
+      offset = lastScroll = el.scrollLeft
+      resumeAt = timestamp + 650
+      return
+    }
+    if (timestamp < resumeAt) return
+    offset = (offset + Math.min(delta, 50) * 0.044) % run.value
+    el.scrollLeft = offset
+    lastScroll = el.scrollLeft
+  },
+  { immediate: false },
+)
+
+watch(
+  playing,
+  (active) => {
+    if (active) resume()
+    else pause()
+  },
+  { immediate: true },
+)
+
 const uniqueRoles = computed(() => {
   const roles = new Set(
     props.people.map((person) => person.positionName || person.role).filter(Boolean),
@@ -89,6 +178,8 @@ function formatMemberIndex(index: number) {
 
 <style scoped>
 .people-content {
+  width: 100vw;
+  min-width: 0;
   margin-top: 24px;
 }
 
@@ -156,7 +247,14 @@ function formatMemberIndex(index: number) {
 
 .people-wall {
   overflow-x: auto;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  overflow-anchor: none;
   border-block: 1px solid var(--oa-border);
+}
+
+.people-wall::-webkit-scrollbar {
+  display: none;
 }
 
 .people-wall__list {
@@ -225,9 +323,24 @@ function formatMemberIndex(index: number) {
   line-height: 1.7;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .people-person__portrait,
+  .people-person__meta {
+    transition: transform 550ms var(--ease-out);
+  }
+
+  .people-person:hover .people-person__portrait {
+    transform: translateY(-4px) scale(1.045);
+  }
+
+  .people-person:hover .people-person__meta {
+    transform: translateY(-3px);
+  }
+}
+
 @media (max-width: 640px) {
   .people-stats {
-    width: 100%;
+    width: min(100%, calc(100vw - 32px));
     justify-content: space-between;
     gap: 16px;
     padding: 16px;

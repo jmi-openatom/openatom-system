@@ -1,0 +1,163 @@
+/* Keep page roots free of transforms so fixed overlays retain their viewport. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell:not(.site-shell--home) .site-main > .view-page {
+    animation: site-fade-in 320ms ease-out backwards;
+  }
+
+  .site-shell .site-header__inner,
+  .site-main
+    :is(
+      .site-page-hero__copy,
+      .activities-hero__copy,
+      .blog-hero__copy,
+      .members-hero__inner,
+      .partners-hero__inner,
+      .apps-hero__inner
+    ) {
+    animation: site-rise 680ms var(--ease-out) backwards;
+  }
+
+  .site-shell .site-nav a.router-link-active {
+    animation: site-select 420ms var(--ease-out);
+  }
+
+  .site-shell .site-header :is(a, button),
+  .site-main
+    :is(.focus-carousel button, .event-gallery__controls button, .featured-blog-section__more) {
+    transition:
+      scale 380ms var(--ease-out),
+      background-color 180ms ease,
+      color 180ms ease,
+      opacity 180ms ease;
+  }
+
+  .site-shell .site-header :is(a, button):active,
+  .site-main
+    :is(
+      .focus-carousel button,
+      .event-gallery__controls button,
+      .featured-blog-section__more
+    ):enabled:active {
+    scale: 0.94;
+  }
+
+  .site-main .award-exhibit__ghost-year {
+    animation: site-rise 500ms var(--ease-out) backwards;
+  }
+  .site-main .award-copy-leave-active {
+    transition-duration: 120ms;
+  }
+  .site-main .community-metrics dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (hover: hover) {
+    .site-main
+      :is(
+        .event-gallery__image img,
+        .event-gallery__fallback,
+        .featured-blog-card__media img,
+        .focus-carousel img,
+        .partner-club-card__logo,
+        .activities-featured-card__media img,
+        .app-card__media img
+      ) {
+      transition:
+        scale 760ms var(--ease-out),
+        filter 320ms ease;
+    }
+    .site-main
+      :is(
+        .event-gallery__card,
+        .featured-blog-card,
+        .focus-carousel [role='button'],
+        .activities-featured-card,
+        .app-card
+      ):is(:hover, :focus-visible)
+      :is(img, .event-gallery__fallback),
+    .site-main .partner-club-card:hover .partner-club-card__logo {
+      scale: 1.045;
+    }
+    .site-main
+      :is(.event-gallery__title > span, .home-partners__all-link svg, .event-gallery__all span) {
+      display: inline-block;
+      transition: translate 440ms var(--ease-out);
+    }
+    .site-main .event-gallery__card:hover .event-gallery__title > span,
+    .site-main .event-gallery__all:hover span {
+      translate: 3px -3px;
+    }
+    .site-main .home-partners__all-link:hover svg {
+      translate: 4px 0;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .home-page .hero {
+      view-timeline-name: --campus;
+    }
+    .home-page .hero .hero__map {
+      animation:
+        campus-settle 1.65s var(--ease-out) backwards,
+        campus-depth linear both;
+      animation-timeline: auto, --campus;
+      animation-range:
+        normal,
+        exit 0% exit 100%;
+    }
+    .site-main
+      :is(
+        .site-reveal,
+        .reveal-block,
+        .reveal-card,
+        .community-metrics > div,
+        .event-gallery__card,
+        .featured-blog-card:not(.featured-blog-card--skeleton),
+        .home-partners__grid > article,
+        .focus-carousel [role='button'],
+        .award-exhibit__item
+      ),
+    .about-page :is(.story-card, .gain-card, .project-card, .section-heading) {
+      animation: site-rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry-crossing 0% entry-crossing 21vh;
+    }
+    .site-main
+      :is(.community-metrics, .featured-blog-grid, .home-partners__grid, .event-gallery__track)
+      > :nth-child(2) {
+      animation-range: entry-crossing 3vh entry-crossing 24vh;
+    }
+    .site-main
+      :is(.community-metrics, .featured-blog-grid, .home-partners__grid, .event-gallery__track)
+      > :nth-child(n + 3) {
+      animation-range: entry-crossing 6vh entry-crossing 27vh;
+    }
+  }
+}
+@keyframes site-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes site-select {
+  from {
+    scale: 0.94;
+  }
+  62% {
+    scale: 1.025;
+  }
+}
+@keyframes campus-depth {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 12%;
+  }
+}
