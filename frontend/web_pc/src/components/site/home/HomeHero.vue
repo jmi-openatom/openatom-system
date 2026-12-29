@@ -1,13 +1,13 @@
 <template>
   <section id="overview" class="hero">
-    <HomeMapSection background static class="hero__map" />
+    <HomeMapSection background static @festival-projection="scene = $event" class="hero__map" />
     <div aria-hidden="true" class="hero__glass"></div>
     <HomeHeroFestiveLayer
       v-if="festivalTheme"
       :key="JSON.stringify(festivalTheme)"
       :theme="festivalTheme"
+      :scene="scene"
       :tone="resolvedTheme"
-      reduce-motion
       class="hero__festivals"
     />
     <div class="container hero__inner">
@@ -27,7 +27,8 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, shallowRef } from 'vue'
+import type { CampusFestival } from './campusFestival'
 import HomeMapSection from './HomeMapSection.vue'
 import HomeHeroFestivalGreeting from './HomeHeroFestivalGreeting.vue'
 import { useHomeHeroFestival } from '@/composables/useHomeHeroFestival'
@@ -40,6 +41,7 @@ const HomeHeroFestiveLayer = defineAsyncComponent({
     else fail()
   },
 })
+const scene = shallowRef<CampusFestival | null>(null)
 const festivalTheme = useHomeHeroFestival()
 const { resolvedTheme } = useTheme()
 </script>
@@ -49,6 +51,33 @@ const { resolvedTheme } = useTheme()
   z-index: 2;
 }
 
+.hero__festivals + .hero__inner .hero__content::before {
+  content: '';
+  position: absolute;
+  inset: -40% -8% -78%;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse,
+    rgba(255, 255, 255, 0.84) 5%,
+    rgba(255, 255, 255, 0.6) 32%,
+    transparent 71%
+  );
+}
+html.dark .hero__festivals + .hero__inner .hero__content::before {
+  background: radial-gradient(ellipse, #101c28d6 5%, #101c2899 32%, transparent 71%);
+}
+.hero__festivals + .hero__inner .festival-greeting {
+  width: fit-content;
+  max-width: 95%;
+  padding: 5px 16px;
+  border-radius: 24px;
+  background: rgba(255, 252, 242, 0.83);
+  box-shadow: 0 1px 6px #45341619;
+}
+html.dark .hero__festivals + .hero__inner .festival-greeting {
+  background: #162435d6;
+}
 .hero__campus-link {
   position: absolute;
   z-index: 5;

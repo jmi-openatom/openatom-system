@@ -51,6 +51,7 @@ import {
 import { CAMPUS_DETAILS } from './campusDetails'
 import type { MapMouseEvent } from 'mapbox-gl'
 import { CAMPUS_BUILDINGS, CAMPUS_LABELS, LIGHTHOUSE_ID } from './campusLabels'
+import type { CampusFestival } from './campusFestival'
 import * as tour from './jiangning'
 import type { campusLandmarkLayer } from './campusLandmark'
 
@@ -80,7 +81,10 @@ const labMarker = ref<HTMLButtonElement>()
 const mapError = ref('')
 const mapLoaded = ref(false)
 const spacePanActive = ref(false)
-const emit = defineEmits<{ selectBuilding: [id: string | number | null] }>()
+const emit = defineEmits<{
+  festivalProjection: [scene: CampusFestival | null]
+  selectBuilding: [id: string | number | null]
+}>()
 let useTour = false
 let makeLandmark: typeof campusLandmarkLayer | undefined
 let landmark: ReturnType<typeof campusLandmarkLayer> | undefined
@@ -138,6 +142,31 @@ const campusCamera = {
   pitch: 52,
   bearing: -20,
 } satisfies MapboxCameraOptions
+
+// Project into the map's own viewport before the hero scales its canvas.
+function projectFestival() {
+  if (!map || !mapContainer.value) return
+  const { clientWidth: w, clientHeight: h } = mapContainer.value
+  if (!w || !h) return
+  const boundary = useTour ? tour.perimeter : CAMPUS_BOUNDARY
+  const points = boundary.coordinates[0]!.map((coord) => {
+    const { x, y } = map.project(coord)
+    return { x, y }
+  })
+  const launches = [tour.lngLat(-516, 55), tour.lngLat(460, 48)].map((coord) => {
+    const { x, y } = map.project(coord)
+    return { '--launch-x': (100 * x) / w + '%', '--launch-y': (100 * y) / h + '%' }
+  })
+  emit('festivalProjection', {
+    viewBox: `0 0 ${w} ${h}`,
+    boundary: points.map(({ x, y }) => x + ',' + y).join(' '),
+    trail:
+      'polygon(' +
+      points.map(({ x, y }) => (100 * x) / w + '% ' + (100 * y) / h + '%').join(',') +
+      ')',
+    launches,
+  })
+}
 
 function getCampusCamera() {
   if (!map || !mapContainer.value) return campusCamera
@@ -1271,6 +1300,10 @@ async function initMap() {
     })
   }
 
+  if (props.background && props.static) {
+    map.on('move', projectFestival)
+    map.on('remove', () => emit('festivalProjection', null))
+  }
   map.on('load', () => {
     mapLoaded.value = true
     mapError.value = ''

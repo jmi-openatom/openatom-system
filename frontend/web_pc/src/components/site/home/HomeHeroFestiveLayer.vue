@@ -4,9 +4,47 @@
     class="festive-layer"
     :data-tone="tone"
     :data-atmosphere="atmosphere"
-    :data-playing="playing"
+    :data-motion="theme.motion === 'light' && !reduceMotion"
+    :data-playing="visible && active"
     aria-hidden="true"
   >
+    <svg
+      v-if="scene"
+      class="campus-trail"
+      :viewBox="scene.viewBox"
+      preserveAspectRatio="none"
+      fill="none"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <polyline :points="scene.boundary" stroke="currentColor" stroke-width="3" opacity=".5" />
+      <polyline
+        :points="scene.boundary"
+        stroke="#fff6c5"
+        stroke-width="1.6"
+        stroke-dasharray="1 6"
+      />
+    </svg>
+    <template v-if="scene">
+      <span
+        v-for="i in 4"
+        :key="i"
+        class="runner"
+        :style="{ offsetPath: scene.trail, animationDelay: -i * 8 + 's' }"
+      ></span>
+    </template>
+    <template v-if="scene && atmosphere === 'celebration'">
+      <div v-for="(point, index) in scene.launches" :key="index" class="launch" :style="point">
+        <span></span>
+      </div>
+    </template>
+    <div v-if="atmosphere === 'warm' || atmosphere === 'moon'" class="sky">
+      <span
+        v-for="(x, i) in [3, 17, 24, 75, 85, 96]"
+        :key="x"
+        :style="{ '--x': x + '%', '--delay': -i * 3.7 + 's', '--y': 23 + ((i * 31) % 59) + 'cqh' }"
+      ></span>
+    </div>
     <div
       v-for="id in particles"
       :key="id"
@@ -22,6 +60,12 @@
       class="festive-ornament"
       :class="`festive-ornament--${id}`"
       :data-corner="corner"
+      :style="
+        scene && (id === 'stars' || id === 'stars-pair')
+          ? scene.launches[id === 'stars' ? 1 : 0]
+          : undefined
+      "
+      :data-anchored="!!scene"
     >
       <template v-if="illustrations[id]">
         <img
@@ -33,19 +77,95 @@
           @error="hideIllustration"
         />
       </template>
-      <div v-else-if="id === 'stars'" class="festive-art stars">
-        <span></span><span></span><span></span>
+      <div v-else-if="id === 'stars' || id === 'stars-pair'" class="festive-art stars">
+        <div v-for="i in 2" :key="i" class="firework">
+          <svg class="burst" viewBox="-80 -80 160 160">
+            <g v-for="ray in 24" :key="ray" :transform="`rotate(${ray * 15})`">
+              <path
+                :d="ray % 2 ? 'M0 -28V-49' : 'M0 -40V-66'"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle :cy="ray % 2 ? -58 : -76" r="2" fill="currentColor" />
+            </g>
+          </svg>
+          <svg class="spark" viewBox="-80 -80 160 160">
+            <path fill="currentColor" d="M0 -30 Q3 -3 25 0 Q3 3 0 30 Q-3 3 -25 0 Q-3 -3 0 -30" />
+          </svg>
+        </div>
       </div>
-      <div v-else-if="id === 'lights'" class="festive-art lights">
-        <span v-for="bulb in 5" :key="bulb"></span>
-      </div>
-      <div v-else-if="id === 'cloud'" class="festive-art cloud"></div>
-      <div v-else-if="id === 'osmanthus'" class="festive-art blossoms">
-        <span v-for="flower in 5" :key="flower"></span>
-      </div>
-      <div v-else-if="id === 'waves'" class="festive-art waves">
-        <span v-for="line in 3" :key="line"></span>
-      </div>
+      <svg v-else-if="id === 'lights'" class="festive-art lights" viewBox="0 0 300 100">
+        <path d="M0 14 Q150 120 300 0" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <g
+          v-for="i in 9"
+          :key="i"
+          :transform="`translate(${30 * i} ${14 + 21.2 * i - 2.26 * i * i})`"
+        >
+          <path d="M0 0v9" stroke="currentColor" stroke-width="3" />
+          <ellipse class="bulb" cy="15" rx="5" ry="8" :style="{ '--delay': -i * 0.73 + 's' }" />
+        </g>
+      </svg>
+      <svg
+        v-else-if="id === 'cloud'"
+        class="festive-art cloud"
+        viewBox="0 0 250 84"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path
+          d="M2 58h64a17 17 0 1 0-17-17 31 31 0 0 1 48-20 38 38 0 0 1 69 17 21 21 0 1 1 21 28H91"
+        />
+        <path
+          d="M39 68h29a28 28 0 0 0 28-28 18 18 0 1 1 18 18h43m-54-18a10 10 0 1 1 10 10h24m46-11a9 9 0 1 1 4 17h-16m-32 20h81m-1-21h28"
+        />
+      </svg>
+      <svg v-else-if="id === 'osmanthus'" class="festive-art blossoms" viewBox="0 0 180 90">
+        <path
+          d="M6 86Q60 35 173 12M84 38L60 14M113 29L143 56"
+          fill="none"
+          stroke="#aa793c"
+          stroke-width="2"
+        />
+        <path
+          fill="#779076"
+          d="M43 59Q8 58 6 38Q31 36 43 59M63 47Q87 48 93 73Q63 68 63 47M120 25Q125 3 154 2Q143 21 120 25"
+        />
+        <g
+          v-for="pos in ['30 70', '60 16', '79 32', '115 43', '144 58', '165 17']"
+          :key="pos"
+          :transform="`translate(${pos})`"
+        >
+          <ellipse
+            v-for="petal in 4"
+            :key="petal"
+            :transform="`rotate(${petal * 90 + 22})`"
+            cy="-6"
+            rx="5"
+            ry="7"
+            fill="#efb841"
+          />
+          <circle r="3" fill="#fff2bd" />
+        </g>
+      </svg>
+      <svg
+        v-else-if="id === 'waves'"
+        class="festive-art waves"
+        viewBox="0 0 200 60"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="3"
+      >
+        <path
+          v-for="i in 3"
+          :key="i"
+          :transform="`translate(${i * 5} ${i * 14})`"
+          d="M2 0q15-14 30 0t30 0t30 0t30 0t30 0t30 0"
+        />
+      </svg>
       <div v-else-if="id === 'code-1024'" class="festive-art code-mark">1024</div>
       <div v-else-if="id === 'terminal'" class="festive-art terminal"><span>&gt;_</span></div>
       <div v-else-if="id === 'branches'" class="festive-art branches">
@@ -64,7 +184,9 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import type { FestivalTheme } from '@/api/homeHeroFestivals'
 
+import type { CampusFestival } from './campusFestival'
 const props = defineProps<{
+  scene?: CampusFestival | null
   theme: FestivalTheme
   tone: 'light' | 'dark'
   reduceMotion?: boolean
@@ -95,6 +217,7 @@ const preferredCorners: Record<string, Corner> = {
   zongzi: 'bottom-start',
   ribbon: 'bottom-start',
   stars: 'top-end',
+  'stars-pair': 'top-start',
   lights: 'top-start',
   cloud: 'bottom-start',
   osmanthus: 'bottom-end',
@@ -110,6 +233,8 @@ const particles = computed(() =>
 const atmosphere = computed(() => {
   const ids = props.theme.ornamentIds
   if (ids.includes('tree') || ids.includes('snow')) return 'winter'
+  if (ids.includes('waves') || ids.includes('zongzi')) return 'river'
+  if (ids.includes('stars') || ids.includes('confetti')) return 'celebration'
   if (ids.includes('moon')) return 'moon'
   if (ids.includes('code-1024') || ids.includes('terminal') || ids.includes('branches'))
     return 'code'
@@ -123,6 +248,7 @@ const positioned = computed(() => {
   const treeIndex = ids.indexOf('tree')
   if (treeIndex > 0) ids.unshift(...ids.splice(treeIndex, 1))
   if (ids.includes('lantern') && ids.length < 3) ids.push('lantern-pair')
+  if (ids.includes('stars') && ids.length < 3) ids.push('stars-pair')
   return ids.flatMap((id) => {
     if (!Object.hasOwn(preferredCorners, id)) return []
     const preferred = preferredCorners[id]
@@ -134,63 +260,44 @@ const positioned = computed(() => {
   })
 })
 
-const particleStyles = Array.from({ length: 26 }, (_, index) => {
-  const edge = 2 + ((index * 7) % 20)
+const particleStyles = Array.from({ length: 22 }, (_, index) => {
+  const edge = 2 + ((index * 13) % 17)
   return {
     '--x': (index % 2 === 0 ? edge : 100 - edge) + '%',
     '--y': 9 + ((index * 17) % 81) + '%',
-    '--size': 2 + ((index * 13) % 7) + 'px',
-    '--fall-delay': (index % 6) * 0.17 + 's',
-    '--drift': 12 + (index % 5) * 7 + 'px',
+    '--size': 3 + ((index * 13) % 6) + 'px',
+    '--fall-delay': -((index * 3.71) % 13) + 's',
+    '--duration': 8 + ((index * 7) % 8) + 's',
+    '--drift': ((index % 5) - 2) * 12 + 'px',
     '--confetti': ['#d2993d', '#d75846', '#4aa89a'][index % 3],
   }
 })
 
 const layer = ref<HTMLElement>()
-const playing = ref(false)
-let visible = false
-let played = false
+const visible = ref(false)
+const active = ref(false)
 let observer: IntersectionObserver | undefined
-let preference: MediaQueryList | undefined
-let timer: number | undefined
 
-function stop() {
-  window.clearTimeout(timer)
-  playing.value = false
-}
-
-function syncPlayback() {
-  if (!visible || document.hidden || preference?.matches || props.reduceMotion) {
-    stop()
-  } else if (!played && props.theme.motion === 'light') {
-    played = true
-    playing.value = true
-    timer = window.setTimeout(stop, 4800)
-  }
+function syncVisibility() {
+  active.value = !document.hidden
 }
 
 onMounted(() => {
-  if (
-    !layer.value ||
-    !('IntersectionObserver' in window) ||
-    !window.CSS?.supports('animation-name', 'none')
-  )
+  syncVisibility()
+  document.addEventListener('visibilitychange', syncVisibility)
+  if (!layer.value || !('IntersectionObserver' in window)) {
+    visible.value = true
     return
-  preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  }
   observer = new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting === true
-    syncPlayback()
+    visible.value = entry?.isIntersecting === true
   })
   observer.observe(layer.value)
-  preference.addEventListener('change', syncPlayback)
-  document.addEventListener('visibilitychange', syncPlayback)
 })
 
 onUnmounted(() => {
   observer?.disconnect()
-  preference?.removeEventListener('change', syncPlayback)
-  document.removeEventListener('visibilitychange', syncPlayback)
-  stop()
+  document.removeEventListener('visibilitychange', syncVisibility)
 })
 </script>
 
